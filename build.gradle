@@ -17,7 +17,7 @@ modmenu_version = project.modmenu_version
 jade_version = project.jade_version
 
 base {
-	archivesName = project.mod_name
+	archivesName = project.archives_base_name
 }
 
 repositories {
