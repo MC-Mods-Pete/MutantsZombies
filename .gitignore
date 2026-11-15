@@ -23,3 +23,6 @@ run
 
 # Files from Forge MDK
 forge*changelog.txt
+
+# Local mod jars (e.g. Advanced Wall Climber API), not part of the repository
+libs/
