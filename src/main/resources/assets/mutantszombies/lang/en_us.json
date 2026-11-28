@@ -19,29 +19,5 @@
 
   "sounds.mutantszombies.flesh": "Split Head Zombie makes a flesh sound",
   "sounds.mutantszombies.gurgle": "Split Head Zombie gurgles",
-  "sounds.mutantszombies.roar": "Brute roars",
-
-  "text.autoconfig.mutantszombies.title": "Mutants and Zombies",
-  "text.autoconfig.mutantszombies.option.blisterZombiesSpawnNaturally": "Blister Zombies spawn naturally",
-  "text.autoconfig.mutantszombies.option.blisterZombiesSpawnNaturally.@Tooltip": "If enabled, Blister Zombies will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.crawlersSpawnNaturally": "Crawlers spawn naturally",
-  "text.autoconfig.mutantszombies.option.crawlersSpawnNaturally.@Tooltip": "If enabled, Crawlers will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.spittersSpawnNaturally": "Spitters spawn naturally",
-  "text.autoconfig.mutantszombies.option.spittersSpawnNaturally.@Tooltip": "If enabled, Spitters will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.zombieBrutesSpawnNaturally": "Zombie Brutes spawn naturally",
-  "text.autoconfig.mutantszombies.option.zombieBrutesSpawnNaturally.@Tooltip": "If enabled, Zombie Brutes will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.splitHeadZombiesSpawnNaturally": "Split Head Zombies spawn naturally",
-  "text.autoconfig.mutantszombies.option.splitHeadZombiesSpawnNaturally.@Tooltip": "If enabled, Split Head Zombies will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.mutantBrutesSpawnNaturally": "Mutant Brutes spawn naturally",
-  "text.autoconfig.mutantszombies.option.mutantBrutesSpawnNaturally.@Tooltip": "If enabled, Mutant Brutes will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.rottenMutantsSpawnNaturally": "Rotten Mutant spawn naturally",
-  "text.autoconfig.mutantszombies.option.rottenMutantsSpawnNaturally.@Tooltip": "If enabled, Rotten Mutant will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.mutantZombieSpawnNaturally": "Mutant Zombie spawn naturally",
-  "text.autoconfig.mutantszombies.option.mutantZombieSpawnNaturally.@Tooltip": "If enabled, Mutant Zombie will spawn naturally | default: enabled",
-  "text.autoconfig.mutantszombies.option.spittersBreakLogsAndLeavesAroundThem": "Spitters break leaves and logs",
-  "text.autoconfig.mutantszombies.option.spittersBreakLogsAndLeavesAroundThem.@Tooltip": "If enabled, Spitters will break logs and leaves in their path | default: disabled",
-  "text.autoconfig.mutantszombies.option.zombieBrutesBreakLogsAndLeavesAroundThem": "Zombie Brutes break leaves and logs",
-  "text.autoconfig.mutantszombies.option.zombieBrutesBreakLogsAndLeavesAroundThem.@Tooltip": "If enabled, Zombie Brutes will break logs and leaves in their path | default: disabled",
-  "text.autoconfig.mutantszombies.option.mutantBrutesBreakLogsAndLeavesAroundThem": "Mutant Brutes break leaves and logs",
-  "text.autoconfig.mutantszombies.option.mutantBrutesBreakLogsAndLeavesAroundThem.@Tooltip": "If enabled, Mutant Brutes will break logs and leaves in their path | default: disabled"
+  "sounds.mutantszombies.roar": "Brute roars"
 }

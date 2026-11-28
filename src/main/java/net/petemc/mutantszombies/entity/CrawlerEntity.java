@@ -9,8 +9,8 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -35,14 +35,10 @@ import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.petemc.mutantszombies.config.Config;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
 
 public class CrawlerEntity extends Monster implements IAdvancedClimber {
 
@@ -172,10 +168,6 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
     public boolean onClimbable() { return false; }
 
     /**
-     * aiStep: call livingTickClimber BEFORE super.aiStep().
-     * (SpiderMixin: invokestatic livingTickClimber → invokespecial Monster.aiStep)
-     */
-    /**
      * tickClimber MUST be called in tick() (corresponds to @Inject HEAD in SpiderMixin$onTick).
      * It updates prevAttachmentNormal, prevAttachmentOffset etc. for frame interpolation.
      * Without this call, preRenderClimber cannot compute correct orientation rotation
@@ -226,6 +218,10 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
         }
     }
 
+    /**
+     * aiStep: call livingTickClimber BEFORE super.aiStep().
+     * (SpiderMixin: invokestatic livingTickClimber → invokespecial Monster.aiStep)
+     */
     @Override
     public void aiStep() {
         ClimberHelper.livingTickClimber(this);
@@ -264,7 +260,6 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
         return ClimberHelper.getAdjustedOnPosition(this, super.getOnPos());
     }
 
-    /**
     /**
      * travel: handleTravel → if false, super.travel(); ALWAYS postTravel.
      * (SpiderMixin: handleTravel → ifne skip_super → postTravel)
@@ -320,37 +315,29 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{CrawlerEntity.class}).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
-        registerCustomGoals();
     }
-
-    protected void registerCustomGoals() {}
 
     @Override
     public @NotNull MobType getMobType() { return MobType.UNDEAD; }
 
     @Override
-    protected void dropCustomDeathLoot(@NotNull DamageSource source, int looting, boolean recentlyHitIn) {
-        super.dropCustomDeathLoot(source, looting, recentlyHitIn);
-    }
-
-    @Override
     public SoundEvent getAmbientSound() {
-        return ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.horse.breathe"));
+        return SoundEvents.HORSE_BREATHE;
     }
 
     @Override
     public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
-        this.playSound(Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("block.cave_vines.step"))), 0.15F, 1.0F);
+        this.playSound(SoundEvents.CAVE_VINES_STEP, 0.15F, 1.0F);
     }
 
     @Override
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
-        return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.zombie.hurt")));
+        return SoundEvents.ZOMBIE_HURT;
     }
 
     @Override
     public @NotNull SoundEvent getDeathSound() {
-        return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.husk.death")));
+        return SoundEvents.HUSK_DEATH;
     }
 
     @Override

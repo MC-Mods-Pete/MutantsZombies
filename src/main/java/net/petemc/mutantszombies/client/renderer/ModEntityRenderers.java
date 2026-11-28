@@ -7,7 +7,6 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber;
 import net.minecraftforge.fml.common.Mod.EventBusSubscriber.Bus;
 import net.petemc.mutantszombies.entity.ModEntities;
-import net.petemc.mutantszombies.entity.MutantZombieEntity;
 
 @EventBusSubscriber(bus = Bus.MOD, value = {Dist.CLIENT})
 public class ModEntityRenderers {

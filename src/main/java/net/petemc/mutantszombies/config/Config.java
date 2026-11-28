@@ -100,13 +100,7 @@ public class Config
             .comment("If true, Mutant Brutes will break logs and leaves in their path | default: false")
             .define("mutantBrutesBreakLogsAndLeavesAroundThem", false);
 
-   public static final ForgeConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
-
-    // Client Config
-    private static final ForgeConfigSpec.Builder BUILDER_CLIENT = new ForgeConfigSpec.Builder();
-    // no client config
-    public static final ForgeConfigSpec SPEC_CLIENT = BUILDER_CLIENT.build();
-
+    public static final ForgeConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 
     private static boolean blisterZombiesSpawnNaturally = true;
     private static boolean crawlersSpawnNaturally = true;
@@ -136,10 +130,6 @@ public class Config
             spittersBreakLogsAndLeavesAroundThem = SPITTERS_BREAK_LOGS_AND_LEAVES.get();
             zombieBrutesBreakLogsAndLeavesAroundThem = ZOMBIE_BRUTES_BREAK_LOGS_AND_LEAVES.get();
             mutantBrutesBreakLogsAndLeavesAroundThem = MUTANT_BRUTES_BREAK_LOGS_AND_LEAVES.get();
-        }
-        if (SPEC_CLIENT.isLoaded()) {
-            MutantsZombies.LOGGER.info("Loading {} client config", MutantsZombies.MOD_ID);
-           // no client config
         }
     }
 }

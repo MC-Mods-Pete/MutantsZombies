@@ -1,9 +1,8 @@
 package net.petemc.mutantszombies.entity;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -26,16 +25,12 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraftforge.registries.ForgeRegistries;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.util.TreeBreaker;
 import org.apache.commons.lang3.RandomUtils;
 import org.jetbrains.annotations.NotNull;
-
-import java.util.Objects;
 
 public class SpitterEntity extends Monster implements RangedAttackMob {
     private int treeBreakCooldown = 30;
@@ -58,10 +53,6 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, true));
-        registerCustomGoals();
-    }
-
-    protected void registerCustomGoals() {
     }
 
     public @NotNull MobType getMobType() {
@@ -74,19 +65,19 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     }
 
     public SoundEvent getAmbientSound() {
-        return ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.player.burp"));
+        return SoundEvents.PLAYER_BURP;
     }
 
     public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
-        this.playSound(Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("block.basalt.step"))), 0.15F, 1.0F);
+        this.playSound(SoundEvents.BASALT_STEP, 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
-        return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.zombie.hurt")));
+        return SoundEvents.ZOMBIE_HURT;
     }
 
     public @NotNull SoundEvent getDeathSound() {
-        return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.husk.death")));
+        return SoundEvents.HUSK_DEATH;
     }
 
     public void performRangedAttack(LivingEntity target, float flval) {
