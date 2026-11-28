@@ -17,6 +17,10 @@
   "entity.mutantszombies.spitter": "Spitter",
   "entity.mutantszombies.spitter_projectile": "Spitter Bile",
 
+  "sounds.mutantszombies.flesh": "Split Head Zombie makes a flesh sound",
+  "sounds.mutantszombies.gurgle": "Split Head Zombie gurgles",
+  "sounds.mutantszombies.roar": "Brute roars",
+
   "text.autoconfig.mutantszombies.title": "Mutants and Zombies",
   "text.autoconfig.mutantszombies.option.blisterZombiesSpawnNaturally": "Blister Zombies spawn naturally",
   "text.autoconfig.mutantszombies.option.blisterZombiesSpawnNaturally.@Tooltip": "If enabled, Blister Zombies will spawn naturally | default: enabled",
