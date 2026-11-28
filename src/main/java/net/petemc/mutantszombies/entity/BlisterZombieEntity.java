@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.SpawnPlacements.Type;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -101,15 +100,6 @@ public class BlisterZombieEntity extends Monster {
 
     public @NotNull SoundEvent getDeathSound() {
         return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.husk.death")));
-    }
-
-    public boolean hurt(DamageSource damageSource, float amount) {
-        if (damageSource.is(DamageTypes.DROWN)) {
-            return false;
-        } else if (damageSource.is(DamageTypes.WITHER)) {
-            return false;
-        }
-        return super.hurt(damageSource, amount);
     }
 
     public static void init() {

@@ -5,7 +5,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
@@ -80,15 +79,6 @@ public class RottenMutantEntity extends Monster {
 
     public @NotNull SoundEvent getDeathSound() {
         return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.husk.death")));
-    }
-
-    public boolean hurt(DamageSource damageSource, float amount) {
-        if (damageSource.is(DamageTypes.DROWN)) {
-            return false;
-        } else if (damageSource.is(DamageTypes.WITHER)) {
-            return false;
-        }
-        return super.hurt(damageSource, amount);
     }
 
     public static void init() {

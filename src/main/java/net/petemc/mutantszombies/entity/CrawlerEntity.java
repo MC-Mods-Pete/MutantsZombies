@@ -356,8 +356,6 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
     @Override
     public boolean hurt(DamageSource damageSource, float amount) {
         if (damageSource.is(DamageTypes.FALL)) return false;
-        if (damageSource.is(DamageTypes.DROWN)) return false;
-        if (damageSource.is(DamageTypes.WITHER)) return false;
         // Prevent suffocation: crawler crawls on walls and contacts blocks –
         // this is intentional and should not cause damage.
         if (damageSource.is(DamageTypes.IN_WALL)) return false;

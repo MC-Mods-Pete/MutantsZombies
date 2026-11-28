@@ -7,7 +7,6 @@ import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.SpawnPlacements.Type;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -84,15 +83,6 @@ public class MutantBruteEntity extends Monster {
         return Objects.requireNonNull(ForgeRegistries.SOUND_EVENTS.getValue(ResourceLocation.parse("entity.zombie.death")));
     }
 
-    public boolean hurt(DamageSource damageSource, float amount) {
-        if (damageSource.is(DamageTypes.DROWN)) {
-            return false;
-        } else if (damageSource.is(DamageTypes.WITHER)) {
-            return false;
-        }
-        return super.hurt(damageSource, amount);
-    }
-
     public int getAttackAnimationTick() {
         return this.attackTicksLeft;
     }
@@ -113,7 +103,6 @@ public class MutantBruteEntity extends Monster {
         this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
         return bl;
     }
-
 
     @Override
     public void handleEntityEvent(byte status) {
