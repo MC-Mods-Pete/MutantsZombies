@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 public class SpitterRenderer extends MobRenderer<SpitterEntity, SpitterModel<SpitterEntity>> {
     public SpitterRenderer(EntityRendererProvider.Context context) {
         super(context, new SpitterModel<>(context.bakeLayer(SpitterModel.LAYER_LOCATION)), 1.3F);
+        this.addLayer(new EmissiveLayer<>(this, ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "textures/entities/spitter_eyes.png")));
     }
 
     @Override

@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 public class MutantZombieRenderer extends MobRenderer<MutantZombieEntity, MutantZombieModel<MutantZombieEntity>> {
     public MutantZombieRenderer(EntityRendererProvider.Context context) {
         super(context, new MutantZombieModel<>(context.bakeLayer(MutantZombieModel.LAYER_LOCATION)), 0.7F);
+        this.addLayer(new EmissiveLayer<>(this, ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "textures/entities/mutantzombie_eyes.png")));
     }
 
     @Override

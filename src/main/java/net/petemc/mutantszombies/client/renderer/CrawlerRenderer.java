@@ -15,6 +15,7 @@ public class CrawlerRenderer extends MobRenderer<CrawlerEntity, CrawlerModel<Cra
 
     public CrawlerRenderer(EntityRendererProvider.Context context) {
         super(context, new CrawlerModel<>(context.bakeLayer(CrawlerModel.LAYER_LOCATION)), 0.5F);
+        this.addLayer(new EmissiveLayer<>(this, ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "textures/entities/crawler_eyes.png")));
     }
 
     @Override
