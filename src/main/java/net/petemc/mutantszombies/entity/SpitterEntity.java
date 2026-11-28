@@ -29,10 +29,16 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.util.TreeBreaker;
-import org.apache.commons.lang3.RandomUtils;
 import org.jetbrains.annotations.NotNull;
 
 public class SpitterEntity extends Monster implements RangedAttackMob {
+    /** Target closer than this (blocks): switch from spitting to melee. */
+    private static final double MELEE_START_DISTANCE = 3.0;
+    /** Target farther than this (blocks): switch from melee back to spitting. */
+    private static final double RANGED_START_DISTANCE = 5.0;
+    /** The Spitter stops walking towards its target within this distance (blocks) and keeps spitting. */
+    private static final float SPIT_RANGE = 10.0F;
+
     private int treeBreakCooldown = 30;
 
     public SpitterEntity(EntityType<SpitterEntity> type, Level world) {
@@ -44,8 +50,8 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.25F, 50, 3.0F));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
+        this.goalSelector.addGoal(2, new SpitAtDistanceGoal(this));
+        this.goalSelector.addGoal(3, new MeleeWhenCloseGoal(this));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -61,7 +67,7 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
 
     protected void dropCustomDeathLoot(@NotNull DamageSource source, int looting, boolean recentlyHitIn) {
         super.dropCustomDeathLoot(source, looting, recentlyHitIn);
-        this.spawnAtLocation(new ItemStack(Items.SLIME_BALL, RandomUtils.nextInt(2, 5)));
+        this.spawnAtLocation(new ItemStack(Items.SLIME_BALL, 2 + this.random.nextInt(3)));
     }
 
     public SoundEvent getAmbientSound() {
@@ -118,5 +124,56 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
             .add(Attributes.ARMOR, 5.0)
             .add(Attributes.ATTACK_KNOCKBACK, 0.0)
             .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+    }
+
+    private double distanceToTargetSqr() {
+        LivingEntity target = this.getTarget();
+        return target == null ? Double.MAX_VALUE : this.distanceToSqr(target);
+    }
+
+    /**
+     * Spits while the target is far away. Starts beyond {@link #RANGED_START_DISTANCE},
+     * keeps going until the target comes closer than {@link #MELEE_START_DISTANCE}.
+     */
+    private static class SpitAtDistanceGoal extends RangedAttackGoal {
+        private final SpitterEntity spitter;
+
+        SpitAtDistanceGoal(SpitterEntity spitter) {
+            super(spitter, 1.25, 50, SPIT_RANGE);
+            this.spitter = spitter;
+        }
+
+        @Override
+        public boolean canUse() {
+            return super.canUse() && spitter.distanceToTargetSqr() > RANGED_START_DISTANCE * RANGED_START_DISTANCE;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return super.canContinueToUse() && spitter.distanceToTargetSqr() > MELEE_START_DISTANCE * MELEE_START_DISTANCE;
+        }
+    }
+
+    /**
+     * Melee attack while the target is close. Takes over from {@link SpitAtDistanceGoal}
+     * and hands back once the target is farther away than {@link #RANGED_START_DISTANCE}.
+     */
+    private static class MeleeWhenCloseGoal extends MeleeAttackGoal {
+        private final SpitterEntity spitter;
+
+        MeleeWhenCloseGoal(SpitterEntity spitter) {
+            super(spitter, 1.1, false);
+            this.spitter = spitter;
+        }
+
+        @Override
+        public boolean canUse() {
+            return spitter.distanceToTargetSqr() <= RANGED_START_DISTANCE * RANGED_START_DISTANCE && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return spitter.distanceToTargetSqr() <= RANGED_START_DISTANCE * RANGED_START_DISTANCE && super.canContinueToUse();
+        }
     }
 }

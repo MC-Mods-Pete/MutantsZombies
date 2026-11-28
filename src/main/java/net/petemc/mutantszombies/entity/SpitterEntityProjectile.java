@@ -12,7 +12,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
@@ -37,13 +36,12 @@ public class SpitterEntityProjectile extends AbstractArrow implements ItemSuppli
         return SoundEvents.SLIME_BLOCK_PLACE;
     }
 
+    /** Only called after the hit actually dealt damage (not when blocked by a shield or the target is invulnerable). */
     @Override
-    protected void onHitEntity(@NotNull EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
-        if (entityHitResult.getEntity() instanceof LivingEntity livingEntity) {
-            if (!livingEntity.hasEffect(MobEffects.POISON)) {
-                livingEntity.addEffect(new MobEffectInstance(MobEffects.POISON, 10 * 20, 0));
-            }
+    protected void doPostHurtEffects(@NotNull LivingEntity target) {
+        super.doPostHurtEffects(target);
+        if (!target.hasEffect(MobEffects.POISON)) {
+            target.addEffect(new MobEffectInstance(MobEffects.POISON, 10 * 20, 0), this.getEffectSource());
         }
     }
 
