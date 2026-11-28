@@ -29,9 +29,9 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
-import net.minecraft.world.phys.AABB;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.petemc.mutantszombies.config.Config;
+import net.petemc.mutantszombies.util.TreeBreaker;
 import org.apache.commons.lang3.RandomUtils;
 import org.jetbrains.annotations.NotNull;
 
@@ -101,34 +101,9 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     @Override
     public void tick() {
         super.tick();
-        if (Config.getSpittersBreakLogsAndLeavesAroundThem()) {
-            if (treeBreakCooldown > 0) {
-                treeBreakCooldown--;
-            } else {
-                if (!this.level().isClientSide) {
-                    treeBreakCooldown = 40;
-
-                    AABB box = new AABB(this.position(), this.position());
-                    box = box.inflate(2);
-                    box = box.inflate(0,1,0);
-
-                    BlockPos.MutableBlockPos.betweenClosedStream(box)
-                            .filter(c -> ((level().getBlockState(c).getBlock().toString().contains("leaves")) ||
-                                    (level().getBlockState(c).getBlock().toString().contains("log"))))
-                            .forEach(c -> {
-                                String blockName = level().getBlockState(c).getBlock().toString();
-                                if (!(blockName.contains("securitycraft") && blockName.contains("reinforced"))) {
-
-                                    if (blockName.contains("leaves")) {
-                                        this.level().destroyBlock(c, false);
-                                    }
-                                    if (blockName.contains("log")) {
-                                        this.level().destroyBlock(c, true);
-                                    }
-                                }
-                            });
-                }
-            }
+        if (Config.getSpittersBreakLogsAndLeavesAroundThem() && !this.level().isClientSide() && --treeBreakCooldown <= 0) {
+            treeBreakCooldown = 40;
+            TreeBreaker.breakLogsAndLeavesAround(this, 2, 3);
         }
     }
 
