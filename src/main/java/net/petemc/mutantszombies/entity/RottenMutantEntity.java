@@ -101,7 +101,7 @@ public class RottenMutantEntity extends SlammingMonster {
             .add(Attributes.MAX_HEALTH, 30.0)
             .add(Attributes.FOLLOW_RANGE, 30.0)
             .add(Attributes.MOVEMENT_SPEED, 0.18)
-            .add(Attributes.ATTACK_DAMAGE, 7.0)
+            .add(Attributes.ATTACK_DAMAGE, 9.0)
             .add(Attributes.ARMOR, 0.6)
             .add(Attributes.ATTACK_KNOCKBACK, 0.1)
             .add(Attributes.KNOCKBACK_RESISTANCE, 0.1);
