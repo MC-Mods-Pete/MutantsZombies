@@ -57,17 +57,32 @@ public abstract class SlammingMonster extends Monster {
         this.attackTicksLeft = this.attackAnimationTicks;
         this.swing(InteractionHand.MAIN_HAND);
         this.level().broadcastEntityEvent(this, (byte)4);
+        this.onSlamStart();
+    }
+
+    /** Server side, when the attack starts (wind-up). */
+    protected void onSlamStart() {
+    }
+
+    /**
+     * Server side, when the slam lands, after the main target was hit or missed.
+     * Default: the attack sound. {@code hitTarget} is the main target if it was hit, otherwise null.
+     */
+    protected void onSlamLand(@Nullable LivingEntity hitTarget) {
+        this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
     }
 
     /** The slam lands: hits the target if it is still in reach and in sight. */
     private void landSlam() {
         LivingEntity target = this.slamTarget;
         this.slamTarget = null;
-        this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
+        LivingEntity hit = null;
         if (target != null && target.isAlive() && target.level() == this.level()
-                && this.distanceToSqr(target) <= this.getSlamReachSqr(target) && this.hasLineOfSight(target)) {
-            this.doHurtTarget(target);
+                && this.distanceToSqr(target) <= this.getSlamReachSqr(target) && this.hasLineOfSight(target)
+                && this.doHurtTarget(target)) {
+            hit = target;
         }
+        this.onSlamLand(hit);
     }
 
     @Override
