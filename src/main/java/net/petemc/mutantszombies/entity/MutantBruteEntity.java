@@ -27,9 +27,9 @@ import org.jetbrains.annotations.NotNull;
 
 public class MutantBruteEntity extends SlammingMonster {
     /** Ticks from the start of the attack (rears up, left arm goes up) until the smash comes down and deals the damage. */
-    private static final int SLAM_DELAY = 10;
-    /** Length of the attack animation of the code model (up, smash, back). */
-    public static final int ATTACK_ANIMATION_TICKS = 18;
+    private static final int SLAM_DELAY = 13;
+    /** Length of the attack animation (up, smash, back), also the shortest time between two attacks. */
+    public static final int ATTACK_ANIMATION_TICKS = 30;
 
     private int treeBreakCooldown = 30;
 

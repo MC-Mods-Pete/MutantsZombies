@@ -13,7 +13,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Monster with a heavy melee attack that winds up first: the attack starts with the arms going up
  * ({@link #startSlam}), the damage follows when the slam comes down, {@code slamDelay} ticks later ({@link #landSlam}),
- * and only if the target is still in reach and in sight. Used by the Zombie Brute and the Mutant Brute.
+ * and only if the target is still in reach and in sight. A new attack starts only after the attack animation of the
+ * last one is over. Used by the Zombie Brute and the Mutant Brute.
  */
 public abstract class SlammingMonster extends Monster {
     private final int slamDelay;
@@ -44,8 +45,9 @@ public abstract class SlammingMonster extends Monster {
         return this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + target.getBbWidth();
     }
 
-    boolean isSlamming() {
-        return this.slamTicksLeft > 0;
+    /** True from the start of an attack until its animation is over. */
+    boolean isAttacking() {
+        return this.slamTicksLeft > 0 || this.attackTicksLeft > 0;
     }
 
     /** Starts the slam: the arms go up now, the damage follows when they come down. */
@@ -108,7 +110,7 @@ public abstract class SlammingMonster extends Monster {
 
         @Override
         protected void checkAndPerformAttack(@NotNull LivingEntity target, double distSqr) {
-            if (distSqr <= this.getAttackReachSqr(target) && this.isTimeToAttack() && !monster.isSlamming()) {
+            if (distSqr <= this.getAttackReachSqr(target) && this.isTimeToAttack() && !monster.isAttacking()) {
                 this.resetAttackCooldown();
                 monster.startSlam(target);
             }
