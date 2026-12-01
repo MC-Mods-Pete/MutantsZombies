@@ -67,8 +67,8 @@
           "head.ty": "12 + (0.0 * cos(var.twist) + (-16.5 * sin(var.lean) + -0.25 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (-16.5 * cos(var.lean) - -0.25 * sin(var.lean)) * cos(var.roll) + var.bob - 0.3 * var.breath",
           "head.tz": "0 + ((-16.5 * sin(var.lean) + -0.25 * cos(var.lean)) * cos(var.twist))",
           "head.rx": "-0.1309 + torad(clamp(head_pitch, -40, 40)) - 0.5 * var.lean + 0.08 * sin(var.ls * 2) * var.spd - 0.25 * var.top * var.w + 0.2 * var.strike - 0.3 * var.hurt",
-          "head.ry": "torad(clamp(head_yaw, -70, 70)) - 0.5 * var.twist",
-          "head.rz": "0.5 * var.roll + (0.12 + 0.1 * var.agg) * var.jerk + 0.25 * var.hurt",
+          "head.ry": "torad(clamp(head_yaw, -70, 70)) - 0.8 * var.twist",
+          "head.rz": "0.2 * var.roll + (0.03 + 0.03 * var.agg) * var.jerk + 0.15 * var.hurt",
           "var.jaw": "clamp(0.2 + 0.08 * var.breath + 0.45 * var.agg * abs(sin(age * 0.35)) + var.top * var.w + 0.7 * var.hurt, 0, 1) * (1 - 0.7 * var.strike)",
           "cube_r1.rx": "(0.2182 + 0.45 * var.jaw)",
           "cube_r1.ty": "0.9578 - (-1 * cos((0.2182 + 0.45 * var.jaw)) - 4 * sin((0.2182 + 0.45 * var.jaw)))",
@@ -266,37 +266,9 @@
             34
           ],
           "coordinates": [
-            -3.6863,
-            25.5999,
-            -2.9190001,
-            1.0,
-            1.0,
-            1.0
-          ]
-        },
-        {
-          "textureOffset": [
-            36,
-            34
-          ],
-          "coordinates": [
             -3.5997,
             26.835001,
             -3.25,
-            1.0,
-            1.0,
-            1.0
-          ]
-        },
-        {
-          "textureOffset": [
-            36,
-            34
-          ],
-          "coordinates": [
-            -1.9363,
-            25.8499,
-            -2.9190001,
             1.0,
             1.0,
             1.0
@@ -343,20 +315,6 @@
             1.0,
             1.0
           ]
-        },
-        {
-          "textureOffset": [
-            36,
-            34
-          ],
-          "coordinates": [
-            1.1503,
-            25.585001,
-            -3.25,
-            1.0,
-            1.0,
-            1.0
-          ]
         }
       ]
     },
@@ -383,6 +341,48 @@
             8.0,
             2.0,
             8.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            -3.6863,
+            26.1261,
+            -3.069,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            -1.9363,
+            26.3751,
+            -3.0472,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            1.1503,
+            26.1401,
+            -3.4001,
+            1.0,
+            1.0,
+            1.0
           ]
         }
       ]
