@@ -120,15 +120,15 @@ public class RottenMutantModel<T extends RottenMutantEntity> extends EntityModel
 
         int ticksLeft = entity.getAttackAnimationTick();
         if (ticksLeft > 0) {
-            // slow, heavy backhand swipe with the right arm: heaves it high up and back to the right (ticks 0-8),
-            // the swipe starts slowly and accelerates (7.6-12.8, the damage comes at 11), the body throws itself into
-            // it, follow-through far to the left, drops back sluggishly (14.4-20)
+            // slow, heavy backhand swipe with the right arm: heaves it high up and back to the right (ticks 0-11),
+            // the swipe starts slowly and accelerates (11.4-18.5, the damage comes at 15), the body throws itself into
+            // it, follow-through far to the left, drops back sluggishly (19-26)
             float partialTick = ageInTicks - entity.tickCount;
             float t = RottenMutantEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - partialTick);
-            float up = smooth(t / 8.4F);
-            float fall = Mth.clamp((t - 7.6F) / 5.2F, 0.0F, 1.0F);
+            float up = smooth(t / 10.9F);
+            float fall = Mth.clamp((t - 11.4F) / 7.0F, 0.0F, 1.0F);
             float sweep = 0.6F * fall * fall + 0.4F * smooth(fall);
-            float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 14.4F) / 5.6F));
+            float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 19.0F) / 7.0F));
 
             this.right_arm.xRot = Mth.lerp(weight, rightArmWalk, -2.0F * up + 0.75F * sweep);
             this.right_arm.yRot = weight * (0.8F * up * (1.0F - sweep) - 1.05F * sweep);

@@ -32,9 +32,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class RottenMutantEntity extends SlammingMonster {
     /** Ticks from the start of the attack (slow wind-up) until the swipe goes through and deals the damage. */
-    private static final int SLAM_DELAY = 11;
+    private static final int SLAM_DELAY = 15;
     /** Length of the attack animation (wind-up, swipe, recovery), also the shortest time between two attacks. */
-    public static final int ATTACK_ANIMATION_TICKS = 20;
+    public static final int ATTACK_ANIMATION_TICKS = 26;
 
     public RottenMutantEntity(EntityType<RottenMutantEntity> type, Level world) {
         super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
