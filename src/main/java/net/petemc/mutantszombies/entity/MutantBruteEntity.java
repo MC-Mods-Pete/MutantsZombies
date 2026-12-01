@@ -25,12 +25,16 @@ import net.petemc.mutantszombies.util.TreeBreaker;
 import net.petemc.mutantszombies.sound.ModSounds;
 import org.jetbrains.annotations.NotNull;
 
-public class MutantBruteEntity extends Monster {
-    private int attackTicksLeft;
+public class MutantBruteEntity extends SlammingMonster {
+    /** Ticks from the start of the attack (rears up, left arm goes up) until the smash comes down and deals the damage. */
+    private static final int SLAM_DELAY = 10;
+    /** Length of the attack animation of the code model (up, smash, back). */
+    public static final int ATTACK_ANIMATION_TICKS = 18;
+
     private int treeBreakCooldown = 30;
 
     public MutantBruteEntity(EntityType<MutantBruteEntity> type, Level world) {
-        super(type, world);
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.setMaxUpStep(1.0F);
         this.xpReward = 16;
     }
@@ -38,7 +42,7 @@ public class MutantBruteEntity extends Monster {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.1, false));
+        this.goalSelector.addGoal(2, new SlamAttackGoal(this));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
@@ -66,37 +70,6 @@ public class MutantBruteEntity extends Monster {
 
     public @NotNull SoundEvent getDeathSound() {
         return SoundEvents.ZOMBIE_DEATH;
-    }
-
-    public int getAttackAnimationTick() {
-        return this.attackTicksLeft;
-    }
-
-    @Override
-    public void aiStep() {
-        super.aiStep();
-        if (this.attackTicksLeft > 0) {
-            this.attackTicksLeft--;
-        }
-    }
-
-    @Override
-    public boolean doHurtTarget(@NotNull Entity target) {
-        boolean bl = super.doHurtTarget(target);
-        this.attackTicksLeft = 10;
-        this.level().broadcastEntityEvent(this, (byte)4);
-        this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
-        return bl;
-    }
-
-    @Override
-    public void handleEntityEvent(byte status) {
-        if (status == 4) {
-            this.attackTicksLeft = 10;
-            this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
-        } else {
-            super.handleEntityEvent(status);
-        }
     }
 
     @Override

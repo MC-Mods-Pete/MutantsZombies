@@ -253,13 +253,26 @@ public class MutantBruteModel<T extends MutantBruteEntity> extends EntityModel<T
     }
 
     public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
+        float rightWalk = (-0.2F + 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
+        float leftWalk = (-0.2F - 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
         int i = pEntity.getAttackAnimationTick();
         if (i > 0) {
-            this.right_arm.xRot = -2.0F + 1.5F * Mth.triangleWave((float) i - pPartialTick, 10.0F);
-            this.left_arm.xRot = -2.0F + 1.5F * Mth.triangleWave((float) i - pPartialTick, 10.0F);
+            // smash with the big left arm: up (ticks 0-7), down in front (7-10, the damage comes at 10), hold, back (12-18);
+            // the right arm only lifts a little
+            float t = MutantBruteEntity.ATTACK_ANIMATION_TICKS - ((float)i - pPartialTick);
+            float smash = -3.0F * smooth(t / 7.0F) + 2.4F * smooth((t - 7.0F) / 3.0F);
+            float weight = smooth(t / 2.0F) * (1.0F - smooth((t - 12.0F) / 6.0F));
+            this.left_arm.xRot = Mth.lerp(weight, leftWalk, smash);
+            this.right_arm.xRot = Mth.lerp(weight, rightWalk, 0.3F * smash);
         } else {
-            this.right_arm.xRot = (-0.2F + 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
-            this.left_arm.xRot = (-0.2F - 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
+            this.right_arm.xRot = rightWalk;
+            this.left_arm.xRot = leftWalk;
         }
+    }
+
+    /** 0 below 0, 1 above 1, smooth in between */
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
     }
 }

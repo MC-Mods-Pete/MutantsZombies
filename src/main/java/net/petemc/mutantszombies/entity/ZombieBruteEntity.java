@@ -4,14 +4,12 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.SpawnPlacements.Type;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -28,22 +26,17 @@ import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.util.TreeBreaker;
 import net.petemc.mutantszombies.sound.ModSounds;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
-public class ZombieBruteEntity extends Monster {
+public class ZombieBruteEntity extends SlammingMonster {
     /** Ticks from the start of the attack (arms go up) until the slam comes down and deals the damage. */
     private static final int SLAM_DELAY = 9;
     /** Length of the attack animation of the code model (up, slam, back). */
     public static final int ATTACK_ANIMATION_TICKS = 16;
 
-    private int attackTicksLeft;
-    private int slamTicksLeft;
-    @Nullable
-    private LivingEntity slamTarget;
     private int treeBreakCooldown = 30;
 
     public ZombieBruteEntity(EntityType<ZombieBruteEntity> type, Level world) {
-        super(type, world);
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.setMaxUpStep(1.0F);
         this.xpReward = 15;
     }
@@ -86,60 +79,6 @@ public class ZombieBruteEntity extends Monster {
         }
     }
 
-    public int getAttackAnimationTick() {
-        return this.attackTicksLeft;
-    }
-
-    /** Melee reach, the same as {@link MeleeAttackGoal} uses. */
-    double getSlamReachSqr(LivingEntity target) {
-        return this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + target.getBbWidth();
-    }
-
-    boolean isSlamming() {
-        return this.slamTicksLeft > 0;
-    }
-
-    /** Starts the overhead slam: the arms go up now, the damage follows when they come down. */
-    void startSlam(LivingEntity target) {
-        this.slamTarget = target;
-        this.slamTicksLeft = SLAM_DELAY;
-        this.attackTicksLeft = ATTACK_ANIMATION_TICKS;
-        this.swing(InteractionHand.MAIN_HAND);
-        this.level().broadcastEntityEvent(this, (byte)4);
-    }
-
-    /** The slam lands: hits the target if it is still in reach and in sight. */
-    private void landSlam() {
-        LivingEntity target = this.slamTarget;
-        this.slamTarget = null;
-        this.playSound(SoundEvents.IRON_GOLEM_ATTACK, 1.0F, 1.0F);
-        if (target != null && target.isAlive() && target.level() == this.level()
-                && this.distanceToSqr(target) <= this.getSlamReachSqr(target) && this.hasLineOfSight(target)) {
-            this.doHurtTarget(target);
-        }
-    }
-
-    @Override
-    public void aiStep() {
-        // before super.aiStep(): a slam started by the goal in this tick lands SLAM_DELAY ticks later
-        if (!this.level().isClientSide() && this.slamTicksLeft > 0 && --this.slamTicksLeft == 0 && this.isAlive()) {
-            this.landSlam();
-        }
-        super.aiStep();
-        if (this.attackTicksLeft > 0) {
-            this.attackTicksLeft--;
-        }
-    }
-
-    @Override
-    public void handleEntityEvent(byte status) {
-        if (status == 4) {
-            this.attackTicksLeft = ATTACK_ANIMATION_TICKS;
-        } else {
-            super.handleEntityEvent(status);
-        }
-    }
-
     @Override
     public void tick() {
         super.tick();
@@ -169,31 +108,5 @@ public class ZombieBruteEntity extends Monster {
             .add(Attributes.ARMOR, 16.0)
             .add(Attributes.ATTACK_KNOCKBACK, 1.5)
             .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
-    }
-
-    /**
-     * Melee attack with a wind-up: starts the overhead slam when the target is in reach,
-     * the damage is dealt by the entity when the arms come down ({@link #SLAM_DELAY}).
-     */
-    private static class SlamAttackGoal extends MeleeAttackGoal {
-        private final ZombieBruteEntity brute;
-
-        SlamAttackGoal(ZombieBruteEntity brute) {
-            super(brute, 1.1, false);
-            this.brute = brute;
-        }
-
-        @Override
-        protected double getAttackReachSqr(@NotNull LivingEntity target) {
-            return brute.getSlamReachSqr(target);
-        }
-
-        @Override
-        protected void checkAndPerformAttack(@NotNull LivingEntity target, double distSqr) {
-            if (distSqr <= this.getAttackReachSqr(target) && this.isTimeToAttack() && !brute.isSlamming()) {
-                this.resetAttackCooldown();
-                brute.startSlam(target);
-            }
-        }
     }
 }
