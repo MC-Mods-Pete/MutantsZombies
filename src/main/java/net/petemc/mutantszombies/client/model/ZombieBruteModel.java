@@ -72,13 +72,25 @@ public class ZombieBruteModel<T extends ZombieBruteEntity> extends EntityModel<T
     }
 
     public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
+        float rightWalk = (-0.2F + 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
+        float leftWalk = (-0.2F - 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
         int i = pEntity.getAttackAnimationTick();
         if (i > 0) {
-            this.right_arm.xRot = -2.0F + 1.5F * Mth.triangleWave((float)i - pPartialTick, 10.0F);
-            this.left_arm.xRot = -2.0F + 1.5F * Mth.triangleWave((float)i - pPartialTick, 10.0F);
+            // overhead slam: arms up (ticks 0-6), down in front (6-9, the damage comes at 9), hold, back (11-16)
+            float t = ZombieBruteEntity.ATTACK_ANIMATION_TICKS - ((float)i - pPartialTick);
+            float slam = -3.0F * smooth(t / 6.0F) + 2.2F * smooth((t - 6.0F) / 3.0F);
+            float weight = smooth(t / 2.0F) * (1.0F - smooth((t - 11.0F) / 5.0F));
+            this.right_arm.xRot = Mth.lerp(weight, rightWalk, slam);
+            this.left_arm.xRot = Mth.lerp(weight, leftWalk, slam);
         } else {
-            this.right_arm.xRot = (-0.2F + 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
-            this.left_arm.xRot = (-0.2F - 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
+            this.right_arm.xRot = rightWalk;
+            this.left_arm.xRot = leftWalk;
         }
+    }
+
+    /** 0 below 0, 1 above 1, smooth in between */
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
     }
 }
