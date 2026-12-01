@@ -120,22 +120,24 @@ public class RottenMutantModel<T extends RottenMutantEntity> extends EntityModel
 
         int ticksLeft = entity.getAttackAnimationTick();
         if (ticksLeft > 0) {
-            // slow backhand swipe with the right arm: heaves up and out to the right (ticks 0-8), sweeps across to the
-            // left (8-12, the damage comes at 10), follow-through, drops back sluggishly (14-20)
+            // slow, heavy backhand swipe with the right arm: heaves it high up and back to the right (ticks 0-8),
+            // the swipe starts slowly and accelerates (7.6-12.8, the damage comes at 11), the body throws itself into
+            // it, follow-through far to the left, drops back sluggishly (14.4-20)
             float partialTick = ageInTicks - entity.tickCount;
             float t = RottenMutantEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - partialTick);
-            float up = smooth(t / 8.0F);
-            float sweep = smooth((t - 8.0F) / 4.0F);
-            float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 14.0F) / 6.0F));
+            float up = smooth(t / 8.4F);
+            float fall = Mth.clamp((t - 7.6F) / 5.2F, 0.0F, 1.0F);
+            float sweep = 0.6F * fall * fall + 0.4F * smooth(fall);
+            float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 14.4F) / 5.6F));
 
-            this.right_arm.xRot = Mth.lerp(weight, rightArmWalk, -1.75F * up + 0.35F * sweep);
-            this.right_arm.yRot = weight * (0.7F * up * (1.0F - sweep) - 0.85F * sweep);
-            this.right_arm.zRot = weight * 0.2F * up * (1.0F - sweep);
+            this.right_arm.xRot = Mth.lerp(weight, rightArmWalk, -2.0F * up + 0.75F * sweep);
+            this.right_arm.yRot = weight * (0.8F * up * (1.0F - sweep) - 1.05F * sweep);
+            this.right_arm.zRot = weight * 0.25F * up * (1.0F - sweep);
 
-            this.left_arm.xRot = Mth.lerp(weight, leftArmWalk, 0.25F);
+            this.left_arm.xRot = Mth.lerp(weight, leftArmWalk, -0.3F * up * (1.0F - sweep) + 0.4F * sweep);
 
-            this.torso.yRot = weight * (0.3F * up * (1.0F - sweep) - 0.38F * sweep);
-            this.torso.xRot = weight * (-0.06F * up * (1.0F - sweep) + 0.12F * sweep);
+            this.torso.yRot = weight * (0.55F * up * (1.0F - sweep) - 0.6F * sweep);
+            this.torso.xRot = weight * (-0.17F * up * (1.0F - sweep) + 0.24F * sweep);
         }
 	}
 

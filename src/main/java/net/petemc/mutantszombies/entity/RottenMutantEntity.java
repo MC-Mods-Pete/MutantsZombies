@@ -32,7 +32,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class RottenMutantEntity extends SlammingMonster {
     /** Ticks from the start of the attack (slow wind-up) until the swipe goes through and deals the damage. */
-    private static final int SLAM_DELAY = 10;
+    private static final int SLAM_DELAY = 11;
     /** Length of the attack animation (wind-up, swipe, recovery), also the shortest time between two attacks. */
     public static final int ATTACK_ANIMATION_TICKS = 20;
 
@@ -78,6 +78,11 @@ public class RottenMutantEntity extends SlammingMonster {
     @Override
     protected void onSlamLand(@Nullable LivingEntity hitTarget) {
         this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 0.6F);
+        if (hitTarget != null) {
+            // a deep, hard thud on a hit
+            this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.6F);
+            this.playSound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.5F, 0.7F);
+        }
     }
 
     public static void init() {
