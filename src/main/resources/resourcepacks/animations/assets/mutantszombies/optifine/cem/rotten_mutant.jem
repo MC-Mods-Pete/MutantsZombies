@@ -50,10 +50,12 @@
           "var.swipe": "var.sw * var.w",
           "var.ls": "limb_swing * 0.6",
           "var.breath": "sin(age * 0.07) * (1 - var.spd)",
-          "var.limp": "max(cos(var.ls), 0) * var.spd",
-          "var.bob": "abs(cos(var.ls)) * 1.0 * var.spd + 1.6 * var.limp",
+          "var.phi": "var.ls + 0.5 * sin(var.ls)",
+          "var.pull": "max(sin(var.phi), 0) * var.spd",
+          "var.limp": "max(-sin(var.ls), 0) * var.spd",
+          "var.bob": "0.6 * abs(cos(var.ls)) * var.spd + 1.6 * var.limp - 0.8 * var.pull",
           "var.lean": "0.05 * var.spd + 0.06 * var.agg + 0.04 * var.limp - 0.06 * var.wind + 0.12 * var.swipe - 0.1 * var.hurt",
-          "var.roll": "0.05 * sin(var.ls) * var.spd - 0.06 * var.limp + 0.03 * sin(age * 0.04) * (1 - var.spd)",
+          "var.roll": "0.07 * var.pull - 0.07 * var.limp + 0.03 * sin(age * 0.04) * (1 - var.spd)",
           "var.twist": "0.1 * cos(var.ls) * var.spd * (1 - var.w) + 0.3 * var.wind - 0.38 * var.swipe",
           "torso.tx": "0.0 + (0.0 * cos(var.twist) + (0.0 * sin(var.lean) + 0.0 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (0.0 * cos(var.lean) - 0.0 * sin(var.lean)) * sin(var.roll)",
           "torso.ty": "4.0 + (0.0 * cos(var.twist) + (0.0 * sin(var.lean) + 0.0 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (0.0 * cos(var.lean) - 0.0 * sin(var.lean)) * cos(var.roll) + var.bob - 0.35 * var.breath",
@@ -83,7 +85,9 @@
           "left_arm.rx": "var.walk_left + (var.walk_left * (1 - var.up) + 0.25 * var.up - var.walk_left) * var.w + var.lean + 0.3 * var.hurt",
           "left_arm.ry": "var.twist + (0) * var.w",
           "left_arm.rz": "-1 * (0.05 + 0.04 * abs(sin(var.ls - 0.6)) * var.spd) * (1 - var.w) + (0) * var.w + var.roll",
-          "right_leg.rx": "cos(var.ls) * 0.45 * var.spd - 0.1 * var.swipe",
+          "right_leg.rx": "(0.15 + 0.25 * cos(var.phi)) * var.spd - 0.1 * var.swipe",
+          "right_leg.ry": "0.15 * var.spd",
+          "right_leg.rz": "0.1 * var.pull",
           "left_leg.rx": "-cos(var.ls) * 0.6 * var.spd + 0.12 * var.swipe"
         }
       ]
