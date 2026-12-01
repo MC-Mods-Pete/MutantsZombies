@@ -1,0 +1,13 @@
+{
+	"required": true,
+	"minVersion": "0.7",
+	"package": "net.petemc.mutantszombies.mixin",
+	"compatibilityLevel": "JAVA_17",
+	"refmap": "mutantszombies.refmap.json",
+	"client": [
+		"client.OptionsMixin"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

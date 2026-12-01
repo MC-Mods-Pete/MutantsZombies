@@ -2,12 +2,19 @@ package net.petemc.mutantszombies;
 
 import com.mojang.logging.LogUtils;
 import net.minecraft.world.item.CreativeModeTabs;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddPackFindersEvent;
 import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import net.petemc.mutantszombies.client.BuiltinPacks;
+import net.petemc.mutantszombies.config.ClientConfig;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.entity.*;
 import net.petemc.mutantszombies.item.ModItems;
@@ -36,6 +43,7 @@ public class MutantsZombies
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
         context.registerConfig(ModConfig.Type.SERVER, Config.SPEC_SERVER);
+        context.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
     }
 
     private void commonSetup(final FMLCommonSetupEvent event)
@@ -54,6 +62,22 @@ public class MutantsZombies
             event.accept(ModItems.MUTANT_BRUTE_SPAWN_EGG);
             event.accept(ModItems.ROTTEN_MUTANT_SPAWN_EGG);
             event.accept(ModItems.MUTANT_ZOMBIE_SPAWN_EGG);
+        }
+    }
+
+    @Mod.EventBusSubscriber(modid = MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+    public static class ClientModEvents
+    {
+        @SubscribeEvent
+        public static void onClientSetup(FMLClientSetupEvent event)
+        {
+            MinecraftForge.EVENT_BUS.addListener(BuiltinPacks::onClientTick);
+        }
+
+        @SubscribeEvent
+        public static void onAddPackFinders(AddPackFindersEvent event)
+        {
+            BuiltinPacks.register(event);
         }
     }
 }
