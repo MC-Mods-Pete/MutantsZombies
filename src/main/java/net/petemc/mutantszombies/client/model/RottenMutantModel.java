@@ -9,10 +9,10 @@ import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
-import net.minecraft.world.entity.Entity;
 import net.petemc.mutantszombies.MutantsZombies;
+import net.petemc.mutantszombies.entity.RottenMutantEntity;
 
-public class RottenMutantModel<T extends Entity> extends EntityModel<T> {
+public class RottenMutantModel<T extends RottenMutantEntity> extends EntityModel<T> {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
 	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "rotten_mutant"), "main");
     private final ModelPart head;
@@ -101,7 +101,7 @@ public class RottenMutantModel<T extends Entity> extends EntityModel<T> {
     }
 
 	@Override
-	public void setupAnim(Entity entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+	public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         this.torso.xRot = 0.0F;
         this.torso.yRot = 0.0F;
         this.right_arm.yRot = 0.0F;
@@ -118,20 +118,30 @@ public class RottenMutantModel<T extends Entity> extends EntityModel<T> {
         this.left_arm.xRot = leftArmWalk;
         this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
 
-        float attack = this.attackTime;
-        if (attack > 0.0F) {
-            float swing = Mth.sin(attack * (float)Math.PI);
-            float recovery = Mth.sin((1.0F - (1.0F - attack) * (1.0F - attack)) * (float)Math.PI);
+        int ticksLeft = entity.getAttackAnimationTick();
+        if (ticksLeft > 0) {
+            // slow backhand swipe with the right arm: heaves up and out to the right (ticks 0-8), sweeps across to the
+            // left (8-12, the damage comes at 10), follow-through, drops back sluggishly (14-20)
+            float partialTick = ageInTicks - entity.tickCount;
+            float t = RottenMutantEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - partialTick);
+            float up = smooth(t / 8.0F);
+            float sweep = smooth((t - 8.0F) / 4.0F);
+            float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 14.0F) / 6.0F));
 
-            this.right_arm.yRot = -0.28F * swing;
-            this.right_arm.zRot = 0.08F * swing;
-            this.right_arm.xRot = rightArmWalk - (1.00F * swing + 0.25F * recovery);
+            this.right_arm.xRot = Mth.lerp(weight, rightArmWalk, -1.75F * up + 0.35F * sweep);
+            this.right_arm.yRot = weight * (0.7F * up * (1.0F - sweep) - 0.85F * sweep);
+            this.right_arm.zRot = weight * 0.2F * up * (1.0F - sweep);
 
-            this.left_arm.yRot = 0.06F * swing;
-            this.left_arm.xRot = leftArmWalk - 0.10F * swing;
+            this.left_arm.xRot = Mth.lerp(weight, leftArmWalk, 0.25F);
 
-            this.torso.yRot = -0.05F * swing;
-            this.torso.xRot = -0.04F * swing;
+            this.torso.yRot = weight * (0.3F * up * (1.0F - sweep) - 0.38F * sweep);
+            this.torso.xRot = weight * (-0.06F * up * (1.0F - sweep) + 0.12F * sweep);
         }
 	}
+
+    /** 0 below 0, 1 above 1, smooth in between */
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
+    }
 }
