@@ -173,15 +173,38 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
         right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
+	/** Rest roll of head1 (createBodyLayer), head2 has none */
+	private static final float HEAD1_Z_ROT = -0.2182F;
+
+	/**
+	 * The two head halves work like a jaw (a simpler version of the EMF animation in the built-in resource pack): they
+	 * gape slowly, flap against each other when walking, clack when chasing, fling open and snap shut at the attack.
+	 */
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		this.head1.yRot = netHeadYaw / (180F / (float)Math.PI);
 		this.head1.xRot = headPitch / (180F / (float)Math.PI);
 		this.head2.yRot = netHeadYaw / (180F / (float)Math.PI);
 		this.head2.xRot = headPitch / (180F / (float)Math.PI);
-		//this.right_arm.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
 		this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-		//this.left_arm.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
 		this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+
+		float walk = Mth.clamp(limbSwingAmount * 1.4F, 0.0F, 1.0F);
+		float gape = 0.04F * Mth.sin(ageInTicks * 0.09F) * (1.0F - walk);
+		if (entity.isAggressive()) {
+			gape += 0.08F + 0.08F * Math.max(Mth.sin(ageInTicks * 0.9F), 0.0F);
+		}
+		// attack: fling open, snap shut, hold, then back (attackTime runs 0..1 over the swing)
+		float attack = this.attackTime;
+		if (attack > 0.0F) {
+			float open = Mth.clamp(attack / 0.3F, 0.0F, 1.0F);
+			float snap = Mth.clamp((attack - 0.3F) / 0.2F, 0.0F, 1.0F);
+			float weight = 1.0F - Mth.clamp((attack - 0.75F) / 0.25F, 0.0F, 1.0F);
+			gape += ((0.45F * open * (1.0F - snap) - 0.14F * snap) - gape) * weight;
+		}
+		float flap1 = 0.07F * Mth.sin(limbSwing * 1.4F) * walk;
+		float flap2 = 0.07F * Mth.sin(limbSwing * 1.4F + 2.0F) * walk;
+		this.head1.zRot = HEAD1_Z_ROT - gape - flap1;
+		this.head2.zRot = gape + flap2;
 	}
 }
