@@ -54,7 +54,7 @@
           "var.lean": "0.06 * var.agg + 0.03 * sin(var.ls * 2) * var.spd - 0.1 * var.spread + 0.22 * var.hit - 0.12 * var.hurt",
           "var.roll": "0.07 * sin(var.ls) * var.spd",
           "var.twist": "0.1 * cos(var.ls) * var.spd * (1 - var.w)",
-          "var.twitch": "(clamp(sin(age * 0.23) * 7 - 6, 0, 1) + clamp(sin(age * 0.149 + 2.3) * 7 - 6, 0, 1)) * (0.7 + 0.5 * var.agg) * (1 - 0.7 * var.w)",
+          "var.twitch": "clamp(sin(age * 0.23) * 7 - 6, 0, 1) * clamp(sin(age * 0.047 + 1) * sin(age * 0.031 + 3) * 50 - 16, 0, 1) * (0.7 + 0.5 * var.agg) * (1 - 0.7 * var.w)",
           "var.shake": "sin(age * 2.2) + 0.6 * sin(age * 3.7 + 1)",
           "var.shake2": "sin(age * 2.9 + 2) + 0.5 * sin(age * 4.3)",
           "torso.tx": "0 + (0.0 * cos(var.twist) + (-8.0 * sin(var.lean) + 0.0 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (-8.0 * cos(var.lean) - 0.0 * sin(var.lean)) * sin(var.roll)",

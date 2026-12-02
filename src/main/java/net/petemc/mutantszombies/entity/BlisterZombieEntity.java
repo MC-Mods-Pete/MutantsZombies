@@ -3,6 +3,7 @@ package net.petemc.mutantszombies.entity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.*;
@@ -32,6 +33,28 @@ public class BlisterZombieEntity extends Monster {
         super(type, world);
         this.setMaxUpStep(1.0F);
         this.xpReward = 6;
+    }
+
+    /**
+     * Head twitch, 0..1 at the given age in ticks: a fast gate (every 1.4 s, open ~0.25 s) that only passes now and
+     * then, when two slow waves line up, so the twitches come at uneven times (about every 4 s on average). Must stay
+     * the same formula as var.twitch in the EMF animation (docs/emf/mkjem.py in the notes repo), which uses age too.
+     */
+    public static float twitch(float age) {
+        float gate = Mth.clamp((float)Math.sin(age * 0.23F) * 7.0F - 6.0F, 0.0F, 1.0F);
+        float allow = (float)(Math.sin(age * 0.047F + 1.0F) * Math.sin(age * 0.031F + 3.0F));
+        return gate * Mth.clamp(allow * 50.0F - 16.0F, 0.0F, 1.0F);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        // client only, in step with the animation: a bony click when a twitch starts
+        if (this.level().isClientSide && !this.isSilent() && this.isAlive()
+                && twitch(this.tickCount) > 0.0F && twitch(this.tickCount - 1) <= 0.0F) {
+            this.level().playLocalSound(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.BONE_BLOCK_HIT,
+                    this.getSoundSource(), 0.7F, 1.5F + this.random.nextFloat() * 0.4F, false);
+        }
     }
 
     protected void registerGoals() {
