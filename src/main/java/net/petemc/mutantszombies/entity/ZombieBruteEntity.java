@@ -138,7 +138,7 @@ public class ZombieBruteEntity extends SlammingMonster {
      * The first player, villager or iron golem (or the target) it runs into takes the normal attack damage and is
      * thrown far back (a raised shield is disabled like by an axe), then the charge ends. Logs and leaves in the way
      * are smashed (if it may break them), anything
-     * else stops it: it is stunned for 2 s. 8-12 s cooldown.
+     * else stops it: it is stunned for 3 s. 8-12 s cooldown.
      * The animation (EMF pack and code model) reads the vanilla flags set here: crouching pose = wind-up,
      * sprinting = rush, both = stunned (crouching also stops the sprint particles while it stands still).
      */
@@ -147,7 +147,7 @@ public class ZombieBruteEntity extends SlammingMonster {
         private static final double MAX_DISTANCE = 14.0;
         private static final int WINDUP_TICKS = 15;
         private static final int RUSH_TICKS = 30;
-        private static final int STUN_TICKS = 40;
+        private static final int STUN_TICKS = 60;
         /** Blocks per tick, about 2.5 times its sprint speed when chasing */
         private static final double RUSH_SPEED = 0.55;
         private static final double EXTRA_KNOCKBACK = 1.5;
