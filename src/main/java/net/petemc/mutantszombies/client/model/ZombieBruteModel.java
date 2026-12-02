@@ -69,6 +69,42 @@ public class ZombieBruteModel<T extends ZombieBruteEntity> extends EntityModel<T
         this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
         //this.left_arm.xRot = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
         this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+        this.head.xRot = 0.0F;
+        this.head.zRot = 0.0F;
+        this.right_arm.zRot = 0.0F;
+        this.left_arm.zRot = 0.0F;
+
+        // charge (ZombieBruteEntity.ChargeGoal): crouching = wind-up, sprinting = rush, both = stunned
+        boolean crouching = entity.isCrouching();
+        boolean sprinting = entity.isSprinting();
+        if (crouching && !sprinting) {
+            // head down, arms forward and out, scrapes the ground with the right foot
+            this.head.xRot = 0.35F;
+            this.right_arm.xRot -= 0.3F;
+            this.left_arm.xRot -= 0.3F;
+            this.right_arm.zRot = 0.25F;
+            this.left_arm.zRot = -0.25F;
+            this.right_leg.xRot = 0.2F + 0.3F * Mth.sin(ageInTicks * 0.55F);
+            this.left_leg.xRot = -0.15F;
+        } else if (sprinting && !crouching) {
+            // head tucked, arms back
+            this.head.xRot = 0.3F;
+            this.right_arm.xRot += 0.5F;
+            this.left_arm.xRot += 0.5F;
+            this.right_arm.zRot = 0.15F;
+            this.left_arm.zRot = -0.15F;
+        } else if (crouching) {
+            // stunned: head hangs and wobbles, arms dangle, staggers
+            float sway = Mth.sin(ageInTicks * 0.22F);
+            this.head.xRot = 0.45F;
+            this.head.zRot = 0.25F * Mth.sin(ageInTicks * 0.3F);
+            this.right_arm.xRot = 0.15F + 0.12F * Mth.sin(ageInTicks * 0.22F + 1.0F);
+            this.left_arm.xRot = 0.15F + 0.12F * Mth.sin(ageInTicks * 0.22F - 1.0F);
+            this.right_arm.zRot = 0.1F * sway;
+            this.left_arm.zRot = 0.1F * sway;
+            this.right_leg.xRot += 0.15F * sway;
+            this.left_leg.xRot -= 0.15F * sway;
+        }
     }
 
     public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
