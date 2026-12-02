@@ -168,7 +168,7 @@ public class ZombieBruteEntity extends SlammingMonster {
         @Override
         public boolean canUse() {
             LivingEntity target = this.brute.getTarget();
-            if (this.brute.chargeCooldown > 0 || target == null || !target.isAlive() || !this.brute.onGround()
+            if (!Config.getZombieBrutesCharge() || this.brute.chargeCooldown > 0 || target == null || !target.isAlive() || !this.brute.onGround()
                     || this.brute.isInWater() || this.brute.isPassenger() || this.brute.isAttacking()) {
                 return false;
             }

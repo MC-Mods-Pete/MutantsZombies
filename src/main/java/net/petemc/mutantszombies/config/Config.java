@@ -53,6 +53,10 @@ public class Config
         return mutantBrutesBreakLogsAndLeavesAroundThem;
     }
 
+    public static boolean getZombieBrutesCharge() {
+        return zombieBrutesCharge;
+    }
+
     // Server Config
     private static final ForgeConfigSpec.Builder BUILDER_SERVER = new ForgeConfigSpec.Builder();
 
@@ -100,6 +104,10 @@ public class Config
             .comment("If true, Mutant Brutes will break logs and leaves in their path | default: false")
             .define("mutantBrutesBreakLogsAndLeavesAroundThem", false);
 
+    private static final ForgeConfigSpec.BooleanValue ZOMBIE_BRUTES_CHARGE = BUILDER_SERVER
+            .comment("If true, Zombie Brutes will charge at their target from a distance | default: true")
+            .define("zombieBrutesCharge", true);
+
     public static final ForgeConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 
     private static boolean blisterZombiesSpawnNaturally = true;
@@ -113,6 +121,7 @@ public class Config
     private static boolean spittersBreakLogsAndLeavesAroundThem = false;
     private static boolean zombieBrutesBreakLogsAndLeavesAroundThem = false;
     private static boolean mutantBrutesBreakLogsAndLeavesAroundThem = false;
+    private static boolean zombieBrutesCharge = true;
 
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
@@ -130,6 +139,7 @@ public class Config
             spittersBreakLogsAndLeavesAroundThem = SPITTERS_BREAK_LOGS_AND_LEAVES.get();
             zombieBrutesBreakLogsAndLeavesAroundThem = ZOMBIE_BRUTES_BREAK_LOGS_AND_LEAVES.get();
             mutantBrutesBreakLogsAndLeavesAroundThem = MUTANT_BRUTES_BREAK_LOGS_AND_LEAVES.get();
+            zombieBrutesCharge = ZOMBIE_BRUTES_CHARGE.get();
         }
     }
 }
