@@ -136,7 +136,8 @@ public class ZombieBruteEntity extends SlammingMonster {
      * Charge: when the target is 6-14 blocks away and in sight, the brute stops, crouches and roars (wind-up, 0.75 s),
      * then rushes straight ahead to where the target stood (at most 1.5 s, it does not steer, so the target can dodge).
      * The first player, villager or iron golem (or the target) it runs into takes the normal attack damage and is
-     * thrown far back, then the charge ends. Logs and leaves in the way are smashed (if it may break them), anything
+     * thrown far back (a raised shield is disabled like by an axe), then the charge ends. Logs and leaves in the way
+     * are smashed (if it may break them), anything
      * else stops it: it is stunned for 2 s. 8-12 s cooldown.
      * The animation (EMF pack and code model) reads the vanilla flags set here: crouching pose = wind-up,
      * sprinting = rush, both = stunned (crouching also stops the sprint particles while it stands still).
@@ -313,6 +314,10 @@ public class ZombieBruteEntity extends SlammingMonster {
         }
 
         private void ram(LivingEntity victim) {
+            // a raised shield is knocked aside like by an axe (5 s cooldown), so the ram goes through
+            if (victim instanceof Player player && player.isBlocking()) {
+                player.disableShield(true);
+            }
             // the normal attack: attack damage and knockback attribute, in the rush direction (the brute faces it)
             this.brute.doHurtTarget(victim);
             victim.knockback(EXTRA_KNOCKBACK, -this.direction.x, -this.direction.z);
