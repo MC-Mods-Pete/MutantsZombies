@@ -27,6 +27,8 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 	private final ModelPart torso;
 	private final ModelPart left_leg;
 	private final ModelPart right_leg;
+	private final ModelPart left_thigh;
+	private final ModelPart right_thigh;
 
 	public SplitHeadZombieModel(ModelPart root) {
 		this.head1 = root.getChild("head1");
@@ -36,6 +38,8 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		this.torso = root.getChild("torso");
 		this.left_leg = root.getChild("leftleg");
 		this.right_leg = root.getChild("rightleg");
+		this.left_thigh = this.left_leg.getChild("cube_r14");
+		this.right_thigh = this.right_leg.getChild("cube_r17");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -173,6 +177,31 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
         right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
+	/**
+	 * Leg geometry from createBodyLayer, in the leg's own frame: pivot x/y/z, yRot, knee y/z (pivot of thigh and shin),
+	 * thigh xRot.
+	 */
+	private static final float[] RIGHT_LEG = {-3.25F, 8.5F, 2.0F, 0.4363F, 8.5F, -2.4603F, -0.4363F};
+	private static final float[] LEFT_LEG = {4.5F, 7.5F, 0.5F, -0.2182F, 9.192F, 1.4063F, -0.1309F};
+
+	/**
+	 * Bends the knee: the foot is part of the leg (right) or a child of the leg (left), not of the shin, so the whole
+	 * leg turns by hip + knee, the thigh turns back by the knee angle around the knee, and the leg is shifted so the
+	 * thigh stays at the hip.
+	 */
+	private static void bendLeg(ModelPart leg, ModelPart thigh, float[] g, float hip, float knee) {
+		float ky = g[4];
+		float kz = g[5];
+		float all = hip + knee;
+		float dy = ky * Mth.cos(hip) - kz * Mth.sin(hip) - ky * Mth.cos(all) + kz * Mth.sin(all);
+		float dz = ky * Mth.sin(hip) + kz * Mth.cos(hip) - ky * Mth.sin(all) - kz * Mth.cos(all);
+		leg.xRot = all;
+		leg.x = g[0] + Mth.sin(g[3]) * dz;
+		leg.y = g[1] + dy;
+		leg.z = g[2] + Mth.cos(g[3]) * dz;
+		thigh.xRot = g[6] - knee;
+	}
+
 	/** Rest roll of head1 (createBodyLayer), head2 has none */
 	private static final float HEAD1_Z_ROT = -0.2182F;
 
@@ -186,8 +215,11 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		this.head1.xRot = headPitch / (180F / (float)Math.PI);
 		this.head2.yRot = netHeadYaw / (180F / (float)Math.PI);
 		this.head2.xRot = headPitch / (180F / (float)Math.PI);
-		this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-		this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+		// the knee bends while the leg swings forward, so the foot lifts
+		float rightHip = Mth.cos(limbSwing) * limbSwingAmount;
+		float leftHip = -Mth.cos(limbSwing) * limbSwingAmount;
+		bendLeg(this.right_leg, this.right_thigh, RIGHT_LEG, rightHip, 0.6F * Math.max(Mth.sin(limbSwing), 0.0F) * limbSwingAmount);
+		bendLeg(this.left_leg, this.left_thigh, LEFT_LEG, leftHip, 0.6F * Math.max(-Mth.sin(limbSwing), 0.0F) * limbSwingAmount);
 
 		float walk = Mth.clamp(limbSwingAmount * 1.4F, 0.0F, 1.0F);
 		float gape = 0.04F * Mth.sin(ageInTicks * 0.09F) * (1.0F - walk);
