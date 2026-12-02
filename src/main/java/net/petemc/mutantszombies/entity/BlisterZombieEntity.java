@@ -25,6 +25,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
+import net.petemc.mutantszombies.sound.ModSounds;
 import org.jetbrains.annotations.NotNull;
 
 public class BlisterZombieEntity extends Monster {
@@ -35,25 +36,55 @@ public class BlisterZombieEntity extends Monster {
         this.xpReward = 6;
     }
 
-    /**
-     * Head twitch, 0..1 at the given age in ticks: a fast gate (every 1.4 s, open ~0.25 s) that only passes now and
-     * then, when two slow waves line up, so the twitches come at uneven times (about every 4 s on average). Must stay
-     * the same formula as var.twitch in the EMF animation (docs/emf/mkjem.py in the notes repo), which uses age too.
+    /** Length of a twitch slot in ticks; at most one twitch per slot. */
+    private static final int TWITCH_SLOT = 40;
+    /** Twitch length per click variant in ticks (the rattle in blister_click1..3.ogg). */
+    private static final float[] TWITCH_TICKS = {12.6F, 11.0F, 10.2F};
+
+    /*
+     * Head twitch timing. Must stay the same as var.tw_* / var.twitch in the EMF animation (docs/emf/mkjem.py in the
+     * notes repo), which uses age = tickCount + partial tick: time is cut into slots of 40 ticks, about half of them
+     * (irregular) get a twitch that starts at an uneven whole tick (4-24) and lasts as long as the slot's click variant.
      */
-    public static float twitch(float age) {
-        float gate = Mth.clamp((float)Math.sin(age * 0.23F) * 7.0F - 6.0F, 0.0F, 1.0F);
-        float allow = (float)(Math.sin(age * 0.047F + 1.0F) * Math.sin(age * 0.031F + 3.0F));
-        return gate * Mth.clamp(allow * 50.0F - 16.0F, 0.0F, 1.0F);
+    private static boolean slotHasTwitch(int slot) {
+        return Mth.sin(slot * 2.39F + 0.7F) * Mth.sin(slot * 1.13F + 2.1F) > -0.05F;
+    }
+
+    private static int twitchStart(int slot) {
+        return Mth.floor(4.0F + 10.0F * (1.0F + Mth.sin(slot * 3.7F + 1.0F)));
+    }
+
+    private static int twitchVariant(int slot) {
+        return Math.floorMod(slot, 3);
+    }
+
+    /** Head roll of the twitch in radians at the given age in ticks (0 outside a twitch), without any scaling. */
+    public static float twitchRoll(float age) {
+        int slot = Mth.floor(age / TWITCH_SLOT);
+        if (!slotHasTwitch(slot)) {
+            return 0.0F;
+        }
+        float u = age - slot * TWITCH_SLOT - twitchStart(slot);
+        float length = TWITCH_TICKS[twitchVariant(slot)];
+        if (u < 0.0F || u >= length) {
+            return 0.0F;
+        }
+        float envelope = Mth.clamp(u * 3.0F, 0.0F, 1.0F) * Mth.clamp((length - u) / 2.0F, 0.0F, 1.0F);
+        return envelope * (0.2F * Mth.sin(u * 2.3F) + 0.12F * Mth.sin(u * 3.9F + 1.0F));
     }
 
     @Override
     public void tick() {
         super.tick();
-        // client only, in step with the animation: a bony click when a twitch starts
-        if (this.level().isClientSide && !this.isSilent() && this.isAlive()
-                && twitch(this.tickCount) > 0.0F && twitch(this.tickCount - 1) <= 0.0F) {
-            this.level().playLocalSound(this.getX(), this.getEyeY(), this.getZ(), SoundEvents.BONE_BLOCK_HIT,
-                    this.getSoundSource(), 0.7F, 1.5F + this.random.nextFloat() * 0.4F, false);
+        // client only, in step with the animation: a throat click when a twitch starts
+        if (this.level().isClientSide && !this.isSilent() && this.isAlive()) {
+            int slot = Math.floorDiv(this.tickCount, TWITCH_SLOT);
+            if (slotHasTwitch(slot) && this.tickCount - slot * TWITCH_SLOT == twitchStart(slot)) {
+                SoundEvent click = ModSounds.BLISTER_TWITCH_SOUNDS.get(twitchVariant(slot)).get();
+                // pitch 1: the twitch length matches the sound
+                this.level().playLocalSound(this.getX(), this.getEyeY(), this.getZ(), click, this.getSoundSource(),
+                        0.8F, 1.0F, false);
+            }
         }
     }
 

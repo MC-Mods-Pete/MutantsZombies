@@ -97,13 +97,11 @@ public class BlisterZombieModel<T extends BlisterZombieEntity> extends EntityMod
 
         this.head.yRot = netHeadYaw / (180F / (float)Math.PI);
         this.head.xRot = headPitch / (180F / (float)Math.PI);
-        // irregular fast head twitch (same timing as the click sound and the EMF animation)
-        float twitch = BlisterZombieEntity.twitch(ageInTicks);
-        float shake = Mth.sin(ageInTicks * 2.2F) + 0.6F * Mth.sin(ageInTicks * 3.7F + 1.0F);
-        float shake2 = Mth.sin(ageInTicks * 2.9F + 2.0F) + 0.5F * Mth.sin(ageInTicks * 4.3F);
-        this.head.zRot = 0.12F * twitch * shake;
-        this.head.yRot += 0.08F * twitch * shake2;
-        this.head.xRot += 0.05F * twitch * shake2;
+        // head twitch: rolls around its long axis (2.2 px below the pivot), in step with the click sound
+        float twitch = BlisterZombieEntity.twitchRoll(ageInTicks);
+        this.head.zRot = twitch;
+        this.head.x = -2.2F * Mth.sin(twitch);
+        this.head.y = -6.0F - 2.2F * (1.0F - Mth.cos(twitch));
         float rightArmWalk = Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * limbSwingAmount;
         float leftArmWalk = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
         this.right_arm.xRot = rightArmWalk;

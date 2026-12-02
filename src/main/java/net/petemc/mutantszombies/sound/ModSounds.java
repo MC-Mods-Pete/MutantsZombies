@@ -6,6 +6,7 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.petemc.mutantszombies.MutantsZombies;
 
+import java.util.List;
 import java.util.function.Supplier;
 
 public class ModSounds {
@@ -17,6 +18,12 @@ public class ModSounds {
     public static final Supplier<SoundEvent> GURGLE_SOUND = registerSoundEvent("mob.split_head_zombie.gurgle");
 
     public static final Supplier<SoundEvent> ROAR_SOUND = registerSoundEvent("mob.mutants.roar");
+
+    /** Throat clicks of the Blister Zombie head twitch, one event per variant (the twitch length depends on it). */
+    public static final List<Supplier<SoundEvent>> BLISTER_TWITCH_SOUNDS = List.of(
+            registerSoundEvent("mob.blister_zombie.twitch1"),
+            registerSoundEvent("mob.blister_zombie.twitch2"),
+            registerSoundEvent("mob.blister_zombie.twitch3"));
 
     private static Supplier<SoundEvent> registerSoundEvent(String name) {
         ResourceLocation id = ResourceLocation.tryBuild(MutantsZombies.MOD_ID, name);
