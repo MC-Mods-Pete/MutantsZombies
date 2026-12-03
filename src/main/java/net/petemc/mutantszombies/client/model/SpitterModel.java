@@ -129,6 +129,17 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
         this.right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
     }
 
+    /**
+     * Glance of a side head: a new pseudo-random target amp * sin(k * 7.31 + salt) every period ticks, reached with a
+     * smoothstep within 4 ticks. Stateless, same as the EMF animation (mkjem.py sp_glance).
+     */
+    private static float glance(float u, float period, float amp, float salt) {
+        float k = Mth.floor(u);
+        float prev = Mth.sin((k - 1.0F) * 7.31F + salt);
+        float cur = Mth.sin(k * 7.31F + salt);
+        return amp * (prev + (cur - prev) * smooth((u - k) * period / 4.0F));
+    }
+
     private static float smooth(float x) {
         float c = Mth.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
@@ -180,7 +191,9 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
         this.torso.xScale = swell;
         this.torso.zScale = swell;
         this.torso.yScale = swellY;
-        float yaw = netHeadYaw * Mth.DEG_TO_RAD * (0.5F - 0.2F * busy);
+        float yaw = netHeadYaw * Mth.DEG_TO_RAD;
+        // the side heads glance around on their own, offset per mob
+        float seed = Mth.frac(entity.getId() * 0.618034F) * 200.0F;
         float pitch = headPitch * Mth.DEG_TO_RAD * 0.4F;
         for (int i = 0; i < 7; i++) {
             ModelPart head = this.heads[i];
@@ -189,8 +202,20 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
             head.x = p[0] + p[0] * (swell - 1.0F);
             head.y = p[1] + (p[1] - TORSO_Y) * (swellY - 1.0F);
             head.z = p[2] + p[2] * (swell - 1.0F);
-            head.yRot = yaw;
-            head.xRot = pitch + 0.07F * Mth.sin(limbSwing * 2.0F - 0.8F + phase) * walk
+            float lookY;
+            float lookX = 0.0F;
+            if (i == 1 || i == 2) {
+                // main heads (head3 front middle, head4 on top) look where the mob looks
+                lookY = 0.8F * yaw * (1.0F - 0.4F * busy);
+            } else {
+                float period = 17.0F + 6.0F * i;
+                float u = (ageInTicks + seed + 11.0F * i) / period;
+                float own = 1.0F - 0.7F * busy;
+                lookY = 0.2F * yaw + (glance(u, period, 0.5F, 2.1F * i) + 0.08F * Mth.sin(ageInTicks * 0.05F + phase)) * own;
+                lookX = glance(u, period, 0.25F, 5.3F + 1.3F * i) * own;
+            }
+            head.yRot = lookY;
+            head.xRot = pitch + lookX + 0.07F * Mth.sin(limbSwing * 2.0F - 0.8F + phase) * walk
                     + 0.03F * Mth.sin(ageInTicks * 0.07F + phase) + 0.05F * Mth.sin(ageInTicks * 2.2F + phase) * wind;
             head.zRot = 0.05F * Mth.sin(limbSwing - 0.6F + phase) * walk + 0.04F * Mth.sin(ageInTicks * 1.9F + phase) * wind;
             float scale = 1.0F + 0.08F * wind + 0.04F * puke;
