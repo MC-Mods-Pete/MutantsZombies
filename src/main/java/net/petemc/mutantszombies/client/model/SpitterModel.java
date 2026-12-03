@@ -47,8 +47,8 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
      */
     private static final float[][] JAWS = {
             {13.0F, 18.0F, 10.0F, 2.9626F, -0.6423F, 2.937F, -22.6056F, 7.8459F, -1.0F, 0.7F},
-            {1.0F, 22.0F, 12.0F, 3.009F, 0.1129F, -3.1296F, -24.2196F, 5.3173F, -1.0F, 1.0F},
-            {0.0F, 31.0F, -2.0F, -2.7053F, 0.0F, 3.1416F, -31.2629F, 7.759F, -1.0F, 0.8F},
+            {1.0F, 22.0F, 12.0F, 3.009F, 0.1129F, -3.1296F, -24.2196F, 5.3173F, -1.0F, 0.8F},
+            {0.0F, 31.0F, -2.0F, -2.7053F, 0.0F, 3.1416F, -31.2629F, 7.759F, -1.0F, 1.0F},
             {-12.0F, 15.0F, 8.0F, 2.7981F, 1.0556F, 2.8826F, -17.0446F, 9.0093F, -1.0F, 0.7F},
             {-12.0F, 20.8288F, -11.9819F, 2.6734F, 0.9556F, 2.8576F, Float.NaN, -0.104F, 0.96F, 0.26F, 0.6F},
             {10.0F, 29.0F, -9.0F, -2.0567F, 0.2751F, 2.4914F, -14.8139F, 21.5135F, 1.0F, 0.6F},
@@ -204,9 +204,10 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
             head.z = p[2] + p[2] * (swell - 1.0F);
             float lookY;
             float lookX = 0.0F;
-            if (i == 1 || i == 2) {
-                // main heads (head3 front middle, head4 on top) look where the mob looks
+            if (i == 2) {
+                // main head (head4 on top) looks where the mob looks, it spits: rears back, snaps forward
                 lookY = 0.8F * yaw * (1.0F - 0.4F * busy);
+                lookX = -0.3F * wind + 0.35F * puke;
             } else {
                 float period = 17.0F + 6.0F * i;
                 float u = (ageInTicks + seed + 11.0F * i) / period;
