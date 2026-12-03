@@ -242,14 +242,19 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		if (entity.isAggressive()) {
 			gape += 0.08F + 0.08F * Math.max(Mth.sin(ageInTicks * 0.9F), 0.0F);
 		}
-		// attack: fling open, snap shut, hold, then back (attackTime runs 0..1 over the swing)
+		// attack: fling wide open, snap shut hard, hold while the halves pitch down into the bite, then back
+		// (attackTime runs 0..1 over the swing)
 		float attack = this.attackTime;
+		float dive = 0.0F;
 		if (attack > 0.0F) {
-			float open = Mth.clamp(attack / 0.3F, 0.0F, 1.0F);
-			float snap = Mth.clamp((attack - 0.3F) / 0.2F, 0.0F, 1.0F);
+			float open = Mth.clamp(attack / 0.2F, 0.0F, 1.0F);
+			float snap = Mth.clamp((attack - 0.2F) / 0.12F, 0.0F, 1.0F);
 			float weight = 1.0F - Mth.clamp((attack - 0.75F) / 0.25F, 0.0F, 1.0F);
-			gape += ((0.45F * open * (1.0F - snap) - 0.14F * snap) - gape) * weight;
+			gape += ((0.6F * open * (1.0F - snap) - 0.12F * snap) - gape) * weight;
+			dive = (Mth.clamp((attack - 0.15F) / 0.3F, 0.0F, 1.0F) * weight - 0.25F * open * (1.0F - snap)) * 0.6F;
 		}
+		this.head1.xRot += dive;
+		this.head2.xRot += dive;
 		// wobbly: the soft halves flap, nod and squash/stretch with the steps (each with its own phase), jelly-wobble
 		// when standing and shake after a hit
 		float hit = entity.hurtTime > 0 ? Mth.sin(ageInTicks * 1.2F) * entity.hurtTime / 10.0F : 0.0F;
