@@ -202,6 +202,22 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		thigh.xRot = g[6] - knee;
 	}
 
+	/** out: -1 for head1 (opens to -x), +1 for head2; restZRot: rest roll; phase: own phase of the half */
+	private static void wobble(ModelPart half, float out, float restZRot, float phase, float gape, float limbSwing,
+							   float walk, float age, float hit) {
+		float ls = limbSwing;
+		float flap = (0.11F * Mth.sin(ls * 2.0F + phase) + 0.05F * Mth.sin(ls * 4.0F + phase - 1.2F)) * walk
+				+ 0.03F * Mth.sin(age * 0.17F + 2.0F * phase) * (1.0F - walk) + 0.07F * hit;
+		half.zRot = restZRot + 0.12F * Mth.sin(ls - 0.9F) * walk + out * (gape + flap);
+		half.xRot += 0.08F * Mth.sin(ls * 2.0F - 1.0F + 0.3F * phase) * walk + 0.08F * hit
+				+ 0.025F * Mth.sin(age * 0.15F + phase) * (1.0F - walk);
+		float stretch = 0.05F * Mth.sin(ls * 2.0F - 0.6F + phase) * walk
+				+ 0.025F * Mth.sin(age * 0.15F + phase) * (1.0F - walk) + 0.05F * hit;
+		half.yScale = 1.0F + stretch;
+		half.xScale = 1.0F - 0.5F * stretch;
+		half.zScale = 1.0F - 0.5F * stretch;
+	}
+
 	/** Rest roll of head1 (createBodyLayer), head2 has none */
 	private static final float HEAD1_Z_ROT = -0.2182F;
 
@@ -234,9 +250,10 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 			float weight = 1.0F - Mth.clamp((attack - 0.75F) / 0.25F, 0.0F, 1.0F);
 			gape += ((0.45F * open * (1.0F - snap) - 0.14F * snap) - gape) * weight;
 		}
-		float flap1 = 0.07F * Mth.sin(limbSwing * 1.4F) * walk;
-		float flap2 = 0.07F * Mth.sin(limbSwing * 1.4F + 2.0F) * walk;
-		this.head1.zRot = HEAD1_Z_ROT - gape - flap1;
-		this.head2.zRot = gape + flap2;
+		// wobbly: the soft halves flap, nod and squash/stretch with the steps (each with its own phase), jelly-wobble
+		// when standing and shake after a hit
+		float hit = entity.hurtTime > 0 ? Mth.sin(ageInTicks * 1.2F) * entity.hurtTime / 10.0F : 0.0F;
+		wobble(this.head1, -1.0F, HEAD1_Z_ROT, 0.0F, gape, limbSwing, walk, ageInTicks, hit);
+		wobble(this.head2, 1.0F, 0.0F, 2.0F, gape, limbSwing, walk, ageInTicks, hit);
 	}
 }
