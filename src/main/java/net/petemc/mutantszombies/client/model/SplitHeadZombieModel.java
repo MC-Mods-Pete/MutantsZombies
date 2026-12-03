@@ -29,6 +29,8 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 	private final ModelPart right_leg;
 	private final ModelPart left_thigh;
 	private final ModelPart right_thigh;
+	private final ModelPart skull1;
+	private final ModelPart skull2;
 
 	public SplitHeadZombieModel(ModelPart root) {
 		this.head1 = root.getChild("head1");
@@ -40,6 +42,8 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		this.right_leg = root.getChild("rightleg");
 		this.left_thigh = this.left_leg.getChild("cube_r14");
 		this.right_thigh = this.right_leg.getChild("cube_r17");
+		this.skull1 = this.head1.getChild("cube_r1");
+		this.skull2 = this.head2.getChild("cube_r5");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -218,6 +222,30 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		half.zScale = 1.0F - 0.5F * stretch;
 	}
 
+	/**
+	 * Skull blocks (eye and upper teeth) from createBodyLayer: offset x/y/z, rotation x/y/z, hinge y/z in the skull's
+	 * own frame (back bottom edge of the box).
+	 */
+	private static final float[] SKULL1 = {-6.3855F, -8.7303F, -4.5F, -0.1433F, 0.0571F, -0.3029F, -1.99F, 1.23F};
+	private static final float[] SKULL2 = {5.75F, -10.0F, -4.0F, 0.0275F, -0.0829F, 0.3843F, 0.4F, 1.08F};
+
+	/**
+	 * Opens the mouth of a head half by tilting the skull back by m around its hinge (its own pivot sits near the
+	 * teeth). ModelPart turns x, then y, then z, so the offset moves by R(rest) (H - Rx(-m) H).
+	 */
+	private static void openMouth(ModelPart skull, float[] g, float m) {
+		float hy = g[6];
+		float hz = g[7];
+		float dy = hy - hy * Mth.cos(m) - hz * Mth.sin(m);
+		float dz = hz + hy * Mth.sin(m) - hz * Mth.cos(m);
+		float cx = Mth.cos(g[3]), sx = Mth.sin(g[3]), cy = Mth.cos(g[4]), sy = Mth.sin(g[4]);
+		float cz = Mth.cos(g[5]), sz = Mth.sin(g[5]);
+		skull.x = g[0] + (cz * sy * sx - sz * cx) * dy + (cz * sy * cx + sz * sx) * dz;
+		skull.y = g[1] + (sz * sy * sx + cz * cx) * dy + (sz * sy * cx - cz * sx) * dz;
+		skull.z = g[2] + cy * sx * dy + cy * cx * dz;
+		skull.xRot = g[3] - m;
+	}
+
 	/** Rest roll of head1 (createBodyLayer), head2 has none */
 	private static final float HEAD1_Z_ROT = -0.2182F;
 
@@ -246,11 +274,13 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		// (attackTime runs 0..1 over the swing)
 		float attack = this.attackTime;
 		float dive = 0.0F;
+		float wide = 0.0F;
 		if (attack > 0.0F) {
 			float open = Mth.clamp(attack / 0.2F, 0.0F, 1.0F);
 			float snap = Mth.clamp((attack - 0.2F) / 0.12F, 0.0F, 1.0F);
 			float weight = 1.0F - Mth.clamp((attack - 0.75F) / 0.25F, 0.0F, 1.0F);
 			gape += ((0.6F * open * (1.0F - snap) - 0.12F * snap) - gape) * weight;
+			wide = open * (1.0F - snap) * weight;
 			dive = (Mth.clamp((attack - 0.15F) / 0.3F, 0.0F, 1.0F) * weight - 0.25F * open * (1.0F - snap)) * 0.6F;
 		}
 		this.head1.xRot += dive;
@@ -260,5 +290,16 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		float hit = entity.hurtTime > 0 ? Mth.sin(ageInTicks * 1.2F) * entity.hurtTime / 10.0F : 0.0F;
 		wobble(this.head1, -1.0F, HEAD1_Z_ROT, 0.0F, gape, limbSwing, walk, ageInTicks, hit);
 		wobble(this.head2, 1.0F, 0.0F, 2.0F, gape, limbSwing, walk, ageInTicks, hit);
+		// each half's own mouth: breathing, uneven snapping when chasing (out of step), wide open before the bite,
+		// screams when hit
+		float agg = entity.isAggressive() ? 1.0F : 0.0F;
+		float scream = entity.hurtTime > 0 ? 0.5F * Mth.sin((float)Math.PI * (1.0F - entity.hurtTime / 10.0F)) : 0.0F;
+		for (int i = 0; i < 2; i++) {
+			float phase = 2.0F * i;
+			float mouth = 0.1F * (0.5F + 0.5F * Mth.sin(ageInTicks * 0.09F + phase)) * (1.0F - agg)
+					+ 0.4F * agg * Math.max(Mth.sin(ageInTicks * 0.75F + 1.3F * phase), 0.0F) * (1.0F - wide)
+					+ 0.1F * Math.max(Mth.sin(limbSwing * 2.0F + phase), 0.0F) * walk + 0.75F * wide + scream;
+			openMouth(i == 0 ? this.skull1 : this.skull2, i == 0 ? SKULL1 : SKULL2, Math.max(mouth, 0.0F));
+		}
 	}
 }
