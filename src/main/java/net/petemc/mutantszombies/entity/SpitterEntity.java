@@ -9,6 +9,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.entity.SpawnPlacements.Type;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -39,7 +40,19 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     /** The Spitter stops walking towards its target within this distance (blocks) and keeps spitting. */
     private static final float SPIT_RANGE = 10.0F;
 
+    /**
+     * Ticks the Spitter swells up before the slime leaves its mouth. The crouching pose during this time is the
+     * signal for the animations (EMF: is_sneaking), the spit itself is the end of the pose.
+     */
+    public static final int SPIT_WINDUP_TICKS = 10;
+
     private int treeBreakCooldown = 30;
+    private int spitWindup;
+    private LivingEntity spitTarget;
+    /** Client only: tick counts of the last wind-up start and spit, for the code model. */
+    private int windupStartTick = -100;
+    private int spitTick = -100;
+    private boolean wasWindingUp;
 
     public SpitterEntity(EntityType<SpitterEntity> type, Level world) {
         super(type, world);
@@ -86,7 +99,42 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
         return SoundEvents.HUSK_DEATH;
     }
 
-    public void performRangedAttack(LivingEntity target, float flval) {
+    /** Starts the wind-up, the projectile follows SPIT_WINDUP_TICKS later (see tickSpit). */
+    public void performRangedAttack(@NotNull LivingEntity target, float flval) {
+        if (this.spitWindup > 0) {
+            return;
+        }
+        this.spitTarget = target;
+        this.spitWindup = SPIT_WINDUP_TICKS;
+        this.setPose(Pose.CROUCHING);
+    }
+
+    private void tickSpit() {
+        if (this.spitWindup <= 0) {
+            return;
+        }
+        LivingEntity target = this.spitTarget;
+        if (target == null || !target.isAlive() || !this.isAlive()) {
+            this.stopSpit();
+            return;
+        }
+        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (--this.spitWindup == 0) {
+            this.spitAt(target);
+            this.stopSpit();
+        }
+    }
+
+    private void stopSpit() {
+        this.spitWindup = 0;
+        this.spitTarget = null;
+        // not over the dying pose
+        if (this.getPose() == Pose.CROUCHING) {
+            this.setPose(Pose.STANDING);
+        }
+    }
+
+    private void spitAt(LivingEntity target) {
         SpitterEntityProjectile projectile = new SpitterEntityProjectile(this, this.level());
         double d0 = target.getY() + (double)target.getEyeHeight() - 1.1;
         double d1 = target.getX() - this.getX();
@@ -98,10 +146,31 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     @Override
     public void tick() {
         super.tick();
+        if (this.level().isClientSide()) {
+            boolean windingUp = this.isCrouching();
+            if (windingUp && !this.wasWindingUp) {
+                this.windupStartTick = this.tickCount;
+            } else if (!windingUp && this.wasWindingUp) {
+                this.spitTick = this.tickCount;
+            }
+            this.wasWindingUp = windingUp;
+        } else {
+            this.tickSpit();
+        }
         if (Config.getSpittersBreakLogsAndLeavesAroundThem() && !this.level().isClientSide() && --treeBreakCooldown <= 0) {
             treeBreakCooldown = 40;
             TreeBreaker.breakLogsAndLeavesAround(this, 2, 3);
         }
+    }
+
+    /** Client: ticks since the last wind-up started (winding up = isCrouching()), for the code model. */
+    public float getWindupAge(float ageInTicks) {
+        return ageInTicks - this.windupStartTick;
+    }
+
+    /** Client: ticks since the last spit, for the code model. */
+    public float getSpitAge(float ageInTicks) {
+        return ageInTicks - this.spitTick;
     }
 
     public static void init() {
