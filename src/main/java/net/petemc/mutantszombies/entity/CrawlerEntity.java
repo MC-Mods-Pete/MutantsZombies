@@ -11,6 +11,7 @@ import net.minecraft.core.Vec3i;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -454,7 +455,7 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
                 return false;
             }
             double distance = this.mob.distanceToSqr(this.target);
-            if (distance < 4.0 || distance > 16.0 || !this.mob.onGround()) {
+            if (distance < 4.0 || distance > 25.0 || !this.mob.onGround()) {
                 return false;
             }
             return this.mob.getRandom().nextInt(reducedTickDelay(5)) == 0;
@@ -497,12 +498,16 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
             if (this.mob.getPose() == Pose.CROUCHING) {
                 this.mob.setPose(Pose.STANDING);
             }
+            // flat and far: the horizontal speed grows with the distance so it comes down at the target (about 2.4
+            // blocks from 2 blocks away, 5 blocks from 5 away; 10 ticks in the air)
             Vec3 motion = this.mob.getDeltaMovement();
             Vec3 jump = new Vec3(this.target.getX() - this.mob.getX(), 0.0, this.target.getZ() - this.mob.getZ());
-            if (jump.lengthSqr() > 1.0E-7) {
-                jump = jump.normalize().scale(0.4).add(motion.scale(0.2));
+            double distance = jump.length();
+            if (distance > 1.0E-4) {
+                double speed = Mth.clamp(0.2 * distance + 0.15, 0.55, 1.15);
+                jump = jump.scale(speed / distance).add(motion.scale(0.2));
             }
-            this.mob.setDeltaMovement(jump.x, 0.4F, jump.z);
+            this.mob.setDeltaMovement(jump.x, 0.35F, jump.z);
             this.mob.setSprinting(true);
         }
 
