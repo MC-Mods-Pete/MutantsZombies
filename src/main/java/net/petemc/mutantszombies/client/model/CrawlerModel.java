@@ -61,8 +61,12 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     private static final float HAND_Z = -6.0F;
     private static final float ATTACK_TICKS = 12.0F;
     private static final float LAND_TICKS = 8.0F;
-    private static final float LICK_PERIOD = 90.0F;
-    private static final float LICK_LENGTH = 14.0F;
+    // the tongue rests pulled back in the maw and darts out briefly: idle twice every LICK_PERIOD ticks, chasing
+    // once every DART_PERIOD ticks
+    private static final float LICK_PERIOD = 60.0F;
+    private static final float LICK_LENGTH = 8.0F;
+    private static final float DART_PERIOD = 22.0F;
+    private static final float DART_LENGTH = 5.0F;
 
     public CrawlerModel(ModelPart root) {
         this.head = root.getChild("head");
@@ -208,14 +212,16 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
             this.cheeks[i].yScale = Math.max(1.0F + 0.9F * (dt + db), 0.3F);
         }
 
-        // tongue: lies on the lower jaw, slides out and stretches, chain of three segments (pitch down +, yaw)
+        // tongue: lies on the lower jaw, darts out and back, chain of three segments (pitch down +, yaw)
         float lickU = (age + seed * 0.7F) / LICK_PERIOD;
         float lickT = Mth.frac(lickU) * LICK_PERIOD;
         float lick = (lickT < LICK_LENGTH ? Mth.sin((float)Math.PI * lickT / LICK_LENGTH) : 0.0F) * (1.0F - agg) * (1.0F - busy);
         float flick = lick * Math.abs(Mth.sin(lickT * (float)Math.PI / (LICK_LENGTH / 2.0F)));
-        float stretch = 1.0F + 0.15F * agg * (1.0F - busy) + 0.9F * lash + 0.6F * air - 0.3F * crouch + 0.8F * flick
-                + 0.3F * dead - 0.2F * snap;
-        float slide = 1.5F * lash + air + 1.2F * flick - crouch - snap;
+        float dartT = Mth.frac((age + seed * 0.3F) / DART_PERIOD) * DART_PERIOD;
+        float dart = (dartT < DART_LENGTH ? Mth.sin((float)Math.PI * dartT / DART_LENGTH) : 0.0F) * agg * (1.0F - busy);
+        float out = Mth.clamp(flick + dart + lash + 0.7F * air + 0.5F * hurt + 0.8F * dead, 0.0F, 1.0F);
+        float stretch = 0.85F + 0.35F * out - 0.1F * crouch;
+        float slide = -3.0F + 3.5F * out - 0.5F * crouch;
         float wave = 0.14F * agg + 0.15F * hurt + 0.1F * air + 0.04F * crouch;
         jawTurn(this.tongue, TONGUE_OFFSET, db);
         this.tongue.z -= slide;
@@ -244,7 +250,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
                 segment.z = prev.z - prevStretch * dx * Mth.sin(yaw) + z * Mth.cos(yaw);
             }
             pitch += 0.08F * Mth.sin(age * 0.12F - i) + wave * Mth.sin(age * 0.6F - i)
-                    + 0.15F * gait * Mth.sin(p * 2.0F - 1.2F - 0.6F * i) - (0.15F + 0.1F * i) * flick - 0.12F * lash
+                    + 0.08F * gait * Mth.sin(p * 2.0F - 1.2F - 0.6F * i) - (0.15F + 0.1F * i) * flick - 0.12F * lash
                     - 0.1F * air + 0.2F * dead + 0.1F * spasm;
             if (i == 0) {
                 pitch -= 0.5F * Math.max(db, 0.0F) + 0.15F * agg;
