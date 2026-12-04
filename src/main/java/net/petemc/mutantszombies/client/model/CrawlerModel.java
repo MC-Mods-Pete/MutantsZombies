@@ -57,6 +57,9 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
             {{0.3214F, 0.883F, -0.3421F}, {0.117F, 0.3214F, 0.9397F}}};
     private static final float KNEE_Y = 4.0F;
     private static final float KNEE_Z = -3.0F;
+    // (hip xRot, knee) with the foot tucked 0.6 px forward; (hip, knee) per px foot back and per px foot up
+    private static final float[] LEG_REST = {-0.18F, 0.11F};
+    private static final float[][] LEG_PER_PX = {{0.29F, -0.16F}, {-0.12F, 0.175F}};
     private static final float HAND_Y = 8.5F;
     private static final float HAND_Z = -6.0F;
     private static final float ATTACK_TICKS = 12.0F;
@@ -286,27 +289,31 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
             arm.zRot = roll - side * (0.35F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
                     + claw * (0.45F * raise - 0.1F * strike) + 0.15F * hurt + 0.02F * breath);
         }
-        // legs (right, left): the knee goes forward and out with the foot lifted (the leg lifts at the hip, the shin
-        // folds up), the foot plants and pushes back; the hips do not sink with the body; standing: now and then a leg
-        // shifts; knees fold and the feet tread in the wind-up, stretched back in the air
+        // legs (right, left): the foot (back end of the shin) stays on the ground, the knee does the moving. Hip and
+        // knee angle come from a two-joint solution for a foot path: rest = foot tucked a bit forward, walking = foot
+        // slides back on the ground and comes forward lifted, the knee rises high while it does. Other states move the
+        // foot by (fz px back, fl px up) with the linear map at rest. The hips sink with the body, the feet are lifted
+        // by as much. Standing: now and then a leg shifts.
         ModelPart[] legs = {this.right_leg, this.left_leg};
         float still = (1.0F - agg) * (1.0F - busy) * (1.0F - spd);
         for (int i = 0; i < 2; i++) {
             float side = i == 0 ? -1.0F : 1.0F;
-            float ph = i == 0 ? (float)Math.PI : 0.0F;
-            float legLift = Math.max(-Mth.sin(p + ph), 0.0F) * gait;
+            float q = p + (i == 0 ? (float)Math.PI : 0.0F);
+            float legLift = Math.max(-Mth.sin(q), 0.0F) * gait;
             float shuffleT = Mth.frac((age + seed * 0.5F) / SHUFFLE_PERIODS[i]) * SHUFFLE_PERIODS[i];
             float shuffle = (shuffleT < SHUFFLE_LENGTH ? Mth.sin((float)Math.PI * shuffleT / SHUFFLE_LENGTH) : 0.0F) * still;
+            float fz = -0.6F * shuffle - 1.2F * crouch - land + lunge - 0.4F * hurt;
+            float fl = 1.5F * shuffle + (0.4F * Math.max(Mth.sin(age * 1.8F + q - p), 0.0F) - 0.6F) * crouch + 1.2F * hurt
+                    + 0.5F * drop * (1.0F - air);
             ModelPart leg = legs[i];
-            follow(leg, LEG_PIVOTS[i], lean, twist, roll, 0.3F * drop - 0.5F * legLift, surge);
-            leg.xRot = lean + 0.3F * legLift + 0.15F * shuffle + 0.1F * Mth.sin(age * 1.8F + ph) * crouch + 0.4F * air
-                    + 0.1F * land - 0.3F * spasm * side;
-            leg.yRot = twist + side * (0.5F * Mth.cos(p + ph) * gait - 0.15F * shuffle - 0.3F * crouch + 0.2F * air
-                    + 0.25F * land);
-            leg.zRot = roll - side * (0.35F * legLift + 0.15F * shuffle);
-            float knee = 0.7F * Math.max(-Mth.sin(p + ph - 0.5F), 0.0F) * gait - 0.05F * Math.max(Mth.sin(p + ph - 0.3F), 0.0F) * gait
-                    + 0.45F * shuffle + 0.04F * Mth.sin(age * 0.07F + ph) + crouch * (0.35F + 0.15F * Mth.sin(age * 1.8F + ph))
-                    - 0.35F * air + 0.4F * land - 0.2F * lunge + 0.3F * hurt + 0.4F * spasm * side;
+            follow(leg, LEG_PIVOTS[i], lean, twist, roll, 0.5F * drop, surge);
+            leg.xRot = LEG_REST[0] + gait * (-0.06F - 0.55F * Mth.cos(q) + 0.065F * Mth.sin(q))
+                    + LEG_PER_PX[0][0] * fz + LEG_PER_PX[1][0] * fl + 0.4F * air - 0.3F * spasm * side;
+            leg.yRot = twist - side * (0.25F * legLift + 0.15F * shuffle + 0.3F * crouch - 0.2F * air - 0.25F * land);
+            leg.zRot = roll;
+            float knee = LEG_REST[1] + gait * (0.045F + 0.29F * Mth.cos(q) - 0.09F * Mth.sin(q) - 0.05F * Mth.cos(2.0F * q)
+                    - 0.015F * Mth.sin(2.0F * q)) + LEG_PER_PX[0][1] * fz + LEG_PER_PX[1][1] * fl - 0.35F * air
+                    + 0.4F * spasm * side;
             bendKnee(this.shins[i], i, knee);
         }
     }
