@@ -67,6 +67,9 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     private static final float LICK_LENGTH = 8.0F;
     private static final float DART_PERIOD = 22.0F;
     private static final float DART_LENGTH = 5.0F;
+    // standing: a leg (right, left) shifts every n ticks, within SHUFFLE_LENGTH ticks
+    private static final float[] SHUFFLE_PERIODS = {53.0F, 67.0F};
+    private static final float SHUFFLE_LENGTH = 10.0F;
 
     public CrawlerModel(ModelPart root) {
         this.head = root.getChild("head");
@@ -154,7 +157,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         float crouch = entity.isCrouching() ? smooth(entity.getCrouchAge(age) / 4.0F)
                 : 1.0F - smooth(entity.getCrouchEndAge(age) / 3.3F);
         float air = entity.isSprinting() ? smooth(entity.getLeapAge(age) / 2.5F)
-                : 1.0F - smooth(entity.getLandAge(age) / 4.0F);
+                : 1.0F - smooth(entity.getLandAge(age) / 2.5F);
         float tl = entity.getLandAge(age) / LAND_TICKS;
         float land = tl >= 0.0F && tl < 1.0F ? smooth(tl / 0.12F) * (1.0F - smooth((tl - 0.3F) / 0.7F)) : 0.0F;
         float hurt = entity.hurtTime > 0 ? Mth.sin((float)Math.PI * (1.0F - entity.hurtTime / 10.0F)) : 0.0F;
@@ -220,8 +223,8 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         float dartT = Mth.frac((age + seed * 0.3F) / DART_PERIOD) * DART_PERIOD;
         float dart = (dartT < DART_LENGTH ? Mth.sin((float)Math.PI * dartT / DART_LENGTH) : 0.0F) * agg * (1.0F - busy);
         float out = Mth.clamp(flick + dart + lash + 0.7F * air + 0.5F * hurt + 0.8F * dead, 0.0F, 1.0F);
-        float stretch = 0.85F + 0.35F * out - 0.1F * crouch;
-        float slide = -3.0F + 3.5F * out - 0.5F * crouch;
+        float stretch = 0.95F + 0.3F * out - 0.15F * crouch;
+        float slide = -0.8F + 3.0F * out - 1.5F * crouch;
         float wave = 0.14F * agg + 0.15F * hurt + 0.1F * air + 0.04F * crouch;
         jawTurn(this.tongue, TONGUE_OFFSET, db);
         this.tongue.z -= slide;
@@ -283,21 +286,26 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
             arm.zRot = roll - side * (0.35F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
                     + claw * (0.45F * raise - 0.1F * strike) + 0.15F * hurt + 0.02F * breath);
         }
-        // legs (right, left): the knee goes forward and out with the foot lifted (shin folds up), the foot plants
-        // and pushes back (shin stretches); knees fold and the feet tread in the wind-up, stretched back in the air
+        // legs (right, left): the knee goes forward and out with the foot lifted (the leg lifts at the hip, the shin
+        // folds up), the foot plants and pushes back; the hips do not sink with the body; standing: now and then a leg
+        // shifts; knees fold and the feet tread in the wind-up, stretched back in the air
         ModelPart[] legs = {this.right_leg, this.left_leg};
+        float still = (1.0F - agg) * (1.0F - busy) * (1.0F - spd);
         for (int i = 0; i < 2; i++) {
             float side = i == 0 ? -1.0F : 1.0F;
             float ph = i == 0 ? (float)Math.PI : 0.0F;
             float legLift = Math.max(-Mth.sin(p + ph), 0.0F) * gait;
+            float shuffleT = Mth.frac((age + seed * 0.5F) / SHUFFLE_PERIODS[i]) * SHUFFLE_PERIODS[i];
+            float shuffle = (shuffleT < SHUFFLE_LENGTH ? Mth.sin((float)Math.PI * shuffleT / SHUFFLE_LENGTH) : 0.0F) * still;
             ModelPart leg = legs[i];
-            follow(leg, LEG_PIVOTS[i], lean, twist, roll, drop, surge);
-            leg.xRot = lean + 0.12F * legLift + 0.1F * Mth.sin(age * 1.8F + ph) * crouch + 0.4F * air - 0.1F * land
-                    - 0.3F * spasm * side;
-            leg.yRot = twist + side * (0.4F * Mth.cos(p + ph) * gait - 0.3F * crouch + 0.2F * air + 0.25F * land);
-            leg.zRot = roll - side * 0.25F * legLift;
-            float knee = 0.45F * Math.max(-Mth.sin(p + ph - 0.5F), 0.0F) * gait - 0.12F * Math.max(Mth.sin(p + ph - 0.3F), 0.0F) * gait
-                    + 0.04F * Mth.sin(age * 0.07F + ph) + crouch * (0.35F + 0.15F * Mth.sin(age * 1.8F + ph))
+            follow(leg, LEG_PIVOTS[i], lean, twist, roll, 0.3F * drop - 0.5F * legLift, surge);
+            leg.xRot = lean + 0.3F * legLift + 0.15F * shuffle + 0.1F * Mth.sin(age * 1.8F + ph) * crouch + 0.4F * air
+                    + 0.1F * land - 0.3F * spasm * side;
+            leg.yRot = twist + side * (0.5F * Mth.cos(p + ph) * gait - 0.15F * shuffle - 0.3F * crouch + 0.2F * air
+                    + 0.25F * land);
+            leg.zRot = roll - side * (0.35F * legLift + 0.15F * shuffle);
+            float knee = 0.7F * Math.max(-Mth.sin(p + ph - 0.5F), 0.0F) * gait - 0.05F * Math.max(Mth.sin(p + ph - 0.3F), 0.0F) * gait
+                    + 0.45F * shuffle + 0.04F * Mth.sin(age * 0.07F + ph) + crouch * (0.35F + 0.15F * Mth.sin(age * 1.8F + ph))
                     - 0.35F * air + 0.4F * land - 0.2F * lunge + 0.3F * hurt + 0.4F * spasm * side;
             bendKnee(this.shins[i], i, knee);
         }
