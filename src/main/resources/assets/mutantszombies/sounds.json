@@ -11,6 +11,12 @@
       "mutantszombies:gurgle"
     ]
   },
+  "mob.spitter.gurgle": {
+    "subtitle": "sounds.mutantszombies.spitter_gurgle",
+    "sounds": [
+      "mutantszombies:gurgle"
+    ]
+  },
   "mob.mutants.roar": {
     "subtitle": "sounds.mutantszombies.roar",
     "sounds": [

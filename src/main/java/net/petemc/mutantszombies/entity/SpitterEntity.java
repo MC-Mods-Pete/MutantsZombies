@@ -29,6 +29,7 @@ import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
+import net.petemc.mutantszombies.sound.ModSounds;
 import net.petemc.mutantszombies.util.TreeBreaker;
 import org.jetbrains.annotations.NotNull;
 
@@ -107,6 +108,8 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
         this.spitTarget = target;
         this.spitWindup = SPIT_WINDUP_TICKS;
         this.setPose(Pose.CROUCHING);
+        // higher pitch makes the gurgle shorter, so it runs out around the spit
+        this.playSound(ModSounds.SPITTER_GURGLE_SOUND.get(), 1.0F, 1.35F + this.random.nextFloat() * 0.1F);
     }
 
     private void tickSpit() {
