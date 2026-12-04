@@ -15,9 +15,11 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
@@ -40,10 +42,25 @@ import net.minecraft.world.phys.Vec3;
 import net.petemc.mutantszombies.config.Config;
 import org.jetbrains.annotations.NotNull;
 
+import java.util.EnumSet;
+
 public class CrawlerEntity extends Monster implements IAdvancedClimber {
 
     private final ClimberComponent climberComponent = new ClimberComponent(this);
     private int stuckInWallTicks = 0;
+
+    /** Ticks the Crawler crouches before it leaps (PounceGoal). */
+    public static final int POUNCE_WINDUP_TICKS = 6;
+    // client: start ticks of the animation phases (from the synced pose/sprint flags and the swing)
+    private int crouchStartTick = -100;
+    private int crouchEndTick = -100;
+    private int leapStartTick = -100;
+    private int landTick = -100;
+    private int attackStartTick = -100;
+    private int attackCount = 0;
+    private boolean wasCrouching;
+    private boolean wasLeaping;
+    private boolean wasSwinging;
 
     public CrawlerEntity(EntityType<CrawlerEntity> type, Level world) {
         super(type, world);
@@ -179,8 +196,50 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
         super.tick();
         if (!this.level().isClientSide()) {
             tryRescueFromWall();
+        } else {
+            tickAnimationPhases();
         }
     }
+
+    /** Client: remembers when the wind-up, the leap, the landing and each attack started (for CrawlerModel). */
+    private void tickAnimationPhases() {
+        boolean crouching = this.isCrouching();
+        if (crouching != this.wasCrouching) {
+            if (crouching) {
+                this.crouchStartTick = this.tickCount;
+            } else {
+                this.crouchEndTick = this.tickCount;
+            }
+            this.wasCrouching = crouching;
+        }
+        boolean leaping = this.isSprinting();
+        if (leaping != this.wasLeaping) {
+            if (leaping) {
+                this.leapStartTick = this.tickCount;
+            } else {
+                this.landTick = this.tickCount;
+            }
+            this.wasLeaping = leaping;
+        }
+        if (this.swinging && !this.wasSwinging) {
+            this.attackStartTick = this.tickCount;
+            this.attackCount++;
+        }
+        this.wasSwinging = this.swinging;
+    }
+
+    public float getCrouchAge(float ageInTicks) { return ageInTicks - this.crouchStartTick; }
+
+    public float getCrouchEndAge(float ageInTicks) { return ageInTicks - this.crouchEndTick; }
+
+    public float getLeapAge(float ageInTicks) { return ageInTicks - this.leapStartTick; }
+
+    public float getLandAge(float ageInTicks) { return ageInTicks - this.landTick; }
+
+    public float getAttackAge(float ageInTicks) { return ageInTicks - this.attackStartTick; }
+
+    /** 1 or -1: the arm that claws flips with every attack. */
+    public int getClawSide() { return (this.attackCount & 1) == 1 ? 1 : -1; }
 
     /**
      * Detects if the crawler is stuck inside a solid block and ejects it.
@@ -307,7 +366,7 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new LeapAtTargetGoal(this, 0.4F));
+        this.goalSelector.addGoal(2, new PounceGoal(this));
         this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
@@ -367,6 +426,95 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
             }
         }
         return super.isInWall();
+    }
+
+    /**
+     * Like LeapAtTargetGoal (same range, chance and jump), but the Crawler first crouches for POUNCE_WINDUP_TICKS
+     * (crouching pose = EMF is_sneaking) and is sprinting while in the air (EMF is_sprinting), both are the signals
+     * for the animation. The leap aims at where the target is when the wind-up ends.
+     */
+    static class PounceGoal extends Goal {
+        private final CrawlerEntity mob;
+        private LivingEntity target;
+        private int windup;
+        private int airTicks;
+
+        PounceGoal(CrawlerEntity mob) {
+            this.mob = mob;
+            this.setFlags(EnumSet.of(Goal.Flag.JUMP, Goal.Flag.MOVE, Goal.Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            if (this.mob.isVehicle()) {
+                return false;
+            }
+            this.target = this.mob.getTarget();
+            if (this.target == null) {
+                return false;
+            }
+            double distance = this.mob.distanceToSqr(this.target);
+            if (distance < 4.0 || distance > 16.0 || !this.mob.onGround()) {
+                return false;
+            }
+            return this.mob.getRandom().nextInt(reducedTickDelay(5)) == 0;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            if (this.windup > 0) {
+                return this.target.isAlive() && this.mob.isAlive();
+            }
+            return this.airTicks < 40 && (this.airTicks < 3 || !this.mob.onGround());
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void start() {
+            this.windup = POUNCE_WINDUP_TICKS;
+            this.airTicks = 0;
+            this.mob.getNavigation().stop();
+            this.mob.setPose(Pose.CROUCHING);
+        }
+
+        @Override
+        public void tick() {
+            if (this.windup > 0) {
+                this.mob.getLookControl().setLookAt(this.target, 30.0F, 30.0F);
+                if (--this.windup == 0) {
+                    leap();
+                }
+            } else {
+                this.airTicks++;
+            }
+        }
+
+        private void leap() {
+            if (this.mob.getPose() == Pose.CROUCHING) {
+                this.mob.setPose(Pose.STANDING);
+            }
+            Vec3 motion = this.mob.getDeltaMovement();
+            Vec3 jump = new Vec3(this.target.getX() - this.mob.getX(), 0.0, this.target.getZ() - this.mob.getZ());
+            if (jump.lengthSqr() > 1.0E-7) {
+                jump = jump.normalize().scale(0.4).add(motion.scale(0.2));
+            }
+            this.mob.setDeltaMovement(jump.x, 0.4F, jump.z);
+            this.mob.setSprinting(true);
+        }
+
+        @Override
+        public void stop() {
+            if (this.mob.getPose() == Pose.CROUCHING) {
+                this.mob.setPose(Pose.STANDING);
+            }
+            this.mob.setSprinting(false);
+            this.windup = 0;
+            this.target = null;
+        }
     }
 
     public static void init() {

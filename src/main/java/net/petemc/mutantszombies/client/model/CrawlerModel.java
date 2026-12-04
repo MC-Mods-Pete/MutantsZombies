@@ -25,6 +25,35 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     public final ModelPart right_arm;
     public final ModelPart left_leg;
     public final ModelPart right_leg;
+    private final ModelPart topJaw;
+    private final ModelPart bottomJaw;
+    private final ModelPart topTeeth;
+    private final ModelPart bottomTeeth;
+    private final ModelPart[] cheeks;
+    private final ModelPart tongue;
+    private final ModelPart[] tongueSegments;
+
+    // Animation: simpler twin of the EMF animation of the built-in pack (generator mkjem.py, crawler), same names.
+    // Pivots of the code model; the body turns around BODY, the jaws (and teeth, cheeks, tongue) around the hinge.
+    private static final float[] BODY = {0.0F, 19.0F, 3.0F};
+    private static final float[] HEAD_PIVOT = {0.0F, 15.0F, -4.0F};
+    private static final float[] TORSO_PIVOT = {0.0F, 19.0F, 2.0F};
+    private static final float[][] ARM_PIVOTS = {{-4.0F, 16.0F, -3.0F}, {4.0F, 16.0F, -3.0F}};
+    private static final float[][] LEG_PIVOTS = {{-4.0F, 17.0F, 9.0F}, {4.0F, 17.0F, 10.0F}};
+    private static final float HINGE_Y = 1.0F;
+    private static final float HINGE_Z = -1.0F;
+    private static final float[][] CHEEK_OFFSETS = {{-3.0F, 3.0F, -4.0F}, {3.0F, 3.0F, -4.0F}};
+    private static final float[] TONGUE_OFFSET = {0.0F, 2.0F, -8.0F};
+    // tongue segments from the root: cube_r9, cube_r8, cube_r7
+    private static final float[][] TONGUE_SEGMENT_OFFSETS = {{0.0F, -1.0F, 7.0F}, {-1.0F, 0.0F, 2.0F}, {0.0F, 0.0F, 0.0F}};
+    private static final float[][] TONGUE_SEGMENT_ROTATIONS = {{0.1772F, 0.1719F, 0.0306F}, {0.3917F, -0.3564F, -0.151F},
+            {0.6988F, 0.0859F, 0.0152F}};
+    private static final float HAND_Y = 8.5F;
+    private static final float HAND_Z = -6.0F;
+    private static final float ATTACK_TICKS = 12.0F;
+    private static final float LAND_TICKS = 8.0F;
+    private static final float LICK_PERIOD = 90.0F;
+    private static final float LICK_LENGTH = 14.0F;
 
     public CrawlerModel(ModelPart root) {
         this.head = root.getChild("head");
@@ -33,6 +62,15 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         this.right_arm = root.getChild("right_arm");
         this.left_leg = root.getChild("left_leg");
         this.right_leg = root.getChild("right_leg");
+        this.topJaw = this.head.getChild("topjaw_r1");
+        this.bottomJaw = this.head.getChild("bottomjaw_r1");
+        ModelPart teeth = this.head.getChild("teeth");
+        this.topTeeth = teeth.getChild("topteeth").getChild("cube_r2");
+        this.bottomTeeth = teeth.getChild("bottomteeth").getChild("cube_r1");
+        this.cheeks = new ModelPart[]{this.head.getChild("rightcheek"), this.head.getChild("leftcheek")};
+        this.tongue = this.head.getChild("tounge");
+        this.tongueSegments = new ModelPart[]{this.tongue.getChild("cube_r9"), this.tongue.getChild("cube_r8"),
+                this.tongue.getChild("cube_r7")};
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -83,11 +121,199 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     }
 
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head.xRot = headPitch / (180F / (float)Math.PI);
-        this.right_arm.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
-        this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-        this.left_arm.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-        this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+        float age = ageInTicks;
+        float spd = Math.min(limbSwingAmount * 1.2F, 1.0F);
+        float agg = entity.isAggressive() ? 1.0F : 0.0F;
+        // attack (12 ticks): gape, tongue lashes, claw up, lunge, snap shut, shake the head, back
+        float t = entity.getAttackAge(age) / ATTACK_TICKS;
+        float act = t >= 0.0F && t < 1.0F ? 1.0F : 0.0F;
+        float rec = smooth((t - 0.6F) / 0.4F);
+        float w = act * smooth(t / 0.06F) * (1.0F - rec);
+        float gape = act * smooth(t / 0.15F) * (1.0F - smooth((t - 0.15F) / 0.11F));
+        float snap = act * smooth((t - 0.15F) / 0.11F) * (1.0F - rec);
+        float lunge = act * smooth((t - 0.1F) / 0.12F) * (1.0F - rec);
+        float shake = act * smooth((t - 0.25F) / 0.08F) * (1.0F - rec);
+        float raise = act * smooth(t / 0.14F) * (1.0F - smooth((t - 0.14F) / 0.1F));
+        float strike = act * smooth((t - 0.14F) / 0.1F) * (1.0F - rec);
+        float lash = act * smooth(t / 0.08F) * (1.0F - smooth((t - 0.14F) / 0.08F));
+        // pounce: wind-up (crouching), in the air (sprinting), landing
+        float crouch = entity.isCrouching() ? smooth(entity.getCrouchAge(age) / 4.0F)
+                : 1.0F - smooth(entity.getCrouchEndAge(age) / 3.3F);
+        float air = entity.isSprinting() ? smooth(entity.getLeapAge(age) / 2.5F)
+                : 1.0F - smooth(entity.getLandAge(age) / 4.0F);
+        float tl = entity.getLandAge(age) / LAND_TICKS;
+        float land = tl >= 0.0F && tl < 1.0F ? smooth(tl / 0.12F) * (1.0F - smooth((tl - 0.3F) / 0.7F)) : 0.0F;
+        float hurt = entity.hurtTime > 0 ? Mth.sin((float)Math.PI * (1.0F - entity.hurtTime / 10.0F)) : 0.0F;
+        float dead = Mth.clamp(entity.deathTime / 4.0F, 0.0F, 1.0F);
+        float spasm = dead * (1.0F - Mth.clamp(entity.deathTime / 20.0F, 0.0F, 1.0F)) * Mth.sin(age * 3.3F);
+        float breath = Mth.sin(age * (agg > 0.0F ? 0.25F : 0.1F));
+        float p = limbSwing * 0.9F;
+        float busy = Mth.clamp(crouch + air + w + land + dead, 0.0F, 1.0F);
+        float gait = spd * (1.0F - busy);
+
+        // body: snakes and surges with the gait, presses down for the pounce, stretches in the air
+        float lean = 0.04F * agg + 0.12F * crouch - 0.3F * air + 0.1F * land + 0.12F * lunge - 0.08F * gape - 0.15F * hurt;
+        float twist = 0.14F * Mth.sin(p) * gait + 0.12F * Mth.sin(age * 0.9F) * crouch + 0.06F * Mth.sin(age * 2.2F) * shake;
+        float roll = 0.07F * Mth.sin(p) * gait + 0.1F * Mth.sin(age * 2.9F) * hurt + 0.06F * spasm;
+        float drop = 0.5F * Math.abs(Mth.cos(p)) * gait + 0.8F * agg * (1.0F - busy) + 2.0F * crouch - air + 1.5F * land
+                + 0.5F * lunge - 0.6F * hurt;
+        float surge = -0.7F * Math.max(Mth.sin(p * 2.0F), 0.0F) * gait - 2.5F * lunge + crouch + 0.8F * hurt;
+        follow(this.torso, TORSO_PIVOT, lean, twist, roll, drop, surge);
+        this.torso.xRot = lean;
+        this.torso.yRot = twist;
+        this.torso.zRot = roll;
+        this.torso.xScale = 1.0F + 0.025F * breath;
+        this.torso.yScale = 1.0F + 0.04F * breath;
+
+        // head: steady on the target, sudden twitches now and then (offset per mob)
+        float seed = Mth.frac(entity.getId() * 0.618034F) * 300.0F;
+        float calm = 1.0F - 0.7F * busy;
+        float tilt = glance((age + seed) / 37.0F, 37.0F, 0.4F, 1.7F);
+        float turn = glance((age + seed + 13.0F) / 29.0F, 29.0F, 0.3F, 4.1F);
+        float nod = glance((age + seed + 26.0F) / 43.0F, 43.0F, 0.15F, 2.9F);
+        follow(this.head, HEAD_PIVOT, lean, twist, roll, drop - crouch - 0.5F * gape + 0.8F * lunge + 0.5F * land,
+                surge - 1.5F * lunge - air + 0.8F * gape + hurt);
+        this.head.xRot = 0.8F * headPitch * Mth.DEG_TO_RAD + 0.4F * lean + 0.08F * Mth.sin(p * 2.0F - 0.7F) * gait
+                + nod * calm - 0.2F * gape + 0.25F * lunge - 0.1F * crouch - 0.15F * air - 0.3F * hurt + 0.15F * land
+                + 0.2F * spasm;
+        this.head.yRot = 0.9F * netHeadYaw * Mth.DEG_TO_RAD + 0.3F * twist + turn * calm * (1.0F - 0.6F * agg)
+                + 0.2F * Mth.sin(age * 2.2F + 1.0F) * shake + 0.03F * Mth.sin(age * 3.7F) * agg;
+        this.head.zRot = 0.3F * roll + tilt * calm + 0.35F * Mth.sin(age * 2.2F) * shake + 0.15F * Mth.sin(age * 2.6F) * hurt;
+
+        // maw: -1 = shut, 0 = code pose (already open), 1 = gaping
+        float jaw0 = 0.1F * breath + agg * (1.0F - busy) * (0.45F * Mth.sin(age * 1.4F) - 0.2F)
+                + crouch * (0.5F + 0.1F * Mth.sin(age * 3.0F)) + 0.9F * air + 0.9F * gape + 0.6F * hurt - 0.5F * land
+                + 0.8F * dead;
+        float jaw = Mth.clamp(jaw0 * (1.0F - snap) - snap, -1.0F, 1.0F);
+        float dt = 0.48F * Math.min(jaw, 0.0F) + 0.3F * Math.max(jaw, 0.0F);
+        float db = 0.48F * Math.min(jaw, 0.0F) + 0.45F * Math.max(jaw, 0.0F);
+        this.topJaw.xRot = -0.48F - dt;
+        this.topTeeth.xRot = -0.48F - dt;
+        this.bottomJaw.xRot = 0.48F + db;
+        this.bottomTeeth.xRot = 0.48F + db;
+        // flesh strands between the jaws: turn with the lower jaw, stretch with the opening
+        for (int i = 0; i < 2; i++) {
+            jawTurn(this.cheeks[i], CHEEK_OFFSETS[i], db);
+            this.cheeks[i].xRot = db - 0.5F * (dt + db);
+            this.cheeks[i].yScale = Math.max(1.0F + 0.9F * (dt + db), 0.3F);
+        }
+
+        // tongue: lies on the lower jaw, slides out and stretches, chain of three segments (pitch down +, yaw)
+        float lickU = (age + seed * 0.7F) / LICK_PERIOD;
+        float lickT = Mth.frac(lickU) * LICK_PERIOD;
+        float lick = (lickT < LICK_LENGTH ? Mth.sin((float)Math.PI * lickT / LICK_LENGTH) : 0.0F) * (1.0F - agg) * (1.0F - busy);
+        float flick = lick * Math.abs(Mth.sin(lickT * (float)Math.PI / (LICK_LENGTH / 2.0F)));
+        float stretch = 1.0F + 0.15F * agg * (1.0F - busy) + 0.9F * lash + 0.6F * air - 0.3F * crouch + 0.8F * flick
+                + 0.3F * dead - 0.2F * snap;
+        float slide = 1.5F * lash + air + 1.2F * flick - crouch - snap;
+        float wave = 0.14F * agg + 0.15F * hurt + 0.1F * air + 0.04F * crouch;
+        jawTurn(this.tongue, TONGUE_OFFSET, db);
+        this.tongue.z -= slide;
+        float pitch = 0.0F;
+        float yaw = 0.0F;
+        float prevStretch = 1.0F;
+        for (int i = 0; i < 3; i++) {
+            ModelPart segment = this.tongueSegments[i];
+            float k = i == 0 ? 1.0F + 0.5F * (stretch - 1.0F) : stretch;
+            float[] off = TONGUE_SEGMENT_OFFSETS[i];
+            if (i == 0) {
+                segment.x = off[0];
+                segment.y = off[1];
+                segment.z = off[2];
+            } else {
+                // starts at the end of the previous segment
+                ModelPart prev = this.tongueSegments[i - 1];
+                float[] prevOff = TONGUE_SEGMENT_OFFSETS[i - 1];
+                float dx = off[0] - prevOff[0];
+                float dy = off[1] - prevOff[1];
+                float dz = off[2] - prevOff[2];
+                float y = prevStretch * (dy * Mth.cos(pitch) - dz * Mth.sin(pitch));
+                float z = prevStretch * (dy * Mth.sin(pitch) + dz * Mth.cos(pitch));
+                segment.x = prev.x + prevStretch * dx * Mth.cos(yaw) + z * Mth.sin(yaw);
+                segment.y = prev.y + y;
+                segment.z = prev.z - prevStretch * dx * Mth.sin(yaw) + z * Mth.cos(yaw);
+            }
+            pitch += 0.08F * Mth.sin(age * 0.12F - i) + wave * Mth.sin(age * 0.6F - i)
+                    + 0.15F * gait * Mth.sin(p * 2.0F - 1.2F - 0.6F * i) - (0.15F + 0.1F * i) * flick - 0.12F * lash
+                    - 0.1F * air + 0.2F * dead + 0.1F * spasm;
+            if (i == 0) {
+                pitch -= 0.5F * Math.max(db, 0.0F) + 0.15F * agg;
+            }
+            yaw += 1.2F * (0.08F * Mth.sin(age * 0.1F + 1.3F - 1.1F * i) + wave * Mth.sin(age * 0.48F + 1.3F - 1.1F * i))
+                    - 0.2F * gait * Mth.sin(p - 1.0F - 0.8F * i) - 0.5F * twist;
+            float[] rot = TONGUE_SEGMENT_ROTATIONS[i];
+            segment.xRot = rot[0] + pitch;
+            segment.yRot = rot[1] + yaw;
+            segment.zScale = k;
+            prevStretch = k;
+        }
+
+        // arms (right, left): lift out to the side and reach, plant and pull; claw in the attack (alternating)
+        ModelPart[] arms = {this.right_arm, this.left_arm};
+        int clawSide = entity.getClawSide();
+        for (int i = 0; i < 2; i++) {
+            float side = i == 0 ? -1.0F : 1.0F;
+            float phase = p + (i == 0 ? 0.0F : (float)Math.PI);
+            float reach = -0.28F * Mth.cos(phase) * gait;
+            float lift = Math.max(-Mth.sin(phase), 0.0F) * gait;
+            // the shoulder lowers a bit so the hand stays near the ground; it does not sink with the body
+            float handDrop = 0.6F * (HAND_Y - HAND_Y * Mth.cos(reach) + HAND_Z * Mth.sin(reach));
+            float claw = Mth.clamp(clawSide * side, 0.0F, 1.0F);
+            ModelPart arm = arms[i];
+            follow(arm, ARM_PIVOTS[i], lean, twist, roll, 0.3F * drop + handDrop, surge);
+            arm.xRot = 0.3F * lean + reach - 0.9F * air + 0.25F * hurt - 0.2F * lunge + claw * (-1.1F * raise - 0.25F * strike)
+                    + 0.3F * spasm * side;
+            arm.yRot = twist - side * 0.12F * air;
+            arm.zRot = roll - side * (0.35F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
+                    + claw * (0.45F * raise - 0.1F * strike) + 0.15F * hurt + 0.02F * breath);
+        }
+        // legs (right, left): kick sideways and back, gather and tread in the wind-up, trail in the air
+        ModelPart[] legs = {this.right_leg, this.left_leg};
+        for (int i = 0; i < 2; i++) {
+            float side = i == 0 ? -1.0F : 1.0F;
+            float ph = i == 0 ? (float)Math.PI : 0.0F;
+            ModelPart leg = legs[i];
+            follow(leg, LEG_PIVOTS[i], lean, twist, roll, drop, surge);
+            leg.xRot = lean + 0.2F * Math.max(-Mth.sin(p + ph), 0.0F) * gait + 0.1F * Mth.sin(age * 1.8F + ph) * crouch
+                    + 0.4F * air - 0.1F * land - 0.3F * spasm * side;
+            leg.yRot = twist + side * (0.3F * Mth.cos(p + ph) * gait - 0.3F * crouch + 0.2F * air + 0.25F * land);
+            leg.zRot = roll;
+        }
+    }
+
+    /** Places a top-level part as if it hung on the torso: turned by lean (x), twist (y), roll (z) around BODY. */
+    private static void follow(ModelPart part, float[] pivot, float lean, float twist, float roll, float dropY, float shiftZ) {
+        float dx = pivot[0] - BODY[0];
+        float dy = pivot[1] - BODY[1];
+        float dz = pivot[2] - BODY[2];
+        float y1 = dy * Mth.cos(lean) - dz * Mth.sin(lean);
+        float z1 = dy * Mth.sin(lean) + dz * Mth.cos(lean);
+        float x2 = dx * Mth.cos(twist) + z1 * Mth.sin(twist);
+        float z2 = -dx * Mth.sin(twist) + z1 * Mth.cos(twist);
+        part.x = BODY[0] + x2 * Mth.cos(roll) - y1 * Mth.sin(roll);
+        part.y = BODY[1] + x2 * Mth.sin(roll) + y1 * Mth.cos(roll) + dropY;
+        part.z = BODY[2] + z2 + shiftZ;
+    }
+
+    /** A part of the head (offset off) turns by angle around the jaw hinge. */
+    private static void jawTurn(ModelPart part, float[] off, float angle) {
+        float dy = off[1] - HINGE_Y;
+        float dz = off[2] - HINGE_Z;
+        part.xRot = angle;
+        part.y = HINGE_Y + dy * Mth.cos(angle) - dz * Mth.sin(angle);
+        part.z = HINGE_Z + dy * Mth.sin(angle) + dz * Mth.cos(angle);
+    }
+
+    /** New pseudo-random target amp * sin(k * 7.31 + salt) every period ticks (k = floor(u)), reached in 1.5 ticks. */
+    private static float glance(float u, float period, float amp, float salt) {
+        float k = Mth.floor(u);
+        float prev = Mth.sin((k - 1.0F) * 7.31F + salt);
+        float cur = Mth.sin(k * 7.31F + salt);
+        return amp * (prev + (cur - prev) * smooth((u - k) * period / 1.5F));
+    }
+
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
     }
 }
