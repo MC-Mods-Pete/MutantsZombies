@@ -32,6 +32,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     private final ModelPart[] cheeks;
     private final ModelPart tongue;
     private final ModelPart[] tongueSegments;
+    private final ModelPart[] shins;
 
     // Animation: simpler twin of the EMF animation of the built-in pack (generator mkjem.py, crawler), same names.
     // Pivots of the code model; the body turns around BODY, the jaws (and teeth, cheeks, tongue) around the hinge.
@@ -48,6 +49,14 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     private static final float[][] TONGUE_SEGMENT_OFFSETS = {{0.0F, -1.0F, 7.0F}, {-1.0F, 0.0F, 2.0F}, {0.0F, 0.0F, 0.0F}};
     private static final float[][] TONGUE_SEGMENT_ROTATIONS = {{0.1772F, 0.1719F, 0.0306F}, {0.3917F, -0.3564F, -0.151F},
             {0.6988F, 0.0859F, 0.0152F}};
+    // shins (right cube_r17, left cube_r15) bend at the knee (their front end): offset, code rotation, columns y and z
+    // of their rotation matrix (Rz Ry Rx), knee (y, z) in the shin's own frame
+    private static final float[][] SHIN_OFFSETS = {{4.0F, 2.0F, 0.0F}, {-4.0F, 2.0F, -1.0F}};
+    private static final float[][] SHIN_ROTATIONS = {{-0.3491F, 0.0F, 0.3491F}, {-0.3491F, 0.0F, -0.3491F}};
+    private static final float[][][] SHIN_AXES = {{{-0.3214F, 0.883F, -0.3421F}, {-0.117F, 0.3214F, 0.9397F}},
+            {{0.3214F, 0.883F, -0.3421F}, {0.117F, 0.3214F, 0.9397F}}};
+    private static final float KNEE_Y = 4.0F;
+    private static final float KNEE_Z = -3.0F;
     private static final float HAND_Y = 8.5F;
     private static final float HAND_Z = -6.0F;
     private static final float ATTACK_TICKS = 12.0F;
@@ -71,6 +80,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         this.tongue = this.head.getChild("tounge");
         this.tongueSegments = new ModelPart[]{this.tongue.getChild("cube_r9"), this.tongue.getChild("cube_r8"),
                 this.tongue.getChild("cube_r7")};
+        this.shins = new ModelPart[]{this.right_leg.getChild("cube_r17"), this.left_leg.getChild("cube_r15")};
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -267,17 +277,23 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
             arm.zRot = roll - side * (0.35F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
                     + claw * (0.45F * raise - 0.1F * strike) + 0.15F * hurt + 0.02F * breath);
         }
-        // legs (right, left): kick sideways and back, gather and tread in the wind-up, trail in the air
+        // legs (right, left): the knee goes forward and out with the foot lifted (shin folds up), the foot plants
+        // and pushes back (shin stretches); knees fold and the feet tread in the wind-up, stretched back in the air
         ModelPart[] legs = {this.right_leg, this.left_leg};
         for (int i = 0; i < 2; i++) {
             float side = i == 0 ? -1.0F : 1.0F;
             float ph = i == 0 ? (float)Math.PI : 0.0F;
+            float legLift = Math.max(-Mth.sin(p + ph), 0.0F) * gait;
             ModelPart leg = legs[i];
             follow(leg, LEG_PIVOTS[i], lean, twist, roll, drop, surge);
-            leg.xRot = lean + 0.2F * Math.max(-Mth.sin(p + ph), 0.0F) * gait + 0.1F * Mth.sin(age * 1.8F + ph) * crouch
-                    + 0.4F * air - 0.1F * land - 0.3F * spasm * side;
-            leg.yRot = twist + side * (0.3F * Mth.cos(p + ph) * gait - 0.3F * crouch + 0.2F * air + 0.25F * land);
-            leg.zRot = roll;
+            leg.xRot = lean + 0.12F * legLift + 0.1F * Mth.sin(age * 1.8F + ph) * crouch + 0.4F * air - 0.1F * land
+                    - 0.3F * spasm * side;
+            leg.yRot = twist + side * (0.4F * Mth.cos(p + ph) * gait - 0.3F * crouch + 0.2F * air + 0.25F * land);
+            leg.zRot = roll - side * 0.25F * legLift;
+            float knee = 0.45F * Math.max(-Mth.sin(p + ph - 0.5F), 0.0F) * gait - 0.12F * Math.max(Mth.sin(p + ph - 0.3F), 0.0F) * gait
+                    + 0.04F * Mth.sin(age * 0.07F + ph) + crouch * (0.35F + 0.15F * Mth.sin(age * 1.8F + ph))
+                    - 0.35F * air + 0.4F * land - 0.2F * lunge + 0.3F * hurt + 0.4F * spasm * side;
+            bendKnee(this.shins[i], i, knee);
         }
     }
 
@@ -293,6 +309,18 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         part.x = BODY[0] + x2 * Mth.cos(roll) - y1 * Mth.sin(roll);
         part.y = BODY[1] + x2 * Mth.sin(roll) + y1 * Mth.cos(roll) + dropY;
         part.z = BODY[2] + z2 + shiftZ;
+    }
+
+    /** Turns shin i by angle around its own x axis through the knee: offset moves by R (K - Rx(angle) K). */
+    private static void bendKnee(ModelPart shin, int i, float angle) {
+        float hy = KNEE_Y - KNEE_Y * Mth.cos(angle) + KNEE_Z * Mth.sin(angle);
+        float hz = KNEE_Z - KNEE_Y * Mth.sin(angle) - KNEE_Z * Mth.cos(angle);
+        float[] off = SHIN_OFFSETS[i];
+        float[][] axes = SHIN_AXES[i];
+        shin.x = off[0] + axes[0][0] * hy + axes[1][0] * hz;
+        shin.y = off[1] + axes[0][1] * hy + axes[1][1] * hz;
+        shin.z = off[2] + axes[0][2] * hy + axes[1][2] * hz;
+        shin.xRot = SHIN_ROTATIONS[i][0] + angle;
     }
 
     /** A part of the head (offset off) turns by angle around the jaw hinge. */
