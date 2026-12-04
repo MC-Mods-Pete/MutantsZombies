@@ -33,6 +33,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     private final ModelPart tongue;
     private final ModelPart[] tongueSegments;
     private final ModelPart[] shins;
+    private final ModelPart[] forearms;
 
     // Animation: simpler twin of the EMF animation of the built-in pack (generator mkjem.py, crawler), same names.
     // Pivots of the code model; the body turns around BODY, the jaws (and teeth, cheeks, tongue) around the hinge.
@@ -60,8 +61,17 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     // (hip xRot, knee) with the foot tucked 0.6 px forward; (hip, knee) per px foot back and per px foot up
     private static final float[] LEG_REST = {-0.18F, 0.11F};
     private static final float[][] LEG_PER_PX = {{0.29F, -0.16F}, {-0.12F, 0.175F}};
-    private static final float HAND_Y = 8.5F;
-    private static final float HAND_Z = -6.0F;
+    // forearms (right cube_r13, left cube_r11) bend at the elbow around their own y axis: offset, code rotation,
+    // columns x and z of their rotation matrix (right, left), elbow (x of the left arm, z) in the forearm's own frame,
+    // and the change of rx, ry, rz as cubic polynomials in the elbow angle (left arm; right: ry, rz negated)
+    private static final float[] FOREARM_OFFSET = {0.0F, 3.0F, -1.0F};
+    private static final float[][] FOREARM_ROTATIONS = {{0.897F, -0.3093F, -0.4295F}, {0.897F, 0.3093F, 0.4295F}};
+    private static final float[][][] FOREARM_AXES = {{{0.866F, -0.3967F, 0.3044F}, {-0.4981F, -0.6314F, 0.5943F}},
+            {{0.866F, 0.3967F, -0.3044F}, {0.4981F, -0.6314F, 0.5943F}}};
+    private static final float ELBOW_X = 4.0F;
+    private static final float ELBOW_Z = 1.5F;
+    private static final float[][] ELBOW_EULER = {{0.2718F, 0.3042F, 0.0016F}, {0.6309F, -0.1112F, -0.104F},
+            {0.8474F, 0.163F, 0.0542F}};
     private static final float ATTACK_TICKS = 12.0F;
     private static final float LAND_TICKS = 8.0F;
     // the tongue rests pulled back in the maw and darts out briefly: idle twice every LICK_PERIOD ticks, chasing
@@ -91,6 +101,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         this.tongueSegments = new ModelPart[]{this.tongue.getChild("cube_r9"), this.tongue.getChild("cube_r8"),
                 this.tongue.getChild("cube_r7")};
         this.shins = new ModelPart[]{this.right_leg.getChild("cube_r17"), this.left_leg.getChild("cube_r15")};
+        this.forearms = new ModelPart[]{this.right_arm.getChild("cube_r13"), this.left_arm.getChild("cube_r11")};
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -270,24 +281,28 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
             prevStretch = k;
         }
 
-        // arms (right, left): lift out to the side and reach, plant and pull; claw in the attack (alternating)
+        // arms (right, left): the forearm bends at the elbow (sticks out to the side). Shoulder and elbow angle come from
+        // a two-joint solution for a hand path: the hand slides back on the ground (the elbow folds, the hand comes in
+        // under the body), then lifts and reaches forward (the elbow opens, the arm swings out); claw in the attack
+        // (alternating): the elbow cocks with the raise and snaps open with the strike
         ModelPart[] arms = {this.right_arm, this.left_arm};
         int clawSide = entity.getClawSide();
         for (int i = 0; i < 2; i++) {
             float side = i == 0 ? -1.0F : 1.0F;
-            float phase = p + (i == 0 ? 0.0F : (float)Math.PI);
-            float reach = -0.28F * Mth.cos(phase) * gait;
-            float lift = Math.max(-Mth.sin(phase), 0.0F) * gait;
-            // the shoulder lowers a bit so the hand stays near the ground; it does not sink with the body
-            float handDrop = 0.6F * (HAND_Y - HAND_Y * Mth.cos(reach) + HAND_Z * Mth.sin(reach));
+            float q = p + (i == 0 ? 0.0F : (float)Math.PI);
+            float lift = Math.max(-Mth.sin(q), 0.0F) * gait;
             float claw = Mth.clamp(clawSide * side, 0.0F, 1.0F);
             ModelPart arm = arms[i];
-            follow(arm, ARM_PIVOTS[i], lean, twist, roll, 0.3F * drop + handDrop, surge);
-            arm.xRot = 0.3F * lean + reach - 0.9F * air + 0.25F * hurt - 0.2F * lunge + claw * (-1.1F * raise - 0.25F * strike)
-                    + 0.3F * spasm * side;
+            follow(arm, ARM_PIVOTS[i], lean, twist, roll, 0.3F * drop + 0.6F * land - 0.5F * gait, surge);
+            arm.xRot = 0.3F * lean + gait * (0.051F - 0.189F * Mth.cos(q) + 0.08F * Mth.sin(q) + 0.051F * Mth.cos(2.0F * q))
+                    - 0.9F * air + 0.25F * hurt - 0.2F * lunge + claw * (-1.1F * raise - 0.25F * strike) + 0.3F * spasm * side;
             arm.yRot = twist - side * 0.12F * air;
-            arm.zRot = roll - side * (0.35F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
+            arm.zRot = roll - side * (0.3F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
                     + claw * (0.45F * raise - 0.1F * strike) + 0.15F * hurt + 0.02F * breath);
+            float elbow = gait * (0.222F - 0.26F * Mth.cos(q) - 0.195F * Mth.sin(q) - 0.126F * Mth.cos(2.0F * q))
+                    + 0.5F * crouch + 0.4F * land + claw * (0.7F * raise - 0.4F * strike) - 0.3F * air + 0.3F * hurt
+                    + 0.03F * breath + 0.4F * spasm * side;
+            bendElbow(this.forearms[i], i, elbow);
         }
         // legs (right, left): the foot (back end of the shin) stays on the ground, the knee does the moving. Hip and
         // knee angle come from a two-joint solution for a foot path: rest = foot tucked a bit forward, walking = foot
@@ -330,6 +345,21 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         part.x = BODY[0] + x2 * Mth.cos(roll) - y1 * Mth.sin(roll);
         part.y = BODY[1] + x2 * Mth.sin(roll) + y1 * Mth.cos(roll) + dropY;
         part.z = BODY[2] + z2 + shiftZ;
+    }
+
+    /** Turns forearm i by angle (+ = fold) around its own y axis through the elbow: offset moves by R (H - Ry H). */
+    private static void bendElbow(ModelPart forearm, int i, float angle) {
+        float mirror = i == 0 ? -1.0F : 1.0F;
+        float hx = mirror * ELBOW_X * (1.0F - Mth.cos(angle)) - mirror * ELBOW_Z * Mth.sin(angle);
+        float hz = ELBOW_X * Mth.sin(angle) + ELBOW_Z * (1.0F - Mth.cos(angle));
+        float[][] axes = FOREARM_AXES[i];
+        forearm.x = FOREARM_OFFSET[0] + axes[0][0] * hx + axes[1][0] * hz;
+        forearm.y = FOREARM_OFFSET[1] + axes[0][1] * hx + axes[1][1] * hz;
+        forearm.z = FOREARM_OFFSET[2] + axes[0][2] * hx + axes[1][2] * hz;
+        float[] rot = FOREARM_ROTATIONS[i];
+        forearm.xRot = rot[0] + angle * (ELBOW_EULER[0][0] + angle * (ELBOW_EULER[0][1] + angle * ELBOW_EULER[0][2]));
+        forearm.yRot = rot[1] + mirror * angle * (ELBOW_EULER[1][0] + angle * (ELBOW_EULER[1][1] + angle * ELBOW_EULER[1][2]));
+        forearm.zRot = rot[2] + mirror * angle * (ELBOW_EULER[2][0] + angle * (ELBOW_EULER[2][1] + angle * ELBOW_EULER[2][2]));
     }
 
     /** Turns shin i by angle around its own x axis through the knee: offset moves by R (K - Rx(angle) K). */
