@@ -187,11 +187,11 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
 
         // body: snakes and surges with the gait, presses down for the pounce, stretches in the air
         float lean = 0.04F * agg + 0.12F * crouch + air * (0.05F + 0.3F * arc) + 0.1F * land + 0.12F * lunge - 0.08F * gape - 0.15F * hurt;
-        float twist = 0.14F * Mth.sin(p) * gait + 0.12F * Mth.sin(age * 0.9F) * crouch + 0.06F * Mth.sin(age * 2.2F) * shake;
-        float roll = 0.07F * Mth.sin(p) * gait + 0.1F * Mth.sin(age * 2.9F) * hurt + 0.06F * spasm;
-        float drop = 0.5F * Math.abs(Mth.cos(p)) * gait + 0.8F * agg * (1.0F - busy) + 2.0F * crouch - air + 1.5F * land
+        float twist = 0.1F * Mth.sin(p) * gait + 0.12F * Mth.sin(age * 0.9F) * crouch + 0.06F * Mth.sin(age * 2.2F) * shake;
+        float roll = 0.05F * Mth.sin(p) * gait + 0.1F * Mth.sin(age * 2.9F) * hurt + 0.06F * spasm;
+        float drop = 0.15F * (1.0F + Mth.cos(p * 2.0F)) * gait + 0.8F * agg * (1.0F - busy) + 2.0F * crouch - air + 1.5F * land
                 + 0.5F * lunge - 0.6F * hurt;
-        float surge = -0.7F * Math.max(Mth.sin(p * 2.0F), 0.0F) * gait - 2.5F * lunge + crouch + 0.8F * hurt;
+        float surge = -0.2F * (1.0F + Mth.sin(p * 2.0F)) * gait - 2.5F * lunge + crouch + 0.8F * hurt;
         follow(this.torso, TORSO_PIVOT, lean, twist, roll, drop, surge);
         this.torso.xRot = lean;
         this.torso.yRot = twist;
@@ -207,7 +207,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         float nod = glance((age + seed + 26.0F) / 43.0F, 43.0F, 0.15F, 2.9F);
         follow(this.head, HEAD_PIVOT, lean, twist, roll, drop - crouch - 0.5F * gape + 0.8F * lunge + 0.5F * land,
                 surge - 1.5F * lunge - air + 0.8F * gape + hurt);
-        this.head.xRot = 0.8F * headPitch * Mth.DEG_TO_RAD + 0.4F * lean + 0.08F * Mth.sin(p * 2.0F - 0.7F) * gait
+        this.head.xRot = 0.8F * headPitch * Mth.DEG_TO_RAD + 0.4F * lean + 0.04F * Mth.sin(p * 2.0F - 0.7F) * gait
                 + nod * calm - 0.2F * gape + 0.25F * lunge - 0.1F * crouch - 0.15F * air - 0.3F * hurt + 0.15F * land
                 + 0.2F * spasm;
         this.head.yRot = 0.9F * netHeadYaw * Mth.DEG_TO_RAD + 0.3F * twist + turn * calm * (1.0F - 0.6F * agg)
@@ -270,13 +270,13 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
                 segment.z = prev.z - prevStretch * dx * Mth.sin(yaw) + z * Mth.cos(yaw);
             }
             pitch += 0.08F * Mth.sin(age * 0.12F - i) + wave * Mth.sin(age * 0.6F - i)
-                    + 0.08F * gait * Mth.sin(p * 2.0F - 1.2F - 0.6F * i) - (0.15F + 0.1F * i) * flick - 0.12F * lash
+                    + 0.05F * gait * Mth.sin(p * 2.0F - 1.2F - 0.6F * i) - (0.15F + 0.1F * i) * flick - 0.12F * lash
                     - 0.1F * air + 0.2F * dead + 0.1F * spasm;
             if (i == 0) {
                 pitch -= 0.5F * Math.max(db, 0.0F) + 0.15F * agg;
             }
             yaw += 1.2F * (0.08F * Mth.sin(age * 0.1F + 1.3F - 1.1F * i) + wave * Mth.sin(age * 0.48F + 1.3F - 1.1F * i))
-                    - 0.2F * gait * Mth.sin(p - 1.0F - 0.8F * i) - 0.5F * twist;
+                    - 0.12F * gait * Mth.sin(p - 1.0F - 0.8F * i) - 0.5F * twist;
             float[] rot = TONGUE_SEGMENT_ROTATIONS[i];
             segment.xRot = rot[0] + pitch;
             segment.yRot = rot[1] + yaw;
@@ -293,16 +293,17 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         for (int i = 0; i < 2; i++) {
             float side = i == 0 ? -1.0F : 1.0F;
             float q = p + (i == 0 ? 0.0F : (float)Math.PI);
-            float lift = Math.max(-Mth.sin(q), 0.0F) * gait;
+            float lift = Mth.square(Math.max(-Mth.sin(q), 0.0F)) * gait;
             float claw = Mth.clamp(clawSide * side, 0.0F, 1.0F);
             ModelPart arm = arms[i];
             follow(arm, ARM_PIVOTS[i], lean, twist, roll, 0.3F * drop + 0.6F * land - 0.5F * gait, surge);
-            arm.xRot = 0.3F * lean + gait * (0.039F - 0.227F * Mth.cos(q) + 0.107F * Mth.sin(q) + 0.071F * Mth.cos(2.0F * q))
+            arm.xRot = 0.3F * lean + gait * (0.038F - 0.231F * Mth.cos(q) + 0.108F * Mth.sin(q) + 0.07F * Mth.cos(2.0F * q))
                     + air * (-1.0F + 0.5F * arc) + 0.25F * hurt - 0.2F * lunge + claw * (-1.1F * raise - 0.25F * strike) + 0.3F * spasm * side;
             arm.yRot = twist - side * 0.12F * air;
             arm.zRot = roll - side * (0.35F * lift + 0.4F * crouch + 0.35F * land + 0.3F * air
                     + claw * (0.45F * raise - 0.1F * strike) + 0.15F * hurt + 0.02F * breath);
-            float elbow = gait * (0.223F - 0.333F * Mth.cos(q) - 0.243F * Mth.sin(q) - 0.177F * Mth.cos(2.0F * q))
+            float elbow = gait * (0.227F - 0.323F * Mth.cos(q) - 0.245F * Mth.sin(q) - 0.172F * Mth.cos(2.0F * q)
+                    - 0.013F * Mth.sin(2.0F * q))
                     + 0.5F * crouch + 0.4F * land + claw * (0.7F * raise - 0.4F * strike) - 0.3F * air + 0.3F * hurt
                     + 0.03F * breath + 0.4F * spasm * side;
             bendElbow(this.forearms[i], i, elbow);
@@ -317,11 +318,11 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
         for (int i = 0; i < 2; i++) {
             float side = i == 0 ? -1.0F : 1.0F;
             float q = p + (i == 0 ? (float)Math.PI : 0.0F);
-            float legLift = Math.max(-Mth.sin(q), 0.0F) * gait;
+            float legLift = Mth.square(Math.max(-Mth.sin(q), 0.0F)) * gait;
             float shuffleT = Mth.frac((age + seed * 0.5F) / SHUFFLE_PERIODS[i]) * SHUFFLE_PERIODS[i];
             float shuffle = (shuffleT < SHUFFLE_LENGTH ? Mth.sin((float)Math.PI * shuffleT / SHUFFLE_LENGTH) : 0.0F) * still;
             float fz = -0.6F * shuffle - 1.2F * crouch - land + lunge - 0.4F * hurt;
-            float fl = 1.5F * shuffle + (0.4F * Math.max(Mth.sin(age * 1.8F + q - p), 0.0F) - 0.6F) * crouch + 1.2F * hurt
+            float fl = 1.5F * shuffle + (0.4F * Mth.square(Math.max(Mth.sin(age * 1.8F + q - p), 0.0F)) - 0.6F) * crouch + 1.2F * hurt
                     + 0.5F * drop * (1.0F - air);
             ModelPart leg = legs[i];
             follow(leg, LEG_PIVOTS[i], lean, twist, roll, 0.5F * drop, surge);
