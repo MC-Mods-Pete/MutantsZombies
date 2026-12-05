@@ -1,10 +1,7 @@
 {
-  "type": "forge:add_spawns",
+  "type": "mutantszombies:config_spawns",
   "biomes": "#minecraft:is_overworld",
-  "spawners": {
-    "type": "mutantszombies:split_head_zombie",
-    "weight": 12,
-    "minCount": 1,
-    "maxCount": 2
-  }
+  "entity": "mutantszombies:split_head_zombie",
+  "min_count": 1,
+  "max_count": 2
 }

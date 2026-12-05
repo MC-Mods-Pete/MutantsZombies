@@ -1,10 +1,15 @@
 package net.petemc.mutantszombies.config;
 
+import net.minecraft.world.entity.EntityType;
 import net.minecraftforge.common.ForgeConfigSpec;
+import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.event.config.ModConfigEvent;
 import net.petemc.mutantszombies.MutantsZombies;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @Mod.EventBusSubscriber(modid = MutantsZombies.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 public class Config
@@ -39,6 +44,18 @@ public class Config
 
     public static boolean getMutantZombiesSpawnNaturally() {
         return mutantZombieSpawnNaturally;
+    }
+
+    /**
+     * Spawn weight for natural spawning, read by {@link net.petemc.mutantszombies.world.ConfigSpawnsBiomeModifier}
+     * when the server starts (the server config is loaded before the biome modifiers run). 0 means no spawn entry.
+     */
+    public static int getSpawnWeight(EntityType<?> type) {
+        ForgeConfigSpec.IntValue value = SPAWN_WEIGHTS.get(ForgeRegistries.ENTITY_TYPES.getKey(type).getPath());
+        if (value == null) {
+            return 0;
+        }
+        return SPEC_SERVER.isLoaded() ? value.get() : value.getDefault();
     }
 
     public static boolean getSpittersBreakLogsAndLeavesAroundThem() {
@@ -91,6 +108,25 @@ public class Config
     private static final ForgeConfigSpec.BooleanValue MUTANT_ZOMBIES_SPAWN_NATURALLY = BUILDER_SERVER
             .comment("If true, Mutant Zombies will spawn naturally | default: true")
             .define("mutantZombieSpawnNaturally", true);
+
+    private static final Map<String, ForgeConfigSpec.IntValue> SPAWN_WEIGHTS = new HashMap<>();
+
+    private static void spawnWeight(String mob, String name, String key, int def) {
+        SPAWN_WEIGHTS.put(mob, BUILDER_SERVER
+                .comment("Spawn weight for " + name + " (higher = more common, 0 = no natural spawning, needs a world restart) | default: " + def)
+                .defineInRange(key, def, 0, 1000));
+    }
+
+    static {
+        spawnWeight("blister_zombie", "Blister Zombies", "blisterZombiesSpawnWeight", 12);
+        spawnWeight("crawler", "Crawlers", "crawlersSpawnWeight", 10);
+        spawnWeight("spitter", "Spitters", "spittersSpawnWeight", 9);
+        spawnWeight("zombie_brute", "Zombie Brutes", "zombieBrutesSpawnWeight", 8);
+        spawnWeight("split_head_zombie", "Split Head Zombies", "splitHeadZombiesSpawnWeight", 12);
+        spawnWeight("mutant_brute", "Mutant Brutes", "mutantBrutesSpawnWeight", 5);
+        spawnWeight("rotten_mutant", "Rotten Mutants", "rottenMutantsSpawnWeight", 12);
+        spawnWeight("mutant_zombie", "Mutant Zombies", "mutantZombiesSpawnWeight", 12);
+    }
 
     private static final ForgeConfigSpec.BooleanValue SPITTERS_BREAK_LOGS_AND_LEAVES = BUILDER_SERVER
             .comment("If true, Spitters will break logs and leaves in their path | default: false")
