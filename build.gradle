@@ -119,9 +119,14 @@ repositories {
     // Put repositories for dependencies here
     // ForgeGradle automatically adds the Forge maven and Maven Central for you
 
-    // Local libs for awcapi (Advanced Wall Climber API)
-    flatDir {
-        dir 'libs'
+    // Modrinth Maven, only for awcapi (Advanced Wall Climber API), so a fresh checkout builds without local jars.
+    // Not exclusiveContent: fg.deobf puts the remapped jar under the same group into ForgeGradle's own repository.
+    maven {
+        name = "Modrinth"
+        url = "https://api.modrinth.com/maven"
+        content {
+            includeGroup "maven.modrinth"
+        }
     }
 }
 
@@ -135,7 +140,8 @@ dependencies {
 
     // Advanced Wall Climber API (awcapi) - for Crawler climbing behavior
     // Contains: IAdvancedClimber, ClimberComponent, AdvancedClimberPathNavigator, etc.
-    implementation fg.deobf("com.nyfaria:awcapi-neoforge-1.20.1:1.0.2")
+    // Modrinth project slug advanced-wall-climber-api, version id BA9brPka = awcapi 1.0.2 for Forge 1.20.1 (awcapi-neoforge-1.20.1-1.0.2.jar)
+    implementation fg.deobf("maven.modrinth:advanced-wall-climber-api:BA9brPka")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
