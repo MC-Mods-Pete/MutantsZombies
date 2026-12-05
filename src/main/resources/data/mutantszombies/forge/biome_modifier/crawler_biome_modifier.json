@@ -2,6 +2,6 @@
   "type": "mutantszombies:config_spawns",
   "biomes": "#minecraft:is_overworld",
   "entity": "mutantszombies:crawler",
-  "min_count": 1,
-  "max_count": 3
+  "min_count": 2,
+  "max_count": 4
 }

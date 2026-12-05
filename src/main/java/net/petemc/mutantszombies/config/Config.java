@@ -119,13 +119,13 @@ public class Config
 
     static {
         spawnWeight("blister_zombie", "Blister Zombies", "blisterZombiesSpawnWeight", 12);
-        spawnWeight("crawler", "Crawlers", "crawlersSpawnWeight", 10);
+        spawnWeight("crawler", "Crawlers", "crawlersSpawnWeight", 15);
         spawnWeight("spitter", "Spitters", "spittersSpawnWeight", 9);
         spawnWeight("zombie_brute", "Zombie Brutes", "zombieBrutesSpawnWeight", 8);
         spawnWeight("split_head_zombie", "Split Head Zombies", "splitHeadZombiesSpawnWeight", 12);
         spawnWeight("mutant_brute", "Mutant Brutes", "mutantBrutesSpawnWeight", 5);
         spawnWeight("rotten_mutant", "Rotten Mutants", "rottenMutantsSpawnWeight", 12);
-        spawnWeight("mutant_zombie", "Mutant Zombies", "mutantZombiesSpawnWeight", 12);
+        spawnWeight("mutant_zombie", "Mutant Zombies", "mutantZombiesSpawnWeight", 14);
     }
 
     private static final ForgeConfigSpec.BooleanValue SPITTERS_BREAK_LOGS_AND_LEAVES = BUILDER_SERVER

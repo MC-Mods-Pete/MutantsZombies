@@ -3,5 +3,5 @@
   "biomes": "#minecraft:is_overworld",
   "entity": "mutantszombies:spitter",
   "min_count": 1,
-  "max_count": 2
+  "max_count": 1
 }

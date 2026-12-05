@@ -3,5 +3,5 @@
   "biomes": "#minecraft:is_overworld",
   "entity": "mutantszombies:zombie_brute",
   "min_count": 1,
-  "max_count": 2
+  "max_count": 1
 }
