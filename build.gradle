@@ -140,8 +140,8 @@ dependencies {
 
     // Advanced Wall Climber API (awcapi) - for Crawler climbing behavior
     // Contains: IAdvancedClimber, ClimberComponent, AdvancedClimberPathNavigator, etc.
-    // Modrinth project slug advanced-wall-climber-api, version id BA9brPka = awcapi 1.0.2 for Forge 1.20.1 (awcapi-neoforge-1.20.1-1.0.2.jar)
-    implementation fg.deobf("maven.modrinth:advanced-wall-climber-api:BA9brPka")
+    // Modrinth project slug advanced-wall-climber-api, version id D8cdUUv6 = awcapi 1.0.3 for Forge 1.20.1 (awcapi-neoforge-1.20.1-1.0.3.jar)
+    implementation fg.deobf("maven.modrinth:advanced-wall-climber-api:D8cdUUv6")
 
     annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
