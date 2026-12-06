@@ -12,12 +12,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import org.jetbrains.annotations.NotNull;
-
-import javax.annotation.Nullable;
 
 public class SpitterEntityProjectile extends AbstractArrow implements ItemSupplier {
     public SpitterEntityProjectile(EntityType<? extends SpitterEntityProjectile> type, Level world) {
@@ -25,13 +22,13 @@ public class SpitterEntityProjectile extends AbstractArrow implements ItemSuppli
         this.setBaseDamage(3);
     }
 
-    public SpitterEntityProjectile(LivingEntity entity, Level level) {
-        super(ModEntities.SPITTER_PROJECTILE.get(), entity, level, new ItemStack(Items.SLIME_BALL), null);
+    public SpitterEntityProjectile(LivingEntity entity, Level world) {
+        super(ModEntities.SPITTER_PROJECTILE.get(), entity, world, new ItemStack(Items.SLIME_BALL), null);
         this.setBaseDamage(3);
     }
 
-    public SpitterEntityProjectile(EntityType<? extends SpitterEntityProjectile> type, double x, double y, double z, Level level, ItemStack pickupItemStack, @Nullable ItemStack firedFromWeapon) {
-        super(ModEntities.SPITTER_PROJECTILE.get(), x, y, z, level, pickupItemStack, null);
+    public SpitterEntityProjectile(double x, double y, double z, Level world) {
+        super(ModEntities.SPITTER_PROJECTILE.get(), x, y, z, world, new ItemStack(Items.SLIME_BALL), null);
         this.setBaseDamage(3);
     }
 
@@ -39,13 +36,12 @@ public class SpitterEntityProjectile extends AbstractArrow implements ItemSuppli
         return SoundEvents.SLIME_BLOCK_PLACE;
     }
 
+    /** Only called after the hit actually dealt damage (not when blocked by a shield or the target is invulnerable). */
     @Override
-    protected void onHitEntity(@NotNull EntityHitResult entityHitResult) {
-        super.onHitEntity(entityHitResult);
-        if (entityHitResult.getEntity() instanceof LivingEntity livingEntity) {
-            if (!livingEntity.hasEffect(MobEffects.POISON)) {
-                livingEntity.addEffect(new MobEffectInstance(MobEffects.POISON, 10 * 20, 0));
-            }
+    protected void doPostHurtEffects(@NotNull LivingEntity target) {
+        super.doPostHurtEffects(target);
+        if (!target.hasEffect(MobEffects.POISON)) {
+            target.addEffect(new MobEffectInstance(MobEffects.POISON, 10 * 20, 0), this.getEffectSource());
         }
     }
 

@@ -1,10 +1,7 @@
 {
-  "type": "neoforge:add_spawns",
+  "type": "mutantszombies:config_spawns",
   "biomes": "#minecraft:is_overworld",
-  "spawners": {
-    "type": "mutantszombies:rotten_mutant",
-    "weight": 12,
-    "minCount": 1,
-    "maxCount": 3
-  }
+  "entity": "mutantszombies:rotten_mutant",
+  "min_count": 1,
+  "max_count": 2
 }

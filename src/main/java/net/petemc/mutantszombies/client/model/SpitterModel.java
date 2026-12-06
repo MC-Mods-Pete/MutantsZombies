@@ -6,7 +6,11 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.petemc.mutantszombies.MutantsZombies;
@@ -14,7 +18,7 @@ import net.petemc.mutantszombies.entity.SpitterEntity;
 import org.jetbrains.annotations.NotNull;
 
 public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "spitter_layer"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "spitter"), "main");
     public final ModelPart head2;
     public final ModelPart head3;
     public final ModelPart head4;
@@ -27,6 +31,28 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
     public final ModelPart left_arm;
     public final ModelPart left_leg;
     public final ModelPart right_leg;
+    private final ModelPart[] heads;
+    private final ModelPart[] jaws;
+
+    /** Code pivots of head2..head8 (createBodyLayer), they move outwards when the body swells. */
+    private static final float[][] HEAD_PIVOTS = {{-13.0F, 7.0F, -8.0F}, {-1.0F, 3.0F, -10.0F}, {0.0F, -6.0F, 4.0F},
+            {12.0F, 10.0F, -6.0F}, {12.0F, 5.0F, 10.0F}, {-10.0F, -4.0F, 11.0F}, {-8.0F, 11.0F, 8.0F}};
+    private static final float[][] ARM_PIVOTS = {{-13.0F, -5.0F, 5.0F}, {11.0F, -4.4F, 7.6F}};
+    private static final float TORSO_Y = 5.0F;
+    /**
+     * Lower jaws of head2..head8 (createBodyLayer): offset x/y/z, rotation x/y/z, then either hinge y/z in the jaw's
+     * own frame and the opening sign (turn around the back edge), or NaN and a drop direction x/y/z (head6, head8:
+     * their hinge would be the jaw's own z axis, so they drop away from the skull), last how wide it opens at the spit.
+     * Same values as the EMF animation (notes repo, mkjem.py SP_JAWS).
+     */
+    private static final float[][] JAWS = {
+            {13.0F, 18.0F, 10.0F, 2.9626F, -0.6423F, 2.937F, -22.6056F, 7.8459F, -1.0F, 0.7F},
+            {1.0F, 22.0F, 12.0F, 3.009F, 0.1129F, -3.1296F, -24.2196F, 5.3173F, -1.0F, 0.8F},
+            {0.0F, 31.0F, -2.0F, -2.7053F, 0.0F, 3.1416F, -31.2629F, 7.759F, -1.0F, 1.0F},
+            {-12.0F, 15.0F, 8.0F, 2.7981F, 1.0556F, 2.8826F, -17.0446F, 9.0093F, -1.0F, 0.7F},
+            {-12.0F, 20.8288F, -11.9819F, 2.6734F, 0.9556F, 2.8576F, Float.NaN, -0.104F, 0.96F, 0.26F, 0.6F},
+            {10.0F, 29.0F, -9.0F, -2.0567F, 0.2751F, 2.4914F, -14.8139F, 21.5135F, 1.0F, 0.6F},
+            {8.0F, 14.0F, -6.0F, -0.9395F, 1.1447F, -1.2238F, Float.NaN, 0.305F, 0.892F, -0.334F, 0.6F}};
 
     public SpitterModel(ModelPart root) {
         this.head2 = root.getChild("head2");
@@ -41,6 +67,10 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
         this.left_arm = root.getChild("left_arm");
         this.left_leg = root.getChild("left_leg");
         this.right_leg = root.getChild("right_leg");
+        this.heads = new ModelPart[]{this.head2, this.head3, this.head4, this.head5, this.head6, this.head7, this.head8};
+        this.jaws = new ModelPart[]{this.head2.getChild("cube_r1"), this.head3.getChild("cube_r3"),
+                this.head4.getChild("cube_r6"), this.head5.getChild("cube_r7"), this.head6.getChild("cube_r10"),
+                this.head7.getChild("cube_r11"), this.head8.getChild("cube_r13")};
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -84,7 +114,7 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
         return LayerDefinition.create(meshdefinition, 256, 256);
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         this.head2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         this.head3.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         this.head4.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
@@ -99,24 +129,124 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
         this.right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 
+    /**
+     * Glance of a side head: a new pseudo-random target amp * sin(k * 7.31 + salt) every period ticks, reached with a
+     * smoothstep within 4 ticks. Stateless, same as the EMF animation (mkjem.py sp_glance).
+     */
+    private static float glance(float u, float period, float amp, float salt) {
+        float k = Mth.floor(u);
+        float prev = Mth.sin((k - 1.0F) * 7.31F + salt);
+        float cur = Mth.sin(k * 7.31F + salt);
+        return amp * (prev + (cur - prev) * smooth((u - k) * period / 4.0F));
+    }
+
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
+    }
+
+    /**
+     * Opens a jaw by m: around its back edge (hinge, offset moved by R(rest) (H - Rx(a) H) so the hinge stays,
+     * ModelPart turns x, then y, then z) or by dropping it away from the skull.
+     */
+    private static void openJaw(ModelPart jaw, float[] j, float m) {
+        if (Float.isNaN(j[6])) {
+            jaw.x = j[0] + 2.5F * j[7] * m;
+            jaw.y = j[1] + 2.5F * j[8] * m;
+            jaw.z = j[2] + 2.5F * j[9] * m;
+            return;
+        }
+        float angle = j[8] * m;
+        float hy = j[6];
+        float hz = j[7];
+        float dy = hy - (hy * Mth.cos(angle) - hz * Mth.sin(angle));
+        float dz = hz - (hy * Mth.sin(angle) + hz * Mth.cos(angle));
+        float cx = Mth.cos(j[3]), sx = Mth.sin(j[3]), cy = Mth.cos(j[4]), sy = Mth.sin(j[4]);
+        float cz = Mth.cos(j[5]), sz = Mth.sin(j[5]);
+        jaw.x = j[0] + (cz * sy * sx - sz * cx) * dy + (cz * sy * cx + sz * sx) * dz;
+        jaw.y = j[1] + (sz * sy * sx + cz * cx) * dy + (sz * sy * cx - cz * sx) * dz;
+        jaw.z = j[2] + cy * sx * dy + cy * cx * dz;
+        jaw.xRot = j[3] + angle;
+    }
+
+    /**
+     * Without EMF (the built-in animation pack has a fuller version): the heads jiggle and look, every head opens and
+     * closes its jaw (breathing, gurgling when chasing), loose arms and short steps. Spit (SpitterEntity wind-up): the
+     * body and heads swell, arms out, all mouths open; then the mouths gape wide and the arms fling back. Melee: both
+     * arms slap forward.
+     */
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
-        this.head8.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head8.xRot = headPitch / (180F / (float)Math.PI);
-        this.right_arm.xRot = Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * limbSwingAmount;
-        this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-        this.left_arm.xRot = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
-        this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
-        this.head2.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head2.xRot = headPitch / (180F / (float)Math.PI);
-        this.head3.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head3.xRot = headPitch / (180F / (float)Math.PI);
-        this.head4.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head4.xRot = headPitch / (180F / (float)Math.PI);
-        this.head5.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head5.xRot = headPitch / (180F / (float)Math.PI);
-        this.head6.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head6.xRot = headPitch / (180F / (float)Math.PI);
-        this.head7.yRot = netHeadYaw / (180F / (float)Math.PI);
-        this.head7.xRot = headPitch / (180F / (float)Math.PI);
+        float walk = Math.min(limbSwingAmount, 1.0F);
+        float spit = entity.getSpitAge(ageInTicks) / 10.0F;
+        // swells during the wind-up, shrinks back within 5 ticks after the spit
+        float wind = entity.isCrouching() ? smooth(entity.getWindupAge(ageInTicks) / 8.0F) : 1.0F - smooth(spit * 2.0F);
+        float puke = spit >= 0.0F && spit < 1.0F ? smooth(spit / 0.25F) * (1.0F - smooth((spit - 0.45F) / 0.55F)) : 0.0F;
+        float slap = this.attackTime > 0.0F ? Mth.sin(this.attackTime * (float)Math.PI) : 0.0F;
+        float hurt = entity.hurtTime > 0 ? Mth.sin((float)Math.PI * (1.0F - entity.hurtTime / 10.0F)) : 0.0F;
+        float agg = entity.isAggressive() ? 1.0F : 0.0F;
+        float busy = Mth.clamp(wind + puke + slap, 0.0F, 1.0F);
+        float breath = Mth.sin(ageInTicks * 0.08F);
+        float swell = 1.0F + 0.025F * breath + 0.12F * wind - 0.05F * puke;
+        float swellY = 1.0F + 0.015F * breath + 0.06F * wind - 0.08F * puke;
+        this.torso.xScale = swell;
+        this.torso.zScale = swell;
+        this.torso.yScale = swellY;
+        float yaw = netHeadYaw * Mth.DEG_TO_RAD;
+        // the side heads glance around on their own, offset per mob
+        float seed = Mth.frac(entity.getId() * 0.618034F) * 200.0F;
+        float pitch = headPitch * Mth.DEG_TO_RAD * 0.4F;
+        for (int i = 0; i < 7; i++) {
+            ModelPart head = this.heads[i];
+            float[] p = HEAD_PIVOTS[i];
+            float phase = 1.7F * i;
+            head.x = p[0] + p[0] * (swell - 1.0F);
+            head.y = p[1] + (p[1] - TORSO_Y) * (swellY - 1.0F);
+            head.z = p[2] + p[2] * (swell - 1.0F);
+            float lookY;
+            float lookX = 0.0F;
+            if (i == 2) {
+                // main head (head4 on top) looks where the mob looks, it spits: rears back, snaps forward
+                lookY = 0.8F * yaw * (1.0F - 0.4F * busy);
+                lookX = -0.3F * wind + 0.35F * puke;
+            } else {
+                float period = 17.0F + 6.0F * i;
+                float u = (ageInTicks + seed + 11.0F * i) / period;
+                float own = 1.0F - 0.7F * busy;
+                lookY = 0.2F * yaw + (glance(u, period, 0.5F, 2.1F * i) + 0.08F * Mth.sin(ageInTicks * 0.05F + phase)) * own;
+                lookX = glance(u, period, 0.25F, 5.3F + 1.3F * i) * own;
+            }
+            head.yRot = lookY;
+            head.xRot = pitch + lookX + 0.07F * Mth.sin(limbSwing * 2.0F - 0.8F + phase) * walk
+                    + 0.03F * Mth.sin(ageInTicks * 0.07F + phase) + 0.05F * Mth.sin(ageInTicks * 2.2F + phase) * wind;
+            head.zRot = 0.05F * Mth.sin(limbSwing - 0.6F + phase) * walk + 0.04F * Mth.sin(ageInTicks * 1.9F + phase) * wind;
+            float scale = 1.0F + 0.08F * wind + 0.04F * puke;
+            head.xScale = scale;
+            head.yScale = scale;
+            head.zScale = scale;
+            float mouth = 0.08F * (0.5F + 0.5F * Mth.sin(ageInTicks * 0.08F + phase))
+                    + 0.3F * agg * Math.max(Mth.sin(ageInTicks * 0.5F + 1.3F * phase), 0.0F) * (1.0F - busy)
+                    + wind * (0.3F + 0.08F * Mth.sin(ageInTicks * 1.6F + phase))
+                    + JAWS[i][JAWS[i].length - 1] * 0.55F * puke + 0.3F * slap + 0.45F * hurt;
+            openJaw(this.jaws[i], JAWS[i], Math.max(mouth, 0.0F));
+        }
+        float swing = Mth.cos(limbSwing * 0.6662F) * 0.5F * walk * (1.0F - busy);
+        float arms = 0.04F * breath - 0.3F * wind + 0.45F * puke - 1.1F * slap - 0.25F * hurt;
+        float out = 0.35F * wind + 0.2F * puke - 0.3F * slap + 0.03F * breath + 0.05F * Mth.sin(limbSwing) * walk;
+        this.right_arm.xRot = -swing + arms;
+        this.left_arm.xRot = swing + arms;
+        this.right_arm.zRot = out;
+        this.left_arm.zRot = -0.0498F - out;
+        ModelPart[] armParts = {this.right_arm, this.left_arm};
+        for (int i = 0; i < 2; i++) {
+            float[] p = ARM_PIVOTS[i];
+            armParts[i].x = p[0] + p[0] * (swell - 1.0F);
+            armParts[i].y = p[1] + (p[1] - TORSO_Y) * (swellY - 1.0F);
+            armParts[i].z = p[2] + p[2] * (swell - 1.0F);
+        }
+        float step = Mth.cos(limbSwing) * 0.7F * walk * (1.0F - busy);
+        this.right_leg.xRot = step;
+        this.left_leg.xRot = -step;
+        this.right_leg.zRot = 0.08F * wind;
+        this.left_leg.zRot = -0.08F * wind;
     }
 }

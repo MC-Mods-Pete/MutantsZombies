@@ -6,7 +6,11 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.petemc.mutantszombies.MutantsZombies;
@@ -14,7 +18,7 @@ import net.petemc.mutantszombies.entity.ZombieBruteEntity;
 import org.jetbrains.annotations.NotNull;
 
 public class ZombieBruteModel<T extends ZombieBruteEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "zombie_brute_layer"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "zombie_brute"), "main");
     public final ModelPart head;
     public final ModelPart torso;
     public final ModelPart right_arm;
@@ -51,7 +55,7 @@ public class ZombieBruteModel<T extends ZombieBruteEntity> extends EntityModel<T
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         this.head.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         this.torso.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         this.right_arm.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
@@ -65,16 +69,64 @@ public class ZombieBruteModel<T extends ZombieBruteEntity> extends EntityModel<T
         this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
         //this.left_arm.xRot = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
         this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+        this.head.xRot = 0.0F;
+        this.head.zRot = 0.0F;
+        this.right_arm.zRot = 0.0F;
+        this.left_arm.zRot = 0.0F;
+
+        // charge (ZombieBruteEntity.ChargeGoal): crouching = wind-up, sprinting = rush, both = stunned
+        boolean crouching = entity.isCrouching();
+        boolean sprinting = entity.isSprinting();
+        if (crouching && !sprinting) {
+            // head down, arms forward and out, scrapes the ground with the right foot
+            this.head.xRot = 0.35F;
+            this.right_arm.xRot -= 0.3F;
+            this.left_arm.xRot -= 0.3F;
+            this.right_arm.zRot = 0.25F;
+            this.left_arm.zRot = -0.25F;
+            this.right_leg.xRot = 0.2F + 0.3F * Mth.sin(ageInTicks * 0.55F);
+            this.left_leg.xRot = -0.15F;
+        } else if (sprinting && !crouching) {
+            // head tucked, arms back
+            this.head.xRot = 0.3F;
+            this.right_arm.xRot += 0.5F;
+            this.left_arm.xRot += 0.5F;
+            this.right_arm.zRot = 0.15F;
+            this.left_arm.zRot = -0.15F;
+        } else if (crouching) {
+            // stunned: head hangs and wobbles, arms dangle, staggers
+            float sway = Mth.sin(ageInTicks * 0.22F);
+            this.head.xRot = 0.45F;
+            this.head.zRot = 0.25F * Mth.sin(ageInTicks * 0.3F);
+            this.right_arm.xRot = 0.15F + 0.12F * Mth.sin(ageInTicks * 0.22F + 1.0F);
+            this.left_arm.xRot = 0.15F + 0.12F * Mth.sin(ageInTicks * 0.22F - 1.0F);
+            this.right_arm.zRot = 0.1F * sway;
+            this.left_arm.zRot = 0.1F * sway;
+            this.right_leg.xRot += 0.15F * sway;
+            this.left_leg.xRot -= 0.15F * sway;
+        }
     }
 
     public void prepareMobModel(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pPartialTick) {
+        float rightWalk = (-0.2F + 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
+        float leftWalk = (-0.2F - 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
         int i = pEntity.getAttackAnimationTick();
         if (i > 0) {
-            this.right_arm.xRot = -2.0F + 1.5F * Mth.triangleWave((float)i - pPartialTick, 10.0F);
-            this.left_arm.xRot = -2.0F + 1.5F * Mth.triangleWave((float)i - pPartialTick, 10.0F);
+            // overhead slam: arms up (ticks 0-6), down in front (6-9, the damage comes at 9), hold, back (11-16)
+            float t = ZombieBruteEntity.ATTACK_ANIMATION_TICKS - ((float)i - pPartialTick);
+            float slam = -3.0F * smooth(t / 6.0F) + 2.2F * smooth((t - 6.0F) / 3.0F);
+            float weight = smooth(t / 2.0F) * (1.0F - smooth((t - 11.0F) / 5.0F));
+            this.right_arm.xRot = Mth.lerp(weight, rightWalk, slam);
+            this.left_arm.xRot = Mth.lerp(weight, leftWalk, slam);
         } else {
-            this.right_arm.xRot = (-0.2F + 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
-            this.left_arm.xRot = (-0.2F - 1.5F * Mth.triangleWave(pLimbSwing, 13.0F)) * pLimbSwingAmount;
+            this.right_arm.xRot = rightWalk;
+            this.left_arm.xRot = leftWalk;
         }
+    }
+
+    /** 0 below 0, 1 above 1, smooth in between */
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
     }
 }

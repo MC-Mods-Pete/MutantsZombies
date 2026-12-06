@@ -1,15 +1,16 @@
 package net.petemc.mutantszombies.entity;
 
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.RandomSource;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.*;
@@ -20,21 +21,36 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.npc.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
-import org.apache.commons.lang3.RandomUtils;
+import net.petemc.mutantszombies.sound.ModSounds;
+import net.petemc.mutantszombies.util.TreeBreaker;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.Objects;
-
 public class SpitterEntity extends Monster implements RangedAttackMob {
-    private int treeBreakCooldown = 40;
+    /** Target closer than this (blocks): switch from spitting to melee. */
+    private static final double MELEE_START_DISTANCE = 3.0;
+    /** Target farther than this (blocks): switch from melee back to spitting. */
+    private static final double RANGED_START_DISTANCE = 5.0;
+    /** The Spitter stops walking towards its target within this distance (blocks) and keeps spitting. */
+    private static final float SPIT_RANGE = 10.0F;
+
+    /**
+     * Ticks the Spitter swells up before the slime leaves its mouth. The crouching pose during this time is the
+     * signal for the animations (EMF: is_sneaking), the spit itself is the end of the pose.
+     */
+    public static final int SPIT_WINDUP_TICKS = 10;
+
+    private int treeBreakCooldown = 30;
+    private int spitWindup;
+    private LivingEntity spitTarget;
+    /** Client only: tick counts of the last wind-up start and spit, for the code model. */
+    private int windupStartTick = -100;
+    private int spitTick = -100;
+    private boolean wasWindingUp;
 
     public SpitterEntity(EntityType<SpitterEntity> type, Level world) {
         super(type, world);
@@ -44,53 +60,71 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new RangedAttackGoal(this, 1.25F, 50, 3.0F));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.1, false));
+        this.goalSelector.addGoal(2, new SpitAtDistanceGoal(this));
+        this.goalSelector.addGoal(3, new MeleeWhenCloseGoal(this));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{SpitterEntity.class}).setAlertOthers(SpitterEntity.class));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{SpitterEntity.class}).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, true));
-        registerCustomGoals();
-    }
-
-    protected void registerCustomGoals() {
-    }
-
-    @Override
-    protected void dropCustomDeathLoot(@NotNull ServerLevel level, @NotNull DamageSource damageSource, boolean recentlyHit) {
-        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        this.spawnAtLocation(new ItemStack(Items.SLIME_BALL, RandomUtils.nextInt(2, 5)));
     }
 
     public SoundEvent getAmbientSound() {
-        return BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.player.burp"));
+        return SoundEvents.PLAYER_BURP;
     }
 
     public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
-        this.playSound(Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("block.basalt.step"))), 0.15F, 1.0F);
+        this.playSound(SoundEvents.BASALT_STEP, 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
-        return Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.zombie.hurt")));
+        return SoundEvents.ZOMBIE_HURT;
     }
 
     public @NotNull SoundEvent getDeathSound() {
-        return Objects.requireNonNull(BuiltInRegistries.SOUND_EVENT.get(ResourceLocation.parse("entity.husk.death")));
+        return SoundEvents.HUSK_DEATH;
     }
 
-    public boolean hurt(DamageSource damageSource, float amount) {
-        if (damageSource.is(DamageTypes.DROWN)) {
-            return false;
-        } else if (damageSource.is(DamageTypes.WITHER)) {
-            return false;
+    /** Starts the wind-up, the projectile follows SPIT_WINDUP_TICKS later (see tickSpit). */
+    public void performRangedAttack(@NotNull LivingEntity target, float flval) {
+        if (this.spitWindup > 0) {
+            return;
         }
-        return super.hurt(damageSource, amount);
+        this.spitTarget = target;
+        this.spitWindup = SPIT_WINDUP_TICKS;
+        this.setPose(Pose.CROUCHING);
+        // higher pitch makes the gurgle shorter, so it runs out around the spit
+        this.playSound(ModSounds.SPITTER_GURGLE_SOUND.get(), 1.0F, 1.35F + this.random.nextFloat() * 0.1F);
     }
 
-    public void performRangedAttack(LivingEntity target, float flval) {
+    private void tickSpit() {
+        if (this.spitWindup <= 0) {
+            return;
+        }
+        LivingEntity target = this.spitTarget;
+        if (target == null || !target.isAlive() || !this.isAlive()) {
+            this.stopSpit();
+            return;
+        }
+        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
+        if (--this.spitWindup == 0) {
+            this.spitAt(target);
+            this.stopSpit();
+        }
+    }
+
+    private void stopSpit() {
+        this.spitWindup = 0;
+        this.spitTarget = null;
+        // not over the dying pose
+        if (this.getPose() == Pose.CROUCHING) {
+            this.setPose(Pose.STANDING);
+        }
+    }
+
+    private void spitAt(LivingEntity target) {
         SpitterEntityProjectile projectile = new SpitterEntityProjectile(this, this.level());
         double d0 = target.getY() + (double)target.getEyeHeight() - 1.1;
         double d1 = target.getX() - this.getX();
@@ -102,54 +136,105 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     @Override
     public void tick() {
         super.tick();
-        if (Config.getSpittersBreakLogsAndLeavesAroundThem()) {
-            if (treeBreakCooldown > 0) {
-                treeBreakCooldown--;
-            } else {
-                if (!this.level().isClientSide) {
-                    treeBreakCooldown = 40;
-
-                    AABB box = new AABB(this.position(), this.position());
-                    box = box.inflate(3);
-                    box = box.inflate(0,1,0);
-
-                    BlockPos.MutableBlockPos.betweenClosedStream(box)
-                            .filter(c -> ((level().getBlockState(c).getBlock().toString().contains("leaves")) ||
-                                    (level().getBlockState(c).getBlock().toString().contains("log"))))
-                            .forEach(c -> {
-                                String blockName = level().getBlockState(c).getBlock().toString();
-                                if (!(blockName.contains("securitycraft") && blockName.contains("reinforced"))) {
-
-                                    if (blockName.contains("leaves")) {
-                                        this.level().destroyBlock(c, false);
-                                    }
-                                    if (blockName.contains("log")) {
-                                        this.level().destroyBlock(c, true);
-                                    }
-                                }
-                            });
-                }
+        if (this.level().isClientSide()) {
+            boolean windingUp = this.isCrouching();
+            if (windingUp && !this.wasWindingUp) {
+                this.windupStartTick = this.tickCount;
+            } else if (!windingUp && this.wasWindingUp) {
+                this.spitTick = this.tickCount;
             }
+            this.wasWindingUp = windingUp;
+        } else {
+            this.tickSpit();
+        }
+        if (Config.getSpittersBreakLogsAndLeavesAroundThem() && !this.level().isClientSide() && --treeBreakCooldown <= 0) {
+            treeBreakCooldown = 40;
+            TreeBreaker.breakLogsAndLeavesAround(this, 2, 3);
         }
     }
 
-    public static boolean checkSpitterSpawnRules(EntityType<SpitterEntity> spitterEntityType, ServerLevelAccessor serverLevel, MobSpawnType spawnType, BlockPos pos, RandomSource random) {
-        return Config.getSpittersSpawnNaturally()
-                && !(serverLevel.getBiome(pos).is(Biomes.MUSHROOM_FIELDS))
-                && serverLevel.getDifficulty() != Difficulty.PEACEFUL
-                && Monster.isDarkEnoughToSpawn(serverLevel, pos, random)
-                && Mob.checkMobSpawnRules(spitterEntityType, serverLevel, spawnType, pos, random);
+    /** Client: ticks since the last wind-up started (winding up = isCrouching()), for the code model. */
+    public float getWindupAge(float ageInTicks) {
+        return ageInTicks - this.windupStartTick;
+    }
+
+    /** Client: ticks since the last spit, for the code model. */
+    public float getSpitAge(float ageInTicks) {
+        return ageInTicks - this.spitTick;
+    }
+
+    public static void init(RegisterSpawnPlacementsEvent event) {
+        event.register(ModEntities.SPITTER.get(), SpawnPlacementTypes.ON_GROUND, Types.MOTION_BLOCKING_NO_LEAVES,
+                (entityType, serverLevel, reason, pos, random) ->
+                        Config.getSpittersSpawnNaturally()
+                                && !(serverLevel.getBiome(pos).is(Biomes.MUSHROOM_FIELDS))
+                                && !(serverLevel.getBiome(pos).is(Biomes.DEEP_DARK))
+                                && serverLevel.getDifficulty() != Difficulty.PEACEFUL
+                                && Monster.isDarkEnoughToSpawn(serverLevel, pos, random)
+                                && Mob.checkMobSpawnRules(entityType, serverLevel, reason, pos, random),
+                RegisterSpawnPlacementsEvent.Operation.REPLACE);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
+            .add(Attributes.STEP_HEIGHT, 1.0)
             .add(Attributes.MAX_HEALTH, 75.0)
             .add(Attributes.FOLLOW_RANGE, 25.0)
             .add(Attributes.MOVEMENT_SPEED, 0.2)
             .add(Attributes.ATTACK_DAMAGE, 4.0)
             .add(Attributes.ARMOR, 5.0)
             .add(Attributes.ATTACK_KNOCKBACK, 0.0)
-            .add(Attributes.KNOCKBACK_RESISTANCE, 1.0)
-            .add(Attributes.STEP_HEIGHT, 1.0);
+            .add(Attributes.KNOCKBACK_RESISTANCE, 1.0);
+    }
+
+    private double distanceToTargetSqr() {
+        LivingEntity target = this.getTarget();
+        return target == null ? Double.MAX_VALUE : this.distanceToSqr(target);
+    }
+
+    /**
+     * Spits while the target is far away. Starts beyond {@link #RANGED_START_DISTANCE},
+     * keeps going until the target comes closer than {@link #MELEE_START_DISTANCE}.
+     */
+    private static class SpitAtDistanceGoal extends RangedAttackGoal {
+        private final SpitterEntity spitter;
+
+        SpitAtDistanceGoal(SpitterEntity spitter) {
+            super(spitter, 1.25, 50, SPIT_RANGE);
+            this.spitter = spitter;
+        }
+
+        @Override
+        public boolean canUse() {
+            return super.canUse() && spitter.distanceToTargetSqr() > RANGED_START_DISTANCE * RANGED_START_DISTANCE;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return super.canContinueToUse() && spitter.distanceToTargetSqr() > MELEE_START_DISTANCE * MELEE_START_DISTANCE;
+        }
+    }
+
+    /**
+     * Melee attack while the target is close. Takes over from {@link SpitAtDistanceGoal}
+     * and hands back once the target is farther away than {@link #RANGED_START_DISTANCE}.
+     */
+    private static class MeleeWhenCloseGoal extends MeleeAttackGoal {
+        private final SpitterEntity spitter;
+
+        MeleeWhenCloseGoal(SpitterEntity spitter) {
+            super(spitter, 1.1, false);
+            this.spitter = spitter;
+        }
+
+        @Override
+        public boolean canUse() {
+            return spitter.distanceToTargetSqr() <= RANGED_START_DISTANCE * RANGED_START_DISTANCE && super.canUse();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return spitter.distanceToTargetSqr() <= RANGED_START_DISTANCE * RANGED_START_DISTANCE && super.canContinueToUse();
+        }
     }
 }

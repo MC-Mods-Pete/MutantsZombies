@@ -1,0 +1,7 @@
+{
+  "type": "mutantszombies:config_spawns",
+  "biomes": "#minecraft:is_overworld",
+  "entity": "mutantszombies:mutant_zombie",
+  "min_count": 1,
+  "max_count": 3
+}

@@ -6,14 +6,18 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.petemc.mutantszombies.MutantsZombies;
 import net.petemc.mutantszombies.entity.BlisterZombieEntity;
 
 public class BlisterZombieModel<T extends BlisterZombieEntity> extends EntityModel<T> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "blister_zombie_layer"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "blister_zombie"), "main");
     public final ModelPart head;
     public final ModelPart torso;
     public final ModelPart left_arm;
@@ -84,12 +88,48 @@ public class BlisterZombieModel<T extends BlisterZombieEntity> extends EntityMod
     }
 
     public void setupAnim(T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
+        this.torso.xRot = 0.0F;
+        this.torso.yRot = 0.0F;
+        this.left_arm.yRot = 0.0F;
+        this.right_arm.yRot = 0.0F;
+        this.left_arm.zRot = 0.0F;
+        this.right_arm.zRot = 0.0F;
+
         this.head.yRot = netHeadYaw / (180F / (float)Math.PI);
         this.head.xRot = headPitch / (180F / (float)Math.PI);
-        this.right_arm.xRot = Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * limbSwingAmount;
+        // head twitch: rolls around its long axis (2.2 px below the pivot), in step with the click sound
+        float twitch = BlisterZombieEntity.twitchRoll(ageInTicks);
+        this.head.zRot = twitch;
+        this.head.x = -2.2F * Mth.sin(twitch);
+        this.head.y = -6.0F - 2.2F * (1.0F - Mth.cos(twitch));
+        float rightArmWalk = Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * limbSwingAmount;
+        float leftArmWalk = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
+        this.right_arm.xRot = rightArmWalk;
         this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-        this.left_arm.xRot = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
+        this.left_arm.xRot = leftArmWalk;
         this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+
+        float attack = this.attackTime;
+        if (attack > 0.0F) {
+            float progress = 1.0F - attack;
+            float windup = Mth.clamp(progress / 0.45F, 0.0F, 1.0F);
+            float strike = Mth.clamp((progress - 0.45F) / 0.25F, 0.0F, 1.0F);
+            float recover = Mth.clamp((progress - 0.70F) / 0.30F, 0.0F, 1.0F);
+
+            float windupPhase = windup * (1.0F - strike);
+            float strikePhase = strike * (1.0F - recover);
+            float activePose = 1.0F - recover;
+
+            this.left_arm.yRot += 1.4F * windupPhase + 1.6F * strikePhase;
+            this.left_arm.zRot += -0.5F * windupPhase - 0.3F * strikePhase;
+            this.left_arm.xRot = leftArmWalk + (-0.8F * windupPhase + 0.85F * strikePhase);
+
+            this.right_arm.yRot -= 1.4F * windupPhase + 1.6F * strikePhase;
+            this.right_arm.zRot += 0.5F * windupPhase + 0.3F * strikePhase;
+            this.right_arm.xRot = rightArmWalk + (-0.8F * windupPhase + 0.85F * strikePhase);
+
+            this.torso.yRot += 0.2F * windupPhase - 0.3F * strikePhase;
+            this.torso.xRot = -0.1F * activePose;
+        }
     }
 }
-

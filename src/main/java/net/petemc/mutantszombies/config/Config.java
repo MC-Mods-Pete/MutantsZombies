@@ -1,10 +1,15 @@
 package net.petemc.mutantszombies.config;
 
+import net.minecraft.world.entity.EntityType;
+import net.neoforged.neoforge.common.ModConfigSpec;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
-import net.neoforged.neoforge.common.ModConfigSpec;
 import net.petemc.mutantszombies.MutantsZombies;
+
+import java.util.HashMap;
+import java.util.Map;
 
 @EventBusSubscriber(modid = MutantsZombies.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class Config
@@ -37,6 +42,22 @@ public class Config
         return rottenMutantsSpawnNaturally;
     }
 
+    public static boolean getMutantZombiesSpawnNaturally() {
+        return mutantZombieSpawnNaturally;
+    }
+
+    /**
+     * Spawn weight for natural spawning, read by {@link net.petemc.mutantszombies.world.ConfigSpawnsBiomeModifier}
+     * when the server starts (the server config is loaded before the biome modifiers run). 0 means no spawn entry.
+     */
+    public static int getSpawnWeight(EntityType<?> type) {
+        ModConfigSpec.IntValue value = SPAWN_WEIGHTS.get(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath());
+        if (value == null) {
+            return 0;
+        }
+        return SPEC_SERVER.isLoaded() ? value.get() : value.getDefault();
+    }
+
     public static boolean getSpittersBreakLogsAndLeavesAroundThem() {
         return spittersBreakLogsAndLeavesAroundThem;
     }
@@ -47,6 +68,10 @@ public class Config
 
     public static boolean getMutantBrutesBreakLogsAndLeavesAroundThem() {
         return mutantBrutesBreakLogsAndLeavesAroundThem;
+    }
+
+    public static boolean getZombieBrutesCharge() {
+        return zombieBrutesCharge;
     }
 
     // Server Config
@@ -78,7 +103,30 @@ public class Config
 
     private static final ModConfigSpec.BooleanValue ROTTEN_MUTANTS_SPAWN_NATURALLY = BUILDER_SERVER
             .comment("If true, Rotten Mutants will spawn naturally | default: true")
-            .define("rottenMutantSpawnNaturally", true);
+            .define("rottenMutantsSpawnNaturally", true);
+
+    private static final ModConfigSpec.BooleanValue MUTANT_ZOMBIES_SPAWN_NATURALLY = BUILDER_SERVER
+            .comment("If true, Mutant Zombies will spawn naturally | default: true")
+            .define("mutantZombieSpawnNaturally", true);
+
+    private static final Map<String, ModConfigSpec.IntValue> SPAWN_WEIGHTS = new HashMap<>();
+
+    private static void spawnWeight(String mob, String name, String key, int def) {
+        SPAWN_WEIGHTS.put(mob, BUILDER_SERVER
+                .comment("Spawn weight for " + name + " (higher = more common, 0 = no natural spawning, needs a world restart) | default: " + def)
+                .defineInRange(key, def, 0, 1000));
+    }
+
+    static {
+        spawnWeight("blister_zombie", "Blister Zombies", "blisterZombiesSpawnWeight", 12);
+        spawnWeight("crawler", "Crawlers", "crawlersSpawnWeight", 15);
+        spawnWeight("spitter", "Spitters", "spittersSpawnWeight", 9);
+        spawnWeight("zombie_brute", "Zombie Brutes", "zombieBrutesSpawnWeight", 8);
+        spawnWeight("split_head_zombie", "Split Head Zombies", "splitHeadZombiesSpawnWeight", 12);
+        spawnWeight("mutant_brute", "Mutant Brutes", "mutantBrutesSpawnWeight", 5);
+        spawnWeight("rotten_mutant", "Rotten Mutants", "rottenMutantsSpawnWeight", 12);
+        spawnWeight("mutant_zombie", "Mutant Zombies", "mutantZombiesSpawnWeight", 14);
+    }
 
     private static final ModConfigSpec.BooleanValue SPITTERS_BREAK_LOGS_AND_LEAVES = BUILDER_SERVER
             .comment("If true, Spitters will break logs and leaves in their path | default: false")
@@ -92,13 +140,11 @@ public class Config
             .comment("If true, Mutant Brutes will break logs and leaves in their path | default: false")
             .define("mutantBrutesBreakLogsAndLeavesAroundThem", false);
 
-   public static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
+    private static final ModConfigSpec.BooleanValue ZOMBIE_BRUTES_CHARGE = BUILDER_SERVER
+            .comment("If true, Zombie Brutes will charge at their target from a distance | default: true")
+            .define("zombieBrutesCharge", true);
 
-    // Client Config
-    private static final ModConfigSpec.Builder BUILDER_CLIENT = new ModConfigSpec.Builder();
-    // no client config
-    public static final ModConfigSpec SPEC_CLIENT = BUILDER_CLIENT.build();
-
+    public static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 
     private static boolean blisterZombiesSpawnNaturally = true;
     private static boolean crawlersSpawnNaturally = true;
@@ -107,9 +153,11 @@ public class Config
     private static boolean splitHeadZombieSpawnNaturally = true;
     private static boolean mutantBrutesSpawnNaturally = true;
     private static boolean rottenMutantsSpawnNaturally = true;
+    private static boolean mutantZombieSpawnNaturally = true;
     private static boolean spittersBreakLogsAndLeavesAroundThem = false;
     private static boolean zombieBrutesBreakLogsAndLeavesAroundThem = false;
     private static boolean mutantBrutesBreakLogsAndLeavesAroundThem = false;
+    private static boolean zombieBrutesCharge = true;
 
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
@@ -123,13 +171,11 @@ public class Config
             splitHeadZombieSpawnNaturally = SPLIT_HEAD_ZOMBIES_SPAWN_NATURALLY.get();
             mutantBrutesSpawnNaturally = MUTANT_BRUTES_SPAWN_NATURALLY.get();
             rottenMutantsSpawnNaturally = ROTTEN_MUTANTS_SPAWN_NATURALLY.get();
+            mutantZombieSpawnNaturally = MUTANT_ZOMBIES_SPAWN_NATURALLY.get();
             spittersBreakLogsAndLeavesAroundThem = SPITTERS_BREAK_LOGS_AND_LEAVES.get();
             zombieBrutesBreakLogsAndLeavesAroundThem = ZOMBIE_BRUTES_BREAK_LOGS_AND_LEAVES.get();
             mutantBrutesBreakLogsAndLeavesAroundThem = MUTANT_BRUTES_BREAK_LOGS_AND_LEAVES.get();
-        }
-        if (SPEC_CLIENT.isLoaded()) {
-            MutantsZombies.LOGGER.info("Loading {} client config", MutantsZombies.MOD_ID);
-           // no client config
+            zombieBrutesCharge = ZOMBIE_BRUTES_CHARGE.get();
         }
     }
 }

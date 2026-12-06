@@ -90,3 +90,14 @@ description='''${mod_description}'''
 # stop your mod loading on the server for example.
 #[features.${mod_id}]
 #openGLVersion="[3.2,)"
+
+# Advanced Wall Climber API - required for the Crawler entity
+[[dependencies.${mod_id}]]
+    modId="awcapi"
+    type="required"
+    versionRange="[1.0.3,)"
+    ordering="AFTER"
+    side="BOTH"
+
+[[mixins]]
+config="${mod_id}.mixins.json"

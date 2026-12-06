@@ -11,11 +11,35 @@
       "mutantszombies:gurgle"
     ]
   },
+  "mob.spitter.gurgle": {
+    "subtitle": "sounds.mutantszombies.spitter_gurgle",
+    "sounds": [
+      "mutantszombies:gurgle"
+    ]
+  },
   "mob.mutants.roar": {
     "subtitle": "sounds.mutantszombies.roar",
     "sounds": [
       "mutantszombies:roar01",
       "mutantszombies:roar02"
+    ]
+  },
+  "mob.blister_zombie.twitch1": {
+    "subtitle": "sounds.mutantszombies.blister_click",
+    "sounds": [
+      "mutantszombies:blister_click1"
+    ]
+  },
+  "mob.blister_zombie.twitch2": {
+    "subtitle": "sounds.mutantszombies.blister_click",
+    "sounds": [
+      "mutantszombies:blister_click2"
+    ]
+  },
+  "mob.blister_zombie.twitch3": {
+    "subtitle": "sounds.mutantszombies.blister_click",
+    "sounds": [
+      "mutantszombies:blister_click3"
     ]
   }
 }

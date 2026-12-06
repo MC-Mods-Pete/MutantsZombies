@@ -1,8 +1,8 @@
 package net.petemc.mutantszombies.entity;
 
+import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
 import net.petemc.mutantszombies.MutantsZombies;
 
 public class RegisterEntityAttributes {
@@ -17,7 +17,10 @@ public class RegisterEntityAttributes {
             event.put(ModEntities.SPLIT_HEAD_ZOMBIE.get(), SplitHeadZombieEntity.createAttributes().build());
             event.put(ModEntities.MUTANT_BRUTE.get(), MutantBruteEntity.createAttributes().build());
             event.put(ModEntities.ROTTEN_MUTANT.get(), RottenMutantEntity.createAttributes().build());
+            event.put(ModEntities.MUTANT_ZOMBIE.get(), MutantZombieEntity.createAttributes().build());
         }
     }
 
 }
+
+

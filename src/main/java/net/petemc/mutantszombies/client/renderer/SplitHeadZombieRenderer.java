@@ -11,6 +11,7 @@ import org.jetbrains.annotations.NotNull;
 public class SplitHeadZombieRenderer extends MobRenderer<SplitHeadZombieEntity, SplitHeadZombieModel<SplitHeadZombieEntity>> {
     public SplitHeadZombieRenderer(EntityRendererProvider.Context context) {
         super(context, new SplitHeadZombieModel<>(context.bakeLayer(SplitHeadZombieModel.LAYER_LOCATION)), 1.3F);
+        this.addLayer(new EmissiveLayer<>(this, ResourceLocation.fromNamespaceAndPath(MutantsZombies.MOD_ID, "textures/entities/splitheadzombie_eyes.png")));
     }
 
     @Override

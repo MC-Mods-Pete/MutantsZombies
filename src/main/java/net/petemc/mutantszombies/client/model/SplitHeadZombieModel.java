@@ -6,7 +6,11 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
+import net.minecraft.client.model.geom.builders.CubeListBuilder;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
+import net.minecraft.client.model.geom.builders.MeshDefinition;
+import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.petemc.mutantszombies.MutantsZombies;
@@ -23,6 +27,10 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 	private final ModelPart torso;
 	private final ModelPart left_leg;
 	private final ModelPart right_leg;
+	private final ModelPart left_thigh;
+	private final ModelPart right_thigh;
+	private final ModelPart skull1;
+	private final ModelPart skull2;
 
 	public SplitHeadZombieModel(ModelPart root) {
 		this.head1 = root.getChild("head1");
@@ -32,6 +40,10 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		this.torso = root.getChild("torso");
 		this.left_leg = root.getChild("leftleg");
 		this.right_leg = root.getChild("rightleg");
+		this.left_thigh = this.left_leg.getChild("cube_r14");
+		this.right_thigh = this.right_leg.getChild("cube_r17");
+		this.skull1 = this.head1.getChild("cube_r1");
+		this.skull2 = this.head2.getChild("cube_r5");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -161,7 +173,7 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 	}
 
     @Override
-    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
+    public void renderToBuffer(@NotNull PoseStack poseStack, @NotNull VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int color) {
         head1.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         head2.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
         torso.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
@@ -169,15 +181,125 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
         right_leg.render(poseStack, vertexConsumer, packedLight, packedOverlay, color);
     }
 
+	/**
+	 * Leg geometry from createBodyLayer, in the leg's own frame: pivot x/y/z, yRot, knee y/z (pivot of thigh and shin),
+	 * thigh xRot.
+	 */
+	private static final float[] RIGHT_LEG = {-3.25F, 8.5F, 2.0F, 0.4363F, 8.5F, -2.4603F, -0.4363F};
+	private static final float[] LEFT_LEG = {4.5F, 7.5F, 0.5F, -0.2182F, 9.192F, 1.4063F, -0.1309F};
+
+	/**
+	 * Bends the knee: the foot is part of the leg (right) or a child of the leg (left), not of the shin, so the whole
+	 * leg turns by hip + knee, the thigh turns back by the knee angle around the knee, and the leg is shifted so the
+	 * thigh stays at the hip.
+	 */
+	private static void bendLeg(ModelPart leg, ModelPart thigh, float[] g, float hip, float knee) {
+		float ky = g[4];
+		float kz = g[5];
+		float all = hip + knee;
+		float dy = ky * Mth.cos(hip) - kz * Mth.sin(hip) - ky * Mth.cos(all) + kz * Mth.sin(all);
+		float dz = ky * Mth.sin(hip) + kz * Mth.cos(hip) - ky * Mth.sin(all) - kz * Mth.cos(all);
+		leg.xRot = all;
+		leg.x = g[0] + Mth.sin(g[3]) * dz;
+		leg.y = g[1] + dy;
+		leg.z = g[2] + Mth.cos(g[3]) * dz;
+		thigh.xRot = g[6] - knee;
+	}
+
+	/** out: -1 for head1 (opens to -x), +1 for head2; restZRot: rest roll; phase: own phase of the half */
+	private static void wobble(ModelPart half, float out, float restZRot, float phase, float gape, float limbSwing,
+							   float walk, float age, float hit) {
+		float ls = limbSwing;
+		float flap = (0.11F * Mth.sin(ls * 2.0F + phase) + 0.05F * Mth.sin(ls * 4.0F + phase - 1.2F)) * walk
+				+ 0.03F * Mth.sin(age * 0.17F + 2.0F * phase) * (1.0F - walk) + 0.07F * hit;
+		half.zRot = restZRot + 0.12F * Mth.sin(ls - 0.9F) * walk + out * (gape + flap);
+		half.xRot += 0.08F * Mth.sin(ls * 2.0F - 1.0F + 0.3F * phase) * walk + 0.08F * hit
+				+ 0.025F * Mth.sin(age * 0.15F + phase) * (1.0F - walk);
+		float stretch = 0.05F * Mth.sin(ls * 2.0F - 0.6F + phase) * walk
+				+ 0.025F * Mth.sin(age * 0.15F + phase) * (1.0F - walk) + 0.05F * hit;
+		half.yScale = 1.0F + stretch;
+		half.xScale = 1.0F - 0.5F * stretch;
+		half.zScale = 1.0F - 0.5F * stretch;
+	}
+
+	/**
+	 * Skull blocks (eye and upper teeth) from createBodyLayer: offset x/y/z, rotation x/y/z, hinge y/z in the skull's
+	 * own frame (back bottom edge of the box).
+	 */
+	private static final float[] SKULL1 = {-6.3855F, -8.7303F, -4.5F, -0.1433F, 0.0571F, -0.3029F, -1.99F, 1.23F};
+	private static final float[] SKULL2 = {5.75F, -10.0F, -4.0F, 0.0275F, -0.0829F, 0.3843F, 0.4F, 1.08F};
+
+	/**
+	 * Opens the mouth of a head half by tilting the skull back by m around its hinge (its own pivot sits near the
+	 * teeth). ModelPart turns x, then y, then z, so the offset moves by R(rest) (H - Rx(-m) H).
+	 */
+	private static void openMouth(ModelPart skull, float[] g, float m) {
+		float hy = g[6];
+		float hz = g[7];
+		float dy = hy - hy * Mth.cos(m) - hz * Mth.sin(m);
+		float dz = hz + hy * Mth.sin(m) - hz * Mth.cos(m);
+		float cx = Mth.cos(g[3]), sx = Mth.sin(g[3]), cy = Mth.cos(g[4]), sy = Mth.sin(g[4]);
+		float cz = Mth.cos(g[5]), sz = Mth.sin(g[5]);
+		skull.x = g[0] + (cz * sy * sx - sz * cx) * dy + (cz * sy * cx + sz * sx) * dz;
+		skull.y = g[1] + (sz * sy * sx + cz * cx) * dy + (sz * sy * cx - cz * sx) * dz;
+		skull.z = g[2] + cy * sx * dy + cy * cx * dz;
+		skull.xRot = g[3] - m;
+	}
+
+	/** Rest roll of head1 (createBodyLayer), head2 has none */
+	private static final float HEAD1_Z_ROT = -0.2182F;
+
+	/**
+	 * The two head halves work like a jaw (a simpler version of the EMF animation in the built-in resource pack): they
+	 * gape slowly, flap against each other when walking, clack when chasing, fling open and snap shut at the attack.
+	 */
 	@Override
 	public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
 		this.head1.yRot = netHeadYaw / (180F / (float)Math.PI);
 		this.head1.xRot = headPitch / (180F / (float)Math.PI);
 		this.head2.yRot = netHeadYaw / (180F / (float)Math.PI);
 		this.head2.xRot = headPitch / (180F / (float)Math.PI);
-		//this.right_arm.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
-		this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-		//this.left_arm.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
-		this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+		// the knee bends while the leg swings forward, so the foot lifts
+		float rightHip = Mth.cos(limbSwing) * limbSwingAmount;
+		float leftHip = -Mth.cos(limbSwing) * limbSwingAmount;
+		bendLeg(this.right_leg, this.right_thigh, RIGHT_LEG, rightHip, 0.6F * Math.max(Mth.sin(limbSwing), 0.0F) * limbSwingAmount);
+		bendLeg(this.left_leg, this.left_thigh, LEFT_LEG, leftHip, 0.6F * Math.max(-Mth.sin(limbSwing), 0.0F) * limbSwingAmount);
+
+		float walk = Mth.clamp(limbSwingAmount * 1.4F, 0.0F, 1.0F);
+		float gape = 0.04F * Mth.sin(ageInTicks * 0.09F) * (1.0F - walk);
+		if (entity.isAggressive()) {
+			gape += 0.08F + 0.08F * Math.max(Mth.sin(ageInTicks * 0.9F), 0.0F);
+		}
+		// attack: fling wide open, snap shut hard, hold while the halves pitch down into the bite, then back
+		// (attackTime runs 0..1 over the swing)
+		float attack = this.attackTime;
+		float dive = 0.0F;
+		float wide = 0.0F;
+		if (attack > 0.0F) {
+			float open = Mth.clamp(attack / 0.2F, 0.0F, 1.0F);
+			float snap = Mth.clamp((attack - 0.2F) / 0.12F, 0.0F, 1.0F);
+			float weight = 1.0F - Mth.clamp((attack - 0.75F) / 0.25F, 0.0F, 1.0F);
+			gape += ((0.6F * open * (1.0F - snap) - 0.12F * snap) - gape) * weight;
+			wide = open * (1.0F - snap) * weight;
+			dive = (Mth.clamp((attack - 0.15F) / 0.3F, 0.0F, 1.0F) * weight - 0.25F * open * (1.0F - snap)) * 0.6F;
+		}
+		this.head1.xRot += dive;
+		this.head2.xRot += dive;
+		// wobbly: the soft halves flap, nod and squash/stretch with the steps (each with its own phase), jelly-wobble
+		// when standing and shake after a hit
+		float hit = entity.hurtTime > 0 ? Mth.sin(ageInTicks * 1.2F) * entity.hurtTime / 10.0F : 0.0F;
+		wobble(this.head1, -1.0F, HEAD1_Z_ROT, 0.0F, gape, limbSwing, walk, ageInTicks, hit);
+		wobble(this.head2, 1.0F, 0.0F, 2.0F, gape, limbSwing, walk, ageInTicks, hit);
+		// each half's own mouth: breathing, uneven snapping when chasing (out of step), wide open before the bite,
+		// screams when hit
+		float agg = entity.isAggressive() ? 1.0F : 0.0F;
+		float scream = entity.hurtTime > 0 ? 0.5F * Mth.sin((float)Math.PI * (1.0F - entity.hurtTime / 10.0F)) : 0.0F;
+		for (int i = 0; i < 2; i++) {
+			float phase = 2.0F * i;
+			float mouth = 0.1F * (0.5F + 0.5F * Mth.sin(ageInTicks * 0.09F + phase)) * (1.0F - agg)
+					+ 0.4F * agg * Math.max(Mth.sin(ageInTicks * 0.75F + 1.3F * phase), 0.0F) * (1.0F - wide)
+					+ 0.1F * Math.max(Mth.sin(limbSwing * 2.0F + phase), 0.0F) * walk + 0.75F * wide + scream;
+			openMouth(i == 0 ? this.skull1 : this.skull2, i == 0 ? SKULL1 : SKULL2, Math.max(mouth, 0.0F));
+		}
 	}
 }
