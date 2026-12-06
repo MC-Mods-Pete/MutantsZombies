@@ -53,6 +53,12 @@ public class ZombieBruteEntity extends SlammingMonster {
         this.xpReward = 15;
     }
 
+    /** Matches the model: the arm in front at the slam reaches about 1.8 blocks beyond the hitbox. */
+    @Override
+    protected double getSlamReach() {
+        return 1.8;
+    }
+
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));

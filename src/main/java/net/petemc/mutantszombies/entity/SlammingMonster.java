@@ -7,6 +7,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -14,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  * Monster with a heavy melee attack that winds up first: the attack starts with the arms going up
  * ({@link #startSlam}), the damage follows when the slam comes down, {@code slamDelay} ticks later ({@link #landSlam}),
  * and only if the target is still in reach and in sight. A new attack starts only after the attack animation of the
- * last one is over. Used by the Zombie Brute and the Mutant Brute.
+ * last one is over. Used by the Zombie Brute, the Mutant Brute and the Rotten Mutant.
  */
 public abstract class SlammingMonster extends Monster {
     private final int slamDelay;
@@ -40,9 +41,22 @@ public abstract class SlammingMonster extends Monster {
         return this.attackTicksLeft;
     }
 
-    /** Melee reach, the same as {@link MeleeAttackGoal} used up to Minecraft 1.20. */
-    double getSlamReachSqr(LivingEntity target) {
-        return this.getBbWidth() * 2.0F * this.getBbWidth() * 2.0F + target.getBbWidth();
+    /** Vanilla melee reach beyond the hitbox, sideways (blocks): {@code Mob.DEFAULT_ATTACK_REACH}, private there. */
+    static final double VANILLA_REACH = Math.sqrt(2.04F) - 0.6F;
+
+    /**
+     * How far the slam reaches beyond the hitbox, sideways (blocks). Default: the vanilla melee reach.
+     * Wide mobs override it to match the arms of their model.
+     */
+    protected double getSlamReach() {
+        return VANILLA_REACH;
+    }
+
+    /** The vanilla attack box, widened to {@link #getSlamReach()}: used for the start of the slam and when it lands. */
+    @Override
+    protected @NotNull AABB getAttackBoundingBox() {
+        double extra = this.getSlamReach() - VANILLA_REACH;
+        return super.getAttackBoundingBox().inflate(extra, 0.0, extra);
     }
 
     /** True from the start of an attack until its animation is over. */
@@ -78,7 +92,7 @@ public abstract class SlammingMonster extends Monster {
         this.slamTarget = null;
         LivingEntity hit = null;
         if (target != null && target.isAlive() && target.level() == this.level()
-                && this.distanceToSqr(target) <= this.getSlamReachSqr(target) && this.hasLineOfSight(target)
+                && this.isWithinMeleeAttackRange(target) && this.hasLineOfSight(target)
                 && this.doHurtTarget(target)) {
             hit = target;
         }
@@ -120,10 +134,7 @@ public abstract class SlammingMonster extends Monster {
 
         @Override
         protected void checkAndPerformAttack(@NotNull LivingEntity target) {
-            // own reach (as in 1.20: from the centre, scaled with the body width) instead of the 1.21 attack box,
-            // which is far too short for these wide mobs
-            if (this.mob.distanceToSqr(target) <= monster.getSlamReachSqr(target) && this.isTimeToAttack()
-                    && this.mob.getSensing().hasLineOfSight(target) && !monster.isAttacking()) {
+            if (this.canPerformAttack(target) && !monster.isAttacking()) {
                 this.resetAttackCooldown();
                 monster.startSlam(target);
             }
