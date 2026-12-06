@@ -223,7 +223,7 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
      * Melee attack while the target is close. Takes over from {@link SpitAtDistanceGoal}
      * and hands back once the target is farther away than {@link #RANGED_START_DISTANCE}.
      */
-    private static class MeleeWhenCloseGoal extends MeleeAttackGoal {
+    private static class MeleeWhenCloseGoal extends ReachMeleeAttackGoal {
         private final SpitterEntity spitter;
 
         MeleeWhenCloseGoal(SpitterEntity spitter) {

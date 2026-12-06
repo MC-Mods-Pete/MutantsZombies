@@ -58,6 +58,12 @@ public class MutantBruteEntity extends SlammingMonster {
         this.xpReward = 16;
     }
 
+    /** Matches the model: the left arm in front at the smash reaches about 2.2 blocks beyond the hitbox. */
+    @Override
+    protected double getSlamReach() {
+        return 2.2;
+    }
+
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
