@@ -31,8 +31,12 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 public class RottenMutantEntity extends SlammingMonster {
-    /** Ticks from the start of the attack (slow wind-up) until the swipe goes through and deals the damage. */
-    private static final int SLAM_DELAY = 15;
+    /**
+     * Ticks from the start of the attack (slow wind-up) until the swipe goes through and deals the damage: the arm
+     * passes in front of the body late in the swipe (about tick 17.6, the swipe accelerates), and the animation on
+     * the client starts up to a tick after the server.
+     */
+    private static final int SLAM_DELAY = 18;
     /** Length of the attack animation (wind-up, swipe, recovery), also the shortest time between two attacks. */
     public static final int ATTACK_ANIMATION_TICKS = 26;
 
