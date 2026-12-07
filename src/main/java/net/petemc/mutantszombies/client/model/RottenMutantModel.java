@@ -121,7 +121,7 @@ public class RottenMutantModel<T extends RottenMutantEntity> extends EntityModel
         int ticksLeft = entity.getAttackAnimationTick();
         if (ticksLeft > 0) {
             // slow, heavy backhand swipe with the right arm: heaves it high up and back to the right (ticks 0-11),
-            // the swipe starts slowly and accelerates (11.4-18.5, the damage comes at 15), the body throws itself into
+            // the swipe starts slowly and accelerates (11.4-18.5, the damage comes at 18), the body throws itself into
             // it, follow-through far to the left, drops back sluggishly (19-26)
             float partialTick = ageInTicks - entity.tickCount;
             float t = RottenMutantEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - partialTick);
