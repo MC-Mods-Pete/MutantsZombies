@@ -77,6 +77,8 @@ public class ModEntities {
                     .setTrackingRange(8)
                     .setUpdateInterval(3)
                     .sized(0.6F, 1.95F)
+                    // at the eyes of the model; the default (0.85 * height = 1.66) is at the lower jaw
+                    .eyeHeight(1.89F)
                     .build("mutant_zombie"));
 
     public static void initModEntities(RegisterSpawnPlacementsEvent event) {
