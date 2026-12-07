@@ -30,8 +30,9 @@ import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.sound.ModSounds;
 import net.petemc.mutantszombies.util.TreeBreaker;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class SpitterEntity extends Monster implements RangedAttackMob {
+public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
     /** Target closer than this (blocks): switch from spitting to melee. */
     private static final double MELEE_START_DISTANCE = 3.0;
     /** Target farther than this (blocks): switch from melee back to spitting. */
@@ -45,6 +46,15 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
      */
     public static final int SPIT_WINDUP_TICKS = 10;
 
+    /**
+     * Ticks from the start of the melee attack until the damage: both arms go up over the heads (ticks 0-7), then
+     * come down in front in one stroke (7-11) and pass the front at about tick 9.2; the animation on the client
+     * starts up to a tick after the server.
+     */
+    private static final int SLAM_DELAY = 10;
+    /** Length of the melee animation (up, down, recovery), also the shortest time between two attacks. */
+    public static final int ATTACK_ANIMATION_TICKS = 20;
+
     private int treeBreakCooldown = 30;
     private int spitWindup;
     private LivingEntity spitTarget;
@@ -54,7 +64,7 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
     private boolean wasWindingUp;
 
     public SpitterEntity(EntityType<SpitterEntity> type, Level world) {
-        super(type, world);
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.setMaxUpStep(1.0F);
         this.xpReward = 10;
     }
@@ -95,7 +105,7 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
 
     /** Starts the wind-up, the projectile follows SPIT_WINDUP_TICKS later (see tickSpit). */
     public void performRangedAttack(@NotNull LivingEntity target, float flval) {
-        if (this.spitWindup > 0) {
+        if (this.spitWindup > 0 || this.isAttacking()) {
             return;
         }
         this.spitTarget = target;
@@ -157,6 +167,11 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
             treeBreakCooldown = 40;
             TreeBreaker.breakLogsAndLeavesAround(this, 2, 3);
         }
+    }
+
+    /** No golem slam sound: the Spitter slaps with its arms, the hit itself makes the sound. */
+    @Override
+    protected void onSlamLand(@Nullable LivingEntity hitTarget) {
     }
 
     /** Client: ticks since the last wind-up started (winding up = isCrouching()), for the code model. */
@@ -223,11 +238,11 @@ public class SpitterEntity extends Monster implements RangedAttackMob {
      * Melee attack while the target is close. Takes over from {@link SpitAtDistanceGoal}
      * and hands back once the target is farther away than {@link #RANGED_START_DISTANCE}.
      */
-    private static class MeleeWhenCloseGoal extends ReachMeleeAttackGoal {
+    private static class MeleeWhenCloseGoal extends SlamAttackGoal {
         private final SpitterEntity spitter;
 
         MeleeWhenCloseGoal(SpitterEntity spitter) {
-            super(spitter, 1.1, false);
+            super(spitter);
             this.spitter = spitter;
         }
 
