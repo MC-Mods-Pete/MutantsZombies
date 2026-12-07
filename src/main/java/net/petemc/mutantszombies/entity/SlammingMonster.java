@@ -13,7 +13,10 @@ import org.jetbrains.annotations.Nullable;
  * Monster with a heavy melee attack that winds up first: the attack starts with the arms going up
  * ({@link #startSlam}), the damage follows when the slam comes down, {@code slamDelay} ticks later ({@link #landSlam}),
  * and only if the target is still in reach and in sight. A new attack starts only after the attack animation of the
- * last one is over. Used by the Zombie Brute, the Mutant Brute, the Rotten Mutant and (melee) the Spitter.
+ * last one is over. Used by all melee mobs: the heavy ones (Zombie Brute, Mutant Brute, Rotten Mutant, the Spitter's
+ * melee) wind up for long; the quick ones (Mutant Zombie, Blister Zombie, Split Head Zombie, Crawler) hit 4-5 ticks
+ * after the start, when the claws, hands or jaws of their attack animation reach the target. A normal
+ * {@code MeleeAttackGoal} would deal the damage at the start of the swing, before the animation shows the hit.
  */
 public abstract class SlammingMonster extends Monster {
     private final int slamDelay;
@@ -37,6 +40,17 @@ public abstract class SlammingMonster extends Monster {
     /** Ticks left of the attack animation of the code model, counts down from {@code attackAnimationTicks}. */
     public int getAttackAnimationTick() {
         return this.attackTicksLeft;
+    }
+
+    /**
+     * Client: progress of the attack animation, 0 at its start .. 1 at its end, or -1 when not attacking. Runs over
+     * {@code attackAnimationTicks}, like the EMF animations run over their attack time.
+     */
+    public float getAttackProgress(float partialTick) {
+        if (this.attackTicksLeft <= 0) {
+            return -1.0F;
+        }
+        return (this.attackAnimationTicks - (this.attackTicksLeft - partialTick)) / this.attackAnimationTicks;
     }
 
     /**
@@ -121,7 +135,11 @@ public abstract class SlammingMonster extends Monster {
         private final SlammingMonster monster;
 
         public SlamAttackGoal(SlammingMonster monster) {
-            super(monster, 1.1, false);
+            this(monster, 1.1);
+        }
+
+        public SlamAttackGoal(SlammingMonster monster, double speedModifier) {
+            super(monster, speedModifier, false);
             this.monster = monster;
         }
 

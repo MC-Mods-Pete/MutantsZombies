@@ -7,6 +7,7 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.MobType;
@@ -29,11 +30,19 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class MutantZombieEntity extends Monster {
+public class MutantZombieEntity extends SlammingMonster {
+    /**
+     * Ticks from the start of the attack until the damage: the claws come down in front and pass the horizontal about 2.8 ticks after the start of the animation. The EMF animation on the
+     * client starts about 1.5 ticks after the server (measured on the Spitter).
+     */
+    private static final int SLAM_DELAY = 4;
+    /** Length of the attack animation (0.55 s, as in the EMF animation), also the shortest time between two attacks. */
+    public static final int ATTACK_ANIMATION_TICKS = 11;
 
     public MutantZombieEntity(EntityType<MutantZombieEntity> type, Level world) {
-        super(type, world);
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.setMaxUpStep(1.0F);
         this.xpReward = 6;
     }
@@ -41,7 +50,7 @@ public class MutantZombieEntity extends Monster {
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new ReachMeleeAttackGoal(this, 1.2, false));
+        this.goalSelector.addGoal(2, new SlamAttackGoal(this, 1.2));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{MutantZombieEntity.class}).setAlertOthers());
@@ -54,6 +63,11 @@ public class MutantZombieEntity extends Monster {
     @Override
     protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dimensions) {
         return 1.89F;
+    }
+
+    /** No slam sound: the hit itself (hurt sound of the target) is enough. */
+    @Override
+    protected void onSlamLand(@Nullable LivingEntity hitTarget) {
     }
 
     public @NotNull MobType getMobType() {

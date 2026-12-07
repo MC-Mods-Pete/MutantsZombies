@@ -72,7 +72,7 @@ public class CrawlerModel<T extends CrawlerEntity> extends EntityModel<T> {
     private static final float ELBOW_Z = 1.5F;
     private static final float[][] ELBOW_EULER = {{0.2718F, 0.3042F, 0.0016F}, {0.6309F, -0.1112F, -0.104F},
             {0.8474F, 0.163F, 0.0542F}};
-    private static final float ATTACK_TICKS = 12.0F;
+    private static final float ATTACK_TICKS = CrawlerEntity.ATTACK_ANIMATION_TICKS;
     private static final float LAND_TICKS = 8.0F;
     // the tongue rests pulled back in the maw and darts out briefly: idle twice every LICK_PERIOD ticks, chasing
     // once every DART_PERIOD ticks

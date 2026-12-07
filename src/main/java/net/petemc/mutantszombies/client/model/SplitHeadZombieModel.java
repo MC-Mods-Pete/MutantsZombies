@@ -271,17 +271,18 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 			gape += 0.08F + 0.08F * Math.max(Mth.sin(ageInTicks * 0.9F), 0.0F);
 		}
 		// attack: fling wide open, snap shut hard, hold while the halves pitch down into the bite, then back
-		// (attackTime runs 0..1 over the swing)
-		float attack = this.attackTime;
+		// (attack runs 0..1 over SplitHeadZombieEntity.ATTACK_ANIMATION_TICKS, same phases as the EMF animation: the
+		// halves are shut at about tick 2.5, the damage comes at 4)
+		float attack = entity.getAttackProgress(ageInTicks - entity.tickCount);
 		float dive = 0.0F;
 		float wide = 0.0F;
-		if (attack > 0.0F) {
-			float open = Mth.clamp(attack / 0.2F, 0.0F, 1.0F);
-			float snap = Mth.clamp((attack - 0.2F) / 0.12F, 0.0F, 1.0F);
-			float weight = 1.0F - Mth.clamp((attack - 0.75F) / 0.25F, 0.0F, 1.0F);
+		if (attack >= 0.0F) {
+			float open = smooth(attack / 0.12F);
+			float snap = smooth((attack - 0.12F) / 0.08F);
+			float weight = smooth(attack / 0.05F) * (1.0F - smooth((attack - 0.5F) / 0.5F));
 			gape += ((0.6F * open * (1.0F - snap) - 0.12F * snap) - gape) * weight;
 			wide = open * (1.0F - snap) * weight;
-			dive = (Mth.clamp((attack - 0.15F) / 0.3F, 0.0F, 1.0F) * weight - 0.25F * open * (1.0F - snap)) * 0.6F;
+			dive = (smooth((attack - 0.08F) / 0.24F) * weight - 0.25F * open * (1.0F - snap)) * 0.6F;
 		}
 		this.head1.xRot += dive;
 		this.head2.xRot += dive;
@@ -301,5 +302,10 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 					+ 0.1F * Math.max(Mth.sin(limbSwing * 2.0F + phase), 0.0F) * walk + 0.75F * wide + scream;
 			openMouth(i == 0 ? this.skull1 : this.skull2, i == 0 ? SKULL1 : SKULL2, Math.max(mouth, 0.0F));
 		}
+	}
+
+	private static float smooth(float f) {
+		f = Mth.clamp(f, 0.0F, 1.0F);
+		return f * f * (3.0F - 2.0F * f);
 	}
 }

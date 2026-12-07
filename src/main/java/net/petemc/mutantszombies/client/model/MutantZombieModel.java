@@ -92,28 +92,33 @@ public class MutantZombieModel<T extends MutantZombieEntity> extends EntityModel
         this.left_arm.xRot = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
         this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
 
-        float attack = this.attackTime;
-        if (attack > 0.0F) {
-            float attackProgress = 1.0F - attack;
-            // Reach impact early, then recover quickly near the end of the attack window.
-            float strikeProgress = Mth.clamp(attackProgress / 0.45F, 0.0F, 1.0F);
-            float strikeCurve = 1.0F - (float)Math.pow(1.0F - strikeProgress, 3.0D);
-            float recovery = 1.0F - Mth.clamp((attackProgress - 0.62F) / 0.22F, 0.0F, 1.0F);
-            float attackPose = strikeCurve * recovery;
-
-            float bodyTwist = Mth.sin(attackPose * ((float)Math.PI * 0.5F)) * 0.06F;
-            this.torso.yRot = bodyTwist;
-            this.right_arm.yRot += bodyTwist * 0.6F;
-            this.left_arm.yRot -= bodyTwist * 0.6F;
-            this.right_arm.zRot = 0.05F;
-            this.left_arm.zRot = -0.05F;
-
-            float attackXRot = -0.35F - 1.45F * attackPose;
-            float headOffset = -(this.head.xRot - 0.2F) * 0.15F * attackPose;
-
-            this.right_arm.xRot = attackXRot + headOffset;
-            this.left_arm.xRot = attackXRot + headOffset;
-            this.torso.xRot = -0.08F * attackPose;
+        // attack (MutantZombieEntity.ATTACK_ANIMATION_TICKS, same phases as the EMF animation): both arms go up
+        // (ticks 0-1.5), claw down in front (1.4-4, they pass the horizontal at about 2.8, the damage comes at 4),
+        // then back (6-11)
+        float t = entity.getAttackProgress(ageInTicks - entity.tickCount);
+        if (t >= 0.0F) {
+            float up = smooth(t / 0.14F);
+            float down = smooth((t - 0.13F) / 0.24F);
+            float w = smooth(t / 0.06F) * (1.0F - smooth((t - 0.55F) / 0.45F));
+            float top = up * (1.0F - down) * w;
+            float strike = down * w;
+            this.torso.xRot = -0.08F * top + 0.15F * strike;
+            float rightWalk = this.right_arm.xRot;
+            float leftWalk = this.left_arm.xRot;
+            float rightAttack = rightWalk * (1.0F - up) - 2.4F * up * (1.0F - down) - 0.55F * down;
+            float leftAttack = leftWalk * (1.0F - up) - 2.4F * up * (1.0F - down) - 0.55F * down;
+            this.right_arm.xRot = rightWalk + (rightAttack - rightWalk) * w;
+            this.left_arm.xRot = leftWalk + (leftAttack - leftWalk) * w;
+            // spread a little while up, the claws close in towards the middle while they come down
+            this.right_arm.yRot = -0.25F * strike;
+            this.left_arm.yRot = 0.25F * strike;
+            this.right_arm.zRot = 0.25F * top - 0.1F * strike;
+            this.left_arm.zRot = -0.25F * top + 0.1F * strike;
         }
+    }
+
+    private static float smooth(float f) {
+        f = Mth.clamp(f, 0.0F, 1.0F);
+        return f * f * (3.0F - 2.0F * f);
     }
 }
