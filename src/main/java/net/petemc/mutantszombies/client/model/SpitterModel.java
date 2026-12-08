@@ -172,8 +172,9 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
     /**
      * Without EMF (the built-in animation pack has a fuller version): the heads jiggle and look, every head opens and
      * closes its jaw (breathing, gurgling when chasing), loose arms and short steps. Spit (SpitterEntity wind-up): the
-     * body and heads swell, arms out, all mouths open; then the mouths gape wide and the arms fling back. Melee: both
-     * arms slap forward.
+     * body and heads swell, arms out, all mouths open; then the mouths gape wide and the arms fling back. Melee
+     * (SpitterEntity.ATTACK_ANIMATION_TICKS): both arms go up over the heads (ticks 0-7), come down in front in one
+     * stroke (7-11, they pass the front at about 9.2, the damage comes at 10), then sink back (12-20).
      */
     public void setupAnim(@NotNull T entity, float limbSwing, float limbSwingAmount, float ageInTicks, float netHeadYaw, float headPitch) {
         float walk = Math.min(limbSwingAmount, 1.0F);
@@ -181,10 +182,19 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
         // swells during the wind-up, shrinks back within 5 ticks after the spit
         float wind = entity.isCrouching() ? smooth(entity.getWindupAge(ageInTicks) / 8.0F) : 1.0F - smooth(spit * 2.0F);
         float puke = spit >= 0.0F && spit < 1.0F ? smooth(spit / 0.25F) * (1.0F - smooth((spit - 0.45F) / 0.55F)) : 0.0F;
-        float slap = this.attackTime > 0.0F ? Mth.sin(this.attackTime * (float)Math.PI) : 0.0F;
+        float up = 0.0F;
+        float down = 0.0F;
+        float attack = 0.0F;
+        int ticksLeft = entity.getAttackAnimationTick();
+        if (ticksLeft > 0) {
+            float t = SpitterEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - (ageInTicks - entity.tickCount));
+            attack = smooth(t / 1.5F) * (1.0F - smooth((t - 12.0F) / 8.0F));
+            up = smooth(t / 7.0F) * attack;
+            down = smooth((t - 7.0F) / 4.0F) * attack;
+        }
         float hurt = entity.hurtTime > 0 ? Mth.sin((float)Math.PI * (1.0F - entity.hurtTime / 10.0F)) : 0.0F;
         float agg = entity.isAggressive() ? 1.0F : 0.0F;
-        float busy = Mth.clamp(wind + puke + slap, 0.0F, 1.0F);
+        float busy = Mth.clamp(wind + puke + attack, 0.0F, 1.0F);
         float breath = Mth.sin(ageInTicks * 0.08F);
         float swell = 1.0F + 0.025F * breath + 0.12F * wind - 0.05F * puke;
         float swellY = 1.0F + 0.015F * breath + 0.06F * wind - 0.08F * puke;
@@ -226,12 +236,12 @@ public class SpitterModel<T extends SpitterEntity> extends EntityModel<T> {
             float mouth = 0.08F * (0.5F + 0.5F * Mth.sin(ageInTicks * 0.08F + phase))
                     + 0.3F * agg * Math.max(Mth.sin(ageInTicks * 0.5F + 1.3F * phase), 0.0F) * (1.0F - busy)
                     + wind * (0.3F + 0.08F * Mth.sin(ageInTicks * 1.6F + phase))
-                    + JAWS[i][JAWS[i].length - 1] * 0.55F * puke + 0.3F * slap + 0.45F * hurt;
+                    + JAWS[i][JAWS[i].length - 1] * 0.55F * puke + 0.25F * up + 0.2F * down + 0.45F * hurt;
             openJaw(this.jaws[i], JAWS[i], Math.max(mouth, 0.0F));
         }
         float swing = Mth.cos(limbSwing * 0.6662F) * 0.5F * walk * (1.0F - busy);
-        float arms = 0.04F * breath - 0.3F * wind + 0.45F * puke - 1.1F * slap - 0.25F * hurt;
-        float out = 0.35F * wind + 0.2F * puke - 0.3F * slap + 0.03F * breath + 0.05F * Mth.sin(limbSwing) * walk;
+        float arms = 0.04F * breath - 0.3F * wind + 0.45F * puke - 2.4F * up + 1.5F * down - 0.25F * hurt;
+        float out = 0.35F * wind + 0.2F * puke + 0.3F * up - 0.45F * down + 0.03F * breath + 0.05F * Mth.sin(limbSwing) * walk;
         this.right_arm.xRot = -swing + arms;
         this.left_arm.xRot = swing + arms;
         this.right_arm.zRot = out;

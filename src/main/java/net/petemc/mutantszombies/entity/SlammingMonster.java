@@ -15,7 +15,7 @@ import org.jetbrains.annotations.Nullable;
  * Monster with a heavy melee attack that winds up first: the attack starts with the arms going up
  * ({@link #startSlam}), the damage follows when the slam comes down, {@code slamDelay} ticks later ({@link #landSlam}),
  * and only if the target is still in reach and in sight. A new attack starts only after the attack animation of the
- * last one is over. Used by the Zombie Brute, the Mutant Brute and the Rotten Mutant.
+ * last one is over. Used by the Zombie Brute, the Mutant Brute, the Rotten Mutant and (melee) the Spitter.
  */
 public abstract class SlammingMonster extends Monster {
     private final int slamDelay;
