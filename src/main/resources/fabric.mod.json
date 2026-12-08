@@ -3,7 +3,7 @@
 	"id": "${mod_id}",
 	"version": "${version}",
 	"name": "${mod_name}",
-	"description": "This mod add new Mobs (Mutants and Zombies).",
+	"description": "This mod add new Mobs (Mutants and Zombies).\n\nBlister Zombie click sounds: \"clicks.aif\" by nosegrind (freesound.org/s/382112), CC BY 3.0, cut and converted to mono.",
 	"authors": [
 		"Pete MC Mods, mcmods.pete@gmail.com",
 		"Nice_Try_Boi (design of the models)"
@@ -35,7 +35,8 @@
 		"minecraft": "${minecraft_version_range}",
 		"java": "${java_version_range}",
 		"fabric-api": "*",
-		"cloth-config": ">=${cloth_config_version}"
+		"cloth-config": ">=${cloth_config_version}",
+		"awcapi": "${awcapi_version_range}"
 	},
 	"suggests": {
 		"modmenu": ">=${modmenu_version}"

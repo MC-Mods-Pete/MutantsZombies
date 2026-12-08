@@ -1,110 +1,108 @@
 package net.petemc.mutantszombies.entity;
 
-import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
-import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
-import net.minecraft.block.BlockState;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.SpawnLocationTypes;
-import net.minecraft.entity.SpawnRestriction;
-import net.minecraft.entity.ai.goal.*;
-import net.minecraft.entity.attribute.DefaultAttributeContainer;
-import net.minecraft.entity.attribute.EntityAttributes;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.damage.DamageTypes;
-import net.minecraft.entity.mob.HostileEntity;
-import net.minecraft.entity.passive.IronGolemEntity;
-import net.minecraft.entity.passive.MerchantEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.registry.Registries;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
-import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.entity.SpawnPlacements;
+import net.minecraft.core.BlockPos;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.Difficulty;
-import net.minecraft.world.Heightmap;
-import net.minecraft.world.World;
-import net.minecraft.world.biome.BiomeKeys;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.SpawnPlacementTypes;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.animal.IronGolem;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.npc.AbstractVillager;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class RottenMutantEntity extends HostileEntity {
+public class RottenMutantEntity extends SlammingMonster {
+    /**
+     * Ticks from the start of the attack (slow wind-up) until the swipe goes through and deals the damage: the arm
+     * passes in front of the body late in the swipe (about tick 17.6, the swipe accelerates), and the animation on
+     * the client starts up to a tick after the server.
+     */
+    private static final int SLAM_DELAY = 18;
+    /** Length of the attack animation (wind-up, swipe, recovery), also the shortest time between two attacks. */
+    public static final int ATTACK_ANIMATION_TICKS = 26;
 
-    public RottenMutantEntity(EntityType<RottenMutantEntity> type, World world) {
-        super(type, world);
-        this.experiencePoints = 6;
+    public RottenMutantEntity(EntityType<RottenMutantEntity> type, Level world) {
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
+        this.xpReward = 6;
     }
 
-    @Override
-    protected void initGoals() {
-        super.initGoals();
-        this.goalSelector.add(1, new SwimGoal(this));
-        this.goalSelector.add(2, new MeleeAttackGoal(this, 1.1, false));
-        this.goalSelector.add(4, new WanderAroundFarGoal(this, 1.0));
-        this.goalSelector.add(5, new LookAroundGoal(this));
-        this.targetSelector.add(1, new RevengeGoal(this, new Class[]{BlisterZombieEntity.class}).setGroupRevenge(BlisterZombieEntity.class));
-        this.targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, false));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, IronGolemEntity.class, true, true));
-        this.targetSelector.add(3, new ActiveTargetGoal<>(this, MerchantEntity.class, true, true));
-        this.initCustomGoals();
-    }
-
-    protected void initCustomGoals() {
-    }
-
-    protected void dropEquipment(ServerWorld world, DamageSource source, boolean causedByPlayer) {
-        super.dropEquipment(world, source, causedByPlayer);
-        //TODO add drop
+    protected void registerGoals() {
+        super.registerGoals();
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new SlamAttackGoal(this));
+        this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
+        this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{RottenMutantEntity.class}).setAlertOthers());
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true, true));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, true));
     }
 
     public SoundEvent getAmbientSound() {
-        return Registries.SOUND_EVENT.get(Identifier.of("entity.husk.ambient"));
+        return SoundEvents.HUSK_AMBIENT;
     }
 
     public void playStepSound(@NotNull BlockPos pos, @NotNull BlockState blockIn) {
-        this.playSound(Registries.SOUND_EVENT.get(Identifier.of("block.gravel.step")), 0.15F, 1.0F);
+        this.playSound(SoundEvents.GRAVEL_STEP, 0.15F, 1.0F);
     }
 
-    public SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
-        return Registries.SOUND_EVENT.get(Identifier.of("entity.husk.hurt"));
+    public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {
+        return SoundEvents.HUSK_HURT;
     }
 
-    public SoundEvent getDeathSound() {
-        return Registries.SOUND_EVENT.get(Identifier.of("entity.husk.death"));
+    public @NotNull SoundEvent getDeathSound() {
+        return SoundEvents.HUSK_DEATH;
     }
 
-    public boolean damage(DamageSource damageSource, float amount) {
-        if (damageSource.isOf(DamageTypes.DROWN)) {
-            return false;
-        } else if (damageSource.isOf(DamageTypes.WITHER)) {
-            return false;
+    /** Heavy swish of the swipe instead of the golem slam sound. */
+    @Override
+    protected void onSlamLand(@Nullable LivingEntity hitTarget) {
+        this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.9F, 0.6F);
+        if (hitTarget != null) {
+            // a deep, hard thud on a hit
+            this.playSound(SoundEvents.PLAYER_ATTACK_STRONG, 1.0F, 0.6F);
+            this.playSound(SoundEvents.ZOMBIE_ATTACK_WOODEN_DOOR, 0.5F, 0.7F);
         }
-        return super.damage(damageSource, amount);
     }
 
     public static void init() {
-        SpawnRestriction.register(ModEntities.ROTTEN_MUTANT, SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES,
-                (entityType, world, reason, pos, random) ->
+        SpawnPlacements.register(ModEntities.ROTTEN_MUTANT, SpawnPlacementTypes.ON_GROUND, Types.MOTION_BLOCKING_NO_LEAVES,
+                (entityType, serverLevel, reason, pos, random) ->
                         Config.getRottenMutantsSpawnNaturally()
-                                && !(world.getBiome(pos).matchesKey(BiomeKeys.MUSHROOM_FIELDS))
-                                && !(world.getBiome(pos).matchesKey(BiomeKeys.DEEP_DARK))
-                                && world.getDifficulty() != Difficulty.PEACEFUL
-                                && HostileEntity.isSpawnDark(world, pos, random)
-                                && HostileEntity.canMobSpawn(entityType, world, reason, pos, random));
-
-        BiomeModifications.addSpawn(BiomeSelectors.foundInOverworld(),
-                SpawnGroup.MONSTER, ModEntities.ROTTEN_MUTANT, 12, 1, 3);
+                            && !(serverLevel.getBiome(pos).is(Biomes.MUSHROOM_FIELDS))
+                            && !(serverLevel.getBiome(pos).is(Biomes.DEEP_DARK))
+                            && serverLevel.getDifficulty() != Difficulty.PEACEFUL
+                            && Monster.isDarkEnoughToSpawn(serverLevel, pos, random)
+                            && Mob.checkMobSpawnRules(entityType, serverLevel, reason, pos, random));
     }
 
-    public static DefaultAttributeContainer.Builder createAttributes() {
-        return HostileEntity.createHostileAttributes()
-            .add(EntityAttributes.GENERIC_MAX_HEALTH, 30.0)
-            .add(EntityAttributes.GENERIC_FOLLOW_RANGE, 30.0)
-            .add(EntityAttributes.GENERIC_MOVEMENT_SPEED, 0.18)
-            .add(EntityAttributes.GENERIC_ATTACK_DAMAGE, 7.0)
-            .add(EntityAttributes.GENERIC_ARMOR, 0.6)
-            .add(EntityAttributes.GENERIC_ATTACK_KNOCKBACK, 0.1)
-            .add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.1)
-            .add(EntityAttributes.GENERIC_STEP_HEIGHT, 1.0);
+    public static AttributeSupplier.Builder createAttributes() {
+        return Mob.createMobAttributes()
+            .add(Attributes.STEP_HEIGHT, 1.0)
+            .add(Attributes.MAX_HEALTH, 30.0)
+            .add(Attributes.FOLLOW_RANGE, 30.0)
+            .add(Attributes.MOVEMENT_SPEED, 0.18)
+            .add(Attributes.ATTACK_DAMAGE, 9.0)
+            .add(Attributes.ARMOR, 0.6)
+            .add(Attributes.ATTACK_KNOCKBACK, 0.1)
+            .add(Attributes.KNOCKBACK_RESISTANCE, 0.1);
     }
 }

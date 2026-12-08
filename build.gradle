@@ -1,5 +1,5 @@
 plugins {
-	id 'fabric-loom' version '1.8-SNAPSHOT'
+	id 'fabric-loom' version '1.9-SNAPSHOT'
 	id 'maven-publish'
 }
 
@@ -15,6 +15,7 @@ java_version_range = project.java_version_range
 cloth_config_version = project.cloth_config_version
 modmenu_version = project.modmenu_version
 jade_version = project.jade_version
+awcapi_version_range = project.awcapi_version_range
 
 base {
 	archivesName = project.archives_base_name
@@ -29,11 +30,29 @@ repositories {
 	maven { url "https://maven.shedaniel.me/"}
 	maven { url "https://maven.terraformersmc.com/releases/"}
 
+	maven {
+		name = "ParchmentMC"
+		url = "https://maven.parchmentmc.org"
+	}
+
 	// curse maven
 	maven {
 		url "https://cursemaven.com"
 		content {
 			includeGroup "curse.maven"
+		}
+	}
+
+	// Modrinth Maven, only for awcapi (Advanced Wall Climber API), so a fresh checkout builds without local jars
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
 		}
 	}
 }
@@ -42,10 +61,26 @@ fabricApi {
 	configureDataGeneration()
 }
 
+loom {
+	runs {
+		// Headless GameTest server (Fabric API gametest module), runs all registered tests and exits
+		gametest {
+			inherit server
+			name "Game Test"
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/junit.xml"
+			runDir "build/gametest"
+		}
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	mappings loom.layered() {
+		officialMojangMappings()
+		parchment("org.parchmentmc.data:parchment-${project.parchment_minecraft_version}:${project.parchment_mappings_version}@zip")
+	}
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
@@ -55,6 +90,10 @@ dependencies {
 		exclude(group: "net.fabricmc.fabric-api")
 	}
 	include "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
+
+	// Advanced Wall Climber API (awcapi) - for Crawler climbing behavior (walls and ceilings)
+	// Modrinth project slug advanced-wall-climber-api, version id in gradle.properties
+	modImplementation "maven.modrinth:advanced-wall-climber-api:${project.awcapi_version}"
 }
 
 processResources {
@@ -68,11 +107,13 @@ processResources {
 	inputs.property "cloth_config_version", cloth_config_version
 	inputs.property "modmenu_version", modmenu_version
 	inputs.property "jade_version", jade_version
+	inputs.property "awcapi_version_range", awcapi_version_range
 
 			filesMatching("fabric.mod.json") {
 		expand "version": version, "mod_id": mod_id, "mod_name": mod_name, "loader_version": loader_version,
 				"minecraft_version": minecraft_version, "minecraft_version_range": minecraft_version_range, "java_version_range": java_version_range,
-				"cloth_config_version" : cloth_config_version, "modmenu_version": modmenu_version, "jade_version": jade_version
+				"cloth_config_version" : cloth_config_version, "modmenu_version": modmenu_version, "jade_version": jade_version,
+				"awcapi_version_range": awcapi_version_range
 	}
 }
 

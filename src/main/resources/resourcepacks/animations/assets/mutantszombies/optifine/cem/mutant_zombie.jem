@@ -1,0 +1,395 @@
+{
+  "models": [
+    {
+      "part": "head",
+      "id": "head",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        0.0,
+        -28.5,
+        0.25
+      ],
+      "textureSize": [
+        64,
+        64
+      ],
+      "boxes": [
+        {
+          "textureOffset": [
+            0,
+            1
+          ],
+          "coordinates": [
+            -4.0,
+            27.25,
+            -4.25,
+            8.0,
+            6.0,
+            8.0
+          ]
+        }
+      ],
+      "animations": [
+        {
+          "varb.next_frame": "frame_counter != var.done_frame",
+          "var.agg": "if(varb.next_frame, clamp(var.agg + if(is_aggressive, 2, -1.5) * frame_time, 0, 1), var.agg)",
+          "varb.atk_start": "swing_progress > 0 && (var.prev_sp <= 0 || swing_progress < var.prev_sp)",
+          "var.atk_left": "if(varb.next_frame, if(varb.atk_start, 0.55, max(var.atk_left - frame_time, 0)), var.atk_left)",
+          "var.prev_sp": "if(varb.next_frame, swing_progress, var.prev_sp)",
+          "var.done_frame": "frame_counter",
+          "var.t": "clamp(1 - var.atk_left / 0.55, 0, 1)",
+          "var.act": "if(var.atk_left > 0, 1, 0)",
+          "var.hurt": "if(hurt_time > 0, sin(pi * (1 - clamp(hurt_time / 10, 0, 1))), 0)",
+          "var.spd": "min(limb_speed * 1.2, 1)",
+          "var.up": "(clamp(var.t / 0.14, 0, 1) * clamp(var.t / 0.14, 0, 1) * (3 - 2 * clamp(var.t / 0.14, 0, 1)))",
+          "var.down": "(clamp((var.t - 0.13) / 0.24, 0, 1) * clamp((var.t - 0.13) / 0.24, 0, 1) * (3 - 2 * clamp((var.t - 0.13) / 0.24, 0, 1)))",
+          "var.rec": "(clamp((var.t - 0.55) / 0.44999999999999996, 0, 1) * clamp((var.t - 0.55) / 0.44999999999999996, 0, 1) * (3 - 2 * clamp((var.t - 0.55) / 0.44999999999999996, 0, 1)))",
+          "var.w": "var.act * (clamp(var.t / 0.06, 0, 1) * clamp(var.t / 0.06, 0, 1) * (3 - 2 * clamp(var.t / 0.06, 0, 1))) * (1 - var.rec)",
+          "var.top": "var.up * (1 - var.down)",
+          "var.strike": "var.down * var.w",
+          "var.ls": "limb_swing * 0.75",
+          "var.breath": "sin(age * 0.11) * (1 - var.spd)",
+          "var.jerk": "clamp(sin(age * 0.17) * 7 - 6, 0, 1) - clamp(sin(age * 0.113 + 2) * 7 - 6, 0, 1)",
+          "var.bob": "abs(sin(var.ls)) * 1.2 * var.spd + 0.8 * var.strike",
+          "var.lean": "0.12 * var.spd + 0.1 * var.agg - 0.12 * var.top * var.w + 0.3 * var.strike - 0.12 * var.hurt",
+          "var.roll": "0.06 * sin(var.ls) * var.spd",
+          "var.twist": "0.13 * cos(var.ls) * var.spd * (1 - var.w)",
+          "torso.tx": "0 + (0 * cos(var.twist) + (12 * sin(var.lean) + 0 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (12 * cos(var.lean) - 0 * sin(var.lean)) * sin(var.roll)",
+          "torso.ty": "12 + (0 * cos(var.twist) + (12 * sin(var.lean) + 0 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (12 * cos(var.lean) - 0 * sin(var.lean)) * cos(var.roll) + var.bob - 0.3 * var.breath",
+          "torso.tz": "0 + ((12 * sin(var.lean) + 0 * cos(var.lean)) * cos(var.twist))",
+          "torso.rx": "var.lean",
+          "torso.ry": "var.twist",
+          "torso.rz": "var.roll",
+          "torso.sx": "1 + 0.015 * var.breath",
+          "torso.sz": "1 + 0.015 * var.breath",
+          "head.tx": "0 + (0.0 * cos(var.twist) + (-16.5 * sin(var.lean) + -0.25 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (-16.5 * cos(var.lean) - -0.25 * sin(var.lean)) * sin(var.roll)",
+          "head.ty": "12 + (0.0 * cos(var.twist) + (-16.5 * sin(var.lean) + -0.25 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (-16.5 * cos(var.lean) - -0.25 * sin(var.lean)) * cos(var.roll) + var.bob - 0.3 * var.breath",
+          "head.tz": "0 + ((-16.5 * sin(var.lean) + -0.25 * cos(var.lean)) * cos(var.twist))",
+          "head.rx": "-0.1309 + torad(clamp(head_pitch, -40, 40)) - 0.5 * var.lean + 0.08 * sin(var.ls * 2) * var.spd - 0.25 * var.top * var.w + 0.2 * var.strike - 0.3 * var.hurt",
+          "head.ry": "torad(clamp(head_yaw, -70, 70)) - 0.8 * var.twist",
+          "head.rz": "0.2 * var.roll + (0.03 + 0.03 * var.agg) * var.jerk + 0.15 * var.hurt",
+          "var.jaw": "clamp(0.2 + 0.08 * var.breath + 0.45 * var.agg * abs(sin(age * 0.35)) + var.top * var.w + 0.7 * var.hurt, 0, 1) * (1 - 0.7 * var.strike)",
+          "cube_r1.rx": "(0.2182 + 0.45 * var.jaw)",
+          "cube_r1.ty": "0.9578 - (-1 * cos((0.2182 + 0.45 * var.jaw)) - 4 * sin((0.2182 + 0.45 * var.jaw)))",
+          "cube_r1.tz": "3.8887 - (-1 * sin((0.2182 + 0.45 * var.jaw)) + 4 * cos((0.2182 + 0.45 * var.jaw)))",
+          "right_arm.tx": "0 + (-6.0 * cos(var.twist) + (-10.0 * sin(var.lean) + -0.0 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (-10.0 * cos(var.lean) - -0.0 * sin(var.lean)) * sin(var.roll)",
+          "right_arm.ty": "12 + (-6.0 * cos(var.twist) + (-10.0 * sin(var.lean) + -0.0 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (-10.0 * cos(var.lean) - -0.0 * sin(var.lean)) * cos(var.roll) + var.bob - 0.3 * var.breath",
+          "right_arm.tz": "0 + (--6.0 * sin(var.twist) + (-10.0 * sin(var.lean) + -0.0 * cos(var.lean)) * cos(var.twist))",
+          "var.walk_right": "-1 * cos(var.ls) * 0.8 * var.spd * (1 - 0.7 * var.agg) - 1.35 * var.agg + 0.1 * var.agg * sin(age * 0.23 + 2) + 0.04 * sin(age * 0.11 + 3) * (1 - var.spd)",
+          "right_arm.rx": "var.walk_right + (var.walk_right * (1 - var.up) - 2.4 * var.top - 0.55 * var.down - var.walk_right) * var.w + var.lean + 0.3 * var.hurt",
+          "right_arm.ry": "var.twist + -1 * 0.25 * var.strike",
+          "right_arm.rz": "1 * ((0.06 + 0.06 * var.agg + 0.05 * abs(sin(var.ls)) * var.spd) * (1 - var.w) + 0.25 * var.top * var.w - 0.1 * var.strike) + var.roll",
+          "left_arm.tx": "0 + (6.0 * cos(var.twist) + (-10.0 * sin(var.lean) + -0.0 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (-10.0 * cos(var.lean) - -0.0 * sin(var.lean)) * sin(var.roll)",
+          "left_arm.ty": "12 + (6.0 * cos(var.twist) + (-10.0 * sin(var.lean) + -0.0 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (-10.0 * cos(var.lean) - -0.0 * sin(var.lean)) * cos(var.roll) + var.bob - 0.3 * var.breath",
+          "left_arm.tz": "0 + (-6.0 * sin(var.twist) + (-10.0 * sin(var.lean) + -0.0 * cos(var.lean)) * cos(var.twist))",
+          "var.walk_left": "1 * cos(var.ls) * 0.8 * var.spd * (1 - 0.7 * var.agg) - 1.35 * var.agg + 0.1 * var.agg * sin(age * 0.23 + 0) + 0.04 * sin(age * 0.11 + 1) * (1 - var.spd)",
+          "left_arm.rx": "var.walk_left + (var.walk_left * (1 - var.up) - 2.4 * var.top - 0.55 * var.down - var.walk_left) * var.w + var.lean + 0.3 * var.hurt",
+          "left_arm.ry": "var.twist + 1 * 0.25 * var.strike",
+          "left_arm.rz": "-1 * ((0.06 + 0.06 * var.agg + 0.05 * abs(sin(var.ls)) * var.spd) * (1 - var.w) + 0.25 * var.top * var.w - 0.1 * var.strike) + var.roll",
+          "right_leg.rx": "cos(var.ls) * 0.85 * var.spd - 0.25 * var.strike",
+          "left_leg.rx": "-cos(var.ls) * 0.85 * var.spd + 0.2 * var.strike"
+        }
+      ]
+    },
+    {
+      "part": "right_arm",
+      "id": "right_arm",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        -6.0,
+        -22.0,
+        0.0
+      ],
+      "boxes": [
+        {
+          "textureOffset": [
+            40,
+            16
+          ],
+          "coordinates": [
+            4.0,
+            12.0,
+            -2.0,
+            4.0,
+            12.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "part": "left_leg",
+      "id": "left_leg",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        2.0,
+        -12.0,
+        0.0
+      ],
+      "mirrorTexture": "u",
+      "boxes": [
+        {
+          "textureOffset": [
+            0,
+            32
+          ],
+          "coordinates": [
+            -4.0,
+            0.0,
+            -2.0,
+            4.0,
+            12.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "part": "torso",
+      "id": "torso",
+      "attach": false,
+      "invertAxis": "xy",
+      "boxes": [
+        {
+          "textureOffset": [
+            12,
+            11
+          ],
+          "coordinates": [
+            -3.0,
+            24.0,
+            -1.0,
+            6.0,
+            2.0,
+            3.0
+          ]
+        },
+        {
+          "textureOffset": [
+            16,
+            16
+          ],
+          "coordinates": [
+            -4.0,
+            12.0,
+            -2.0,
+            8.0,
+            12.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "part": "left_arm",
+      "id": "left_arm",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        6.0,
+        -22.0,
+        0.0
+      ],
+      "mirrorTexture": "u",
+      "boxes": [
+        {
+          "textureOffset": [
+            16,
+            32
+          ],
+          "coordinates": [
+            -8.0,
+            12.0,
+            -2.0,
+            4.0,
+            12.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "part": "right_leg",
+      "id": "right_leg",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        -2.0,
+        -12.0,
+        0.0
+      ],
+      "boxes": [
+        {
+          "textureOffset": [
+            0,
+            16
+          ],
+          "coordinates": [
+            0.0,
+            0.0,
+            -2.0,
+            4.0,
+            12.0,
+            4.0
+          ]
+        }
+      ]
+    },
+    {
+      "part": "root",
+      "id": "root",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        0.0,
+        -24.0,
+        0.0
+      ]
+    },
+    {
+      "part": "teeth",
+      "id": "teeth",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        0.1822,
+        -23.8612,
+        2.2509
+      ],
+      "boxes": [
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            -3.5997,
+            26.835001,
+            -3.25,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            2.5637,
+            26.8499,
+            -3.1690001,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            -0.34970003,
+            26.835001,
+            -3.25,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            1.1503,
+            27.085001,
+            -3.25,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    },
+    {
+      "part": "cube_r1",
+      "id": "cube_r1",
+      "attach": false,
+      "invertAxis": "xy",
+      "translate": [
+        0.0,
+        -25.7,
+        0.049999997
+      ],
+      "boxes": [
+        {
+          "textureOffset": [
+            32,
+            0
+          ],
+          "coordinates": [
+            -4.0,
+            24.7,
+            -4.05,
+            8.0,
+            2.0,
+            8.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            -3.6863,
+            26.1261,
+            -3.069,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            -1.9363,
+            26.3751,
+            -3.0472,
+            1.0,
+            1.0,
+            1.0
+          ]
+        },
+        {
+          "textureOffset": [
+            36,
+            34
+          ],
+          "coordinates": [
+            1.1503,
+            26.1401,
+            -3.4001,
+            1.0,
+            1.0,
+            1.0
+          ]
+        }
+      ]
+    }
+  ],
+  "textureSize": [
+    64,
+    64
+  ]
+}
