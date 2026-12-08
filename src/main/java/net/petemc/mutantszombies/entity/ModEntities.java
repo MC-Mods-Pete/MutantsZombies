@@ -18,7 +18,9 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(8)
                     .setUpdateInterval(3)
-                    .sized(0.9F, 2.3F)
+                    .sized(0.9F, 2.4F)
+                    // in the middle of the head (it has no eyes); fixed, not 0.85 * height
+                    .eyeHeight(1.955F)
                     .build("blister_zombie"));
     public static final DeferredHolder<EntityType<?>, EntityType<CrawlerEntity>> CRAWLER =
             ENTITY_TYPES.register("crawler", () -> EntityType.Builder.of(CrawlerEntity::new, MobCategory.MONSTER)
@@ -32,7 +34,9 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(10)
                     .setUpdateInterval(3)
-                    .sized(1.8F, 2.7F)
+                    .sized(1.8F, 2.5F)
+                    // at the eyes of the head that looks at the target; fixed, not 0.85 * height
+                    .eyeHeight(2.295F)
                     .build("spitter"));
     public static final DeferredHolder<EntityType<?>, EntityType<SpitterEntityProjectile>> SPITTER_PROJECTILE =
             ENTITY_TYPES.register("spitter_projectile", () ->
@@ -55,14 +59,18 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(8)
                     .setUpdateInterval(3)
-                    .sized(0.9F, 2.5F)
+                    .sized(0.9F, 2.35F)
+                    // at the eyes of the model; fixed, not 0.85 * height
+                    .eyeHeight(2.125F)
                     .build("split_head_zombie"));
     public static final DeferredHolder<EntityType<?>, EntityType<MutantBruteEntity>> MUTANT_BRUTE =
             ENTITY_TYPES.register("mutant_brute", () -> EntityType.Builder.of(MutantBruteEntity::new, MobCategory.MONSTER)
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(10)
                     .setUpdateInterval(3)
-                    .sized(3.4F, 3.5F)
+                    .sized(3.4F, 3.85F)
+                    // between the eyes of its two heads; fixed, not 0.85 * height
+                    .eyeHeight(2.975F)
                     .build("mutant_brute"));
     public static final DeferredHolder<EntityType<?>, EntityType<RottenMutantEntity>> ROTTEN_MUTANT =
             ENTITY_TYPES.register("rotten_mutant", () -> EntityType.Builder.of(RottenMutantEntity::new, MobCategory.MONSTER)
