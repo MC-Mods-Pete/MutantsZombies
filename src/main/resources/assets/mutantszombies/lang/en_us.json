@@ -35,5 +35,15 @@
   "text.autoconfig.mutantszombies.option.zombieBrutesBreakLogsAndLeavesAroundThem": "Zombie Brutes break leaves and logs",
   "text.autoconfig.mutantszombies.option.zombieBrutesBreakLogsAndLeavesAroundThem.@Tooltip": "If enabled, Zombie Brutes will break logs and leaves in their path | default: disabled",
   "text.autoconfig.mutantszombies.option.mutantBrutesBreakLogsAndLeavesAroundThem": "Mutant Brutes break leaves and logs",
-  "text.autoconfig.mutantszombies.option.mutantBrutesBreakLogsAndLeavesAroundThem.@Tooltip": "If enabled, Mutant Brutes will break logs and leaves in their path | default: disabled"
+  "text.autoconfig.mutantszombies.option.mutantBrutesBreakLogsAndLeavesAroundThem.@Tooltip": "If enabled, Mutant Brutes will break logs and leaves in their path | default: disabled",
+  "mutantszombies.configuration.blisterZombiesSpawnNaturally": "Blister Zombies spawn naturally",
+  "mutantszombies.configuration.crawlersSpawnNaturally": "Crawlers spawn naturally",
+  "mutantszombies.configuration.spitterZombiesSpawnNaturally": "Spitters spawn naturally",
+  "mutantszombies.configuration.zombieBrutesSpawnNaturally": "Zombie Brutes spawn naturally",
+  "mutantszombies.configuration.splitHeadZombieSpawnNaturally": "Split Head Zombies spawn naturally",
+  "mutantszombies.configuration.mutantBrutesSpawnNaturally": "Mutant Brutes spawn naturally",
+  "mutantszombies.configuration.rottenMutantSpawnNaturally": "Rotten Mutants spawn naturally",
+  "mutantszombies.configuration.spittersBreakLogsAndLeavesAroundThem": "Spitters break leaves and logs",
+  "mutantszombies.configuration.zombieBrutesBreakLogsAndLeavesAroundThem": "Zombie Brutes break leaves and logs",
+  "mutantszombies.configuration.mutantBrutesBreakLogsAndLeavesAroundThem": "Mutant Brutes break leaves and logs"
 }
