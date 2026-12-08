@@ -24,18 +24,26 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.sound.ModSounds;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
-public class SplitHeadZombieEntity extends Monster {
+public class SplitHeadZombieEntity extends SlammingMonster {
+    /**
+     * Ticks from the start of the attack until the damage: the two halves snap shut about 2.5 ticks after the start of the animation. The EMF animation on the
+     * client starts about 1.5 ticks after the server (measured on the Spitter).
+     */
+    private static final int SLAM_DELAY = 4;
+    /** Length of the attack animation (0.6 s, as in the EMF animation), also the shortest time between two attacks. */
+    public static final int ATTACK_ANIMATION_TICKS = 12;
 
     public SplitHeadZombieEntity(EntityType<SplitHeadZombieEntity> type, Level world) {
-        super(type, world);
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.xpReward = 6;
     }
 
     protected void registerGoals() {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
-        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.2, false));
+        this.goalSelector.addGoal(2, new SlamAttackGoal(this, 1.2));
         this.goalSelector.addGoal(3, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(4, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(5, new RandomLookAroundGoal(this));
@@ -43,6 +51,11 @@ public class SplitHeadZombieEntity extends Monster {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true, true));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, true));
+    }
+
+    /** No slam sound: the hit itself (hurt sound of the target) is enough. */
+    @Override
+    protected void onSlamLand(@Nullable LivingEntity hitTarget) {
     }
 
     public SoundEvent getAmbientSound() {

@@ -109,27 +109,32 @@ public class BlisterZombieModel<T extends BlisterZombieEntity> extends EntityMod
         this.left_arm.xRot = leftArmWalk;
         this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
 
-        float attack = this.attackTime;
-        if (attack > 0.0F) {
-            float progress = 1.0F - attack;
-            float windup = Mth.clamp(progress / 0.45F, 0.0F, 1.0F);
-            float strike = Mth.clamp((progress - 0.45F) / 0.25F, 0.0F, 1.0F);
-            float recover = Mth.clamp((progress - 0.70F) / 0.30F, 0.0F, 1.0F);
-
-            float windupPhase = windup * (1.0F - strike);
-            float strikePhase = strike * (1.0F - recover);
-            float activePose = 1.0F - recover;
-
-            this.left_arm.yRot += 1.4F * windupPhase + 1.6F * strikePhase;
-            this.left_arm.zRot += -0.5F * windupPhase - 0.3F * strikePhase;
-            this.left_arm.xRot = leftArmWalk + (-0.8F * windupPhase + 0.85F * strikePhase);
-
-            this.right_arm.yRot -= 1.4F * windupPhase + 1.6F * strikePhase;
-            this.right_arm.zRot += 0.5F * windupPhase + 0.3F * strikePhase;
-            this.right_arm.xRot = rightArmWalk + (-0.8F * windupPhase + 0.85F * strikePhase);
-
-            this.torso.yRot += 0.2F * windupPhase - 0.3F * strikePhase;
-            this.torso.xRot = -0.1F * activePose;
+        // attack (BlisterZombieEntity.ATTACK_ANIMATION_TICKS, same phases as the EMF animation): both arms swing out
+        // wide (ticks 0-2), then clap together in front (2-3.6, the hands meet at about 3.3, the damage comes at 5),
+        // the body lunges; back from tick 6.6
+        float t = entity.getAttackProgress(ageInTicks - entity.tickCount);
+        if (t >= 0.0F) {
+            float out = smooth(t / 0.17F);
+            float clap = smooth((t - 0.16F) / 0.14F);
+            float w = smooth(t / 0.06F) * (1.0F - smooth((t - 0.55F) / 0.45F));
+            float spread = out * (1.0F - clap) * w;
+            float hit = clap * w;
+            float rightAttack = rightArmWalk * (1.0F - out) - 1.0F * out - 0.3F * clap;
+            float leftAttack = leftArmWalk * (1.0F - out) - 1.0F * out - 0.3F * clap;
+            this.right_arm.xRot = rightArmWalk + (rightAttack - rightArmWalk) * w;
+            this.left_arm.xRot = leftArmWalk + (leftAttack - leftArmWalk) * w;
+            // out: wide to the sides (y outwards), clap: together in front (y inwards)
+            float sideways = (0.75F * out * (1.0F - clap) - 0.4F * clap) * w;
+            this.right_arm.yRot = sideways;
+            this.left_arm.yRot = -sideways;
+            this.right_arm.zRot += 0.35F * spread;
+            this.left_arm.zRot -= 0.35F * spread;
+            this.torso.xRot = -0.1F * spread + 0.15F * hit;
         }
+    }
+
+    private static float smooth(float f) {
+        f = Mth.clamp(f, 0.0F, 1.0F);
+        return f * f * (3.0F - 2.0F * f);
     }
 }

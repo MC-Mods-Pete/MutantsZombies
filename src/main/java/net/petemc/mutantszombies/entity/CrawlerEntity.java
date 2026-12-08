@@ -41,10 +41,19 @@ import net.minecraft.world.level.levelgen.Heightmap.Types;
 import net.minecraft.world.phys.Vec3;
 import net.petemc.mutantszombies.config.Config;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
-public class CrawlerEntity extends Monster implements IAdvancedClimber {
+public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
+    /**
+     * Ticks from the start of the attack until the damage: the claw strikes and the jaws snap shut about 2.9 ticks
+     * after the start of the animation. The EMF animation on the client starts about 1.5 ticks after the server
+     * (measured on the Spitter).
+     */
+    private static final int SLAM_DELAY = 4;
+    /** Length of the attack animation (0.6 s, as in CrawlerModel and the EMF animation). */
+    public static final int ATTACK_ANIMATION_TICKS = 12;
 
     private final ClimberComponent climberComponent = new ClimberComponent(this);
     private int stuckInWallTicks = 0;
@@ -63,7 +72,7 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
     private boolean wasSwinging;
 
     public CrawlerEntity(EntityType<CrawlerEntity> type, Level world) {
-        super(type, world);
+        super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.xpReward = 5;
         // initClimber sets moveControl/lookControl/jumpControl and the step height to 0.1
         ClimberHelper.initClimber(this);
@@ -367,13 +376,18 @@ public class CrawlerEntity extends Monster implements IAdvancedClimber {
         super.registerGoals();
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(2, new PounceGoal(this));
-        this.goalSelector.addGoal(3, new MeleeAttackGoal(this, 1.2, false));
+        this.goalSelector.addGoal(3, new SlamAttackGoal(this, 1.2));
         this.goalSelector.addGoal(4, new RandomStrollGoal(this, 1.0F));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this, new Class[]{CrawlerEntity.class}).setAlertOthers());
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true));
+    }
+
+    /** No slam sound: the bite itself (hurt sound of the target) is enough. */
+    @Override
+    protected void onSlamLand(@Nullable LivingEntity hitTarget) {
     }
 
     @Override
