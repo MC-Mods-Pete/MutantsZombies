@@ -77,6 +77,15 @@ public class MutantBruteEntity extends SlammingMonster {
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, AbstractVillager.class, true, true));
     }
 
+    /**
+     * Between the eyes of its two heads (2.975 blocks).
+     * Fixed, so that it does not move with the hitbox height (default 0.85 * height).
+     */
+    @Override
+    protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dimensions) {
+        return 2.975F;
+    }
+
     public @NotNull MobType getMobType() {
         return MobType.UNDEAD;
     }

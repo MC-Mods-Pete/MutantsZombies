@@ -58,6 +58,15 @@ public class SplitHeadZombieEntity extends SlammingMonster {
     protected void onSlamLand(@Nullable LivingEntity hitTarget) {
     }
 
+    /**
+     * At the eyes of the model (2.125 blocks).
+     * Fixed, so that it does not move with the hitbox height (default 0.85 * height).
+     */
+    @Override
+    protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dimensions) {
+        return 2.125F;
+    }
+
     public @NotNull MobType getMobType() {
         return MobType.UNDEAD;
     }

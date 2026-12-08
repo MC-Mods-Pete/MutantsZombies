@@ -112,6 +112,15 @@ public class BlisterZombieEntity extends SlammingMonster {
     protected void onSlamLand(@Nullable LivingEntity hitTarget) {
     }
 
+    /**
+     * In the middle of the head, 1.955 blocks (it has no eyes).
+     * Fixed, so that it does not move with the hitbox height (default 0.85 * height).
+     */
+    @Override
+    protected float getStandingEyeHeight(@NotNull Pose pose, @NotNull EntityDimensions dimensions) {
+        return 1.955F;
+    }
+
     public @NotNull MobType getMobType() {
         return MobType.UNDEAD;
     }

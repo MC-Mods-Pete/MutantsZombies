@@ -17,7 +17,7 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(8)
                     .setUpdateInterval(3)
-                    .sized(0.9F, 2.3F)
+                    .sized(0.9F, 2.4F)
                     .build("blister_zombie"));
     public static final RegistryObject<EntityType<CrawlerEntity>> CRAWLER =
             ENTITY_TYPES.register("crawler", () -> EntityType.Builder.of(CrawlerEntity::new, MobCategory.MONSTER)
@@ -31,7 +31,7 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(10)
                     .setUpdateInterval(3)
-                    .sized(1.8F, 2.7F)
+                    .sized(1.8F, 2.5F)
                     .build("spitter"));
     public static final RegistryObject<EntityType<SpitterEntityProjectile>> SPITTER_PROJECTILE =
             ENTITY_TYPES.register("spitter_projectile", () ->
@@ -54,14 +54,14 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(8)
                     .setUpdateInterval(3)
-                    .sized(0.9F, 2.5F)
+                    .sized(0.9F, 2.35F)
                     .build("split_head_zombie"));
     public static final RegistryObject<EntityType<MutantBruteEntity>> MUTANT_BRUTE =
             ENTITY_TYPES.register("mutant_brute", () -> EntityType.Builder.of(MutantBruteEntity::new, MobCategory.MONSTER)
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(10)
                     .setUpdateInterval(3)
-                    .sized(3.4F, 3.5F)
+                    .sized(3.4F, 3.85F)
                     .build("mutant_brute"));
     public static final RegistryObject<EntityType<RottenMutantEntity>> ROTTEN_MUTANT =
             ENTITY_TYPES.register("rotten_mutant", () -> EntityType.Builder.of(RottenMutantEntity::new, MobCategory.MONSTER)
