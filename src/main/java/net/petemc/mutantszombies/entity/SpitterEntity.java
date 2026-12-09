@@ -86,7 +86,7 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
     }
 
     public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
-        this.playSound(SoundEvents.BASALT_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.BASALT.stepSound().orElseThrow().value(), 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {

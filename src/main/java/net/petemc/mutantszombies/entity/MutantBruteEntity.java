@@ -82,7 +82,7 @@ public class MutantBruteEntity extends SlammingMonster {
     }
 
     public void playStepSound(@NotNull BlockPos pos, @NotNull BlockState blockIn) {
-        this.playSound(SoundEvents.ROOTED_DIRT_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.ROOTED_DIRT.stepSound().orElseThrow().value(), 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {

@@ -173,15 +173,15 @@ public class CrawlerModel extends EntityModel<CrawlerRenderState> {
                 : 1.0F - smooth(state.landAge / 2.5F);
         // time in the air (held after landing), arc 0 = take-off .. 1 = coming down (10 ticks)
         float flight = state.sprinting ? state.leapAge : state.leapAge - state.landAge;
-        float arc = Mth.clamp(flight / 10.0F, 0.0F, 1.0F);
+        float arc = Math.clamp(flight / 10.0F, 0.0F, 1.0F);
         float tl = state.landAge / LAND_TICKS;
         float land = tl >= 0.0F && tl < 1.0F ? smooth(tl / 0.12F) * (1.0F - smooth((tl - 0.3F) / 0.7F)) : 0.0F;
         float hurt = state.hurtTime > 0 ? Mth.sin((float)Math.PI * (1.0F - state.hurtTime / 10.0F)) : 0.0F;
-        float dead = Mth.clamp(state.deathTime / 4.0F, 0.0F, 1.0F);
-        float spasm = dead * (1.0F - Mth.clamp(state.deathTime / 20.0F, 0.0F, 1.0F)) * Mth.sin(age * 3.3F);
+        float dead = Math.clamp(state.deathTime / 4.0F, 0.0F, 1.0F);
+        float spasm = dead * (1.0F - Math.clamp(state.deathTime / 20.0F, 0.0F, 1.0F)) * Mth.sin(age * 3.3F);
         float breath = Mth.sin(age * (agg > 0.0F ? 0.25F : 0.1F));
         float p = limbSwing * 1.5F;
-        float busy = Mth.clamp(crouch + air + w + land + dead, 0.0F, 1.0F);
+        float busy = Math.clamp(crouch + air + w + land + dead, 0.0F, 1.0F);
         float gait = spd * (1.0F - busy);
 
         // body: snakes and surges with the gait, presses down for the pounce, stretches in the air
@@ -217,7 +217,7 @@ public class CrawlerModel extends EntityModel<CrawlerRenderState> {
         float jaw0 = 0.1F * breath + agg * (1.0F - busy) * (0.45F * Mth.sin(age * 1.4F) - 0.2F)
                 + crouch * (0.5F + 0.1F * Mth.sin(age * 3.0F)) + 0.9F * air + 0.9F * gape + 0.6F * hurt - 0.5F * land
                 + 0.8F * dead;
-        float jaw = Mth.clamp(jaw0 * (1.0F - snap) - snap, -1.0F, 1.0F);
+        float jaw = Math.clamp(jaw0 * (1.0F - snap) - snap, -1.0F, 1.0F);
         float dt = 0.48F * Math.min(jaw, 0.0F) + 0.3F * Math.max(jaw, 0.0F);
         float db = 0.48F * Math.min(jaw, 0.0F) + 0.45F * Math.max(jaw, 0.0F);
         this.topJaw.xRot = -0.48F - dt;
@@ -238,7 +238,7 @@ public class CrawlerModel extends EntityModel<CrawlerRenderState> {
         float flick = lick * Math.abs(Mth.sin(lickT * (float)Math.PI / (LICK_LENGTH / 2.0F)));
         float dartT = Mth.frac((age + seed * 0.3F) / DART_PERIOD) * DART_PERIOD;
         float dart = (dartT < DART_LENGTH ? Mth.sin((float)Math.PI * dartT / DART_LENGTH) : 0.0F) * agg * (1.0F - busy);
-        float out = Mth.clamp(flick + dart + lash + 0.7F * air + 0.5F * hurt + 0.8F * dead, 0.0F, 1.0F);
+        float out = Math.clamp(flick + dart + lash + 0.7F * air + 0.5F * hurt + 0.8F * dead, 0.0F, 1.0F);
         float stretch = 0.95F + 0.3F * out - 0.15F * crouch;
         float slide = -0.8F + 3.0F * out - 1.5F * crouch;
         float wave = 0.14F * agg + 0.15F * hurt + 0.1F * air + 0.04F * crouch;
@@ -293,7 +293,7 @@ public class CrawlerModel extends EntityModel<CrawlerRenderState> {
             float side = i == 0 ? -1.0F : 1.0F;
             float q = p + (i == 0 ? 0.0F : (float)Math.PI);
             float lift = Mth.square(Math.max(-Mth.sin(q), 0.0F)) * gait;
-            float claw = Mth.clamp(clawSide * side, 0.0F, 1.0F);
+            float claw = Math.clamp(clawSide * side, 0.0F, 1.0F);
             ModelPart arm = arms[i];
             follow(arm, ARM_PIVOTS[i], lean, twist, roll, 0.3F * drop + 0.6F * land - 0.5F * gait, surge);
             arm.xRot = 0.3F * lean + gait * (0.038F - 0.231F * Mth.cos(q) + 0.108F * Mth.sin(q) + 0.07F * Mth.cos(2.0F * q))
@@ -395,7 +395,7 @@ public class CrawlerModel extends EntityModel<CrawlerRenderState> {
     }
 
     private static float smooth(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
+        float c = Math.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
     }
 }

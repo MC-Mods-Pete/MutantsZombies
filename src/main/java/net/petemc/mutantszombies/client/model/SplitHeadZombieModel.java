@@ -263,7 +263,7 @@ public class SplitHeadZombieModel extends EntityModel<MonsterRenderState> {
 		bendLeg(this.right_leg, this.right_thigh, RIGHT_LEG, rightHip, 0.6F * Math.max(Mth.sin(limbSwing), 0.0F) * limbSwingAmount);
 		bendLeg(this.left_leg, this.left_thigh, LEFT_LEG, leftHip, 0.6F * Math.max(-Mth.sin(limbSwing), 0.0F) * limbSwingAmount);
 
-		float walk = Mth.clamp(limbSwingAmount * 1.4F, 0.0F, 1.0F);
+		float walk = Math.clamp(limbSwingAmount * 1.4F, 0.0F, 1.0F);
 		float gape = 0.04F * Mth.sin(ageInTicks * 0.09F) * (1.0F - walk);
 		if (state.aggressive) {
 			gape += 0.08F + 0.08F * Math.max(Mth.sin(ageInTicks * 0.9F), 0.0F);
@@ -303,7 +303,7 @@ public class SplitHeadZombieModel extends EntityModel<MonsterRenderState> {
 	}
 
 	private static float smooth(float f) {
-		f = Mth.clamp(f, 0.0F, 1.0F);
+		f = Math.clamp(f, 0.0F, 1.0F);
 		return f * f * (3.0F - 2.0F * f);
 	}
 }

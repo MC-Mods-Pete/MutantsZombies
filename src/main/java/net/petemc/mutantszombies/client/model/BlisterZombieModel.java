@@ -133,7 +133,7 @@ public class BlisterZombieModel extends EntityModel<MonsterRenderState> {
     }
 
     private static float smooth(float f) {
-        f = Mth.clamp(f, 0.0F, 1.0F);
+        f = Math.clamp(f, 0.0F, 1.0F);
         return f * f * (3.0F - 2.0F * f);
     }
 }

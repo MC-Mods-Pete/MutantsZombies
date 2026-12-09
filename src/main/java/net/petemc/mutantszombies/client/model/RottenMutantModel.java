@@ -123,7 +123,7 @@ public class RottenMutantModel extends EntityModel<MonsterRenderState> {
             float partialTick = state.partialTick;
             float t = RottenMutantEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - partialTick);
             float up = smooth(t / 10.9F);
-            float fall = Mth.clamp((t - 11.4F) / 7.0F, 0.0F, 1.0F);
+            float fall = Math.clamp((t - 11.4F) / 7.0F, 0.0F, 1.0F);
             float sweep = 0.6F * fall * fall + 0.4F * smooth(fall);
             float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 19.0F) / 7.0F));
 
@@ -140,7 +140,7 @@ public class RottenMutantModel extends EntityModel<MonsterRenderState> {
 
     /** 0 below 0, 1 above 1, smooth in between */
     private static float smooth(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
+        float c = Math.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
     }
 }

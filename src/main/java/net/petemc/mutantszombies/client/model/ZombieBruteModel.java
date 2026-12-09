@@ -129,7 +129,7 @@ public class ZombieBruteModel extends EntityModel<MonsterRenderState> {
 
     /** 0 below 0, 1 above 1, smooth in between */
     private static float smooth(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
+        float c = Math.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
     }
 }

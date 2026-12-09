@@ -1,6 +1,7 @@
 package net.petemc.mutantszombies;
 
 import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -12,6 +13,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.AddPackFindersEvent;
 import net.petemc.mutantszombies.client.BuiltinPacks;
+import net.petemc.mutantszombies.client.renderer.ModEntityRenderers;
 import net.petemc.mutantszombies.config.ClientConfig;
 
 // Client-only entry point, not loaded on dedicated servers.
@@ -19,7 +21,8 @@ import net.petemc.mutantszombies.config.ClientConfig;
 @EventBusSubscriber(modid = MutantsZombies.MOD_ID, value = Dist.CLIENT)
 public class MutantsZombiesClient {
 
-    public MutantsZombiesClient(ModContainer modContainer) {
+    public MutantsZombiesClient(IEventBus modEventBus, ModContainer modContainer) {
+        ModEntityRenderers.register(modEventBus);
         // Config button in the mod list (Mods > Mutants and Zombies > Config): NeoForge's generated screen for the
         // server and client configs. The server config can only be edited in singleplayer. The option names come
         // from "mutantszombies.configuration.<key>" in the lang files, the tooltips from the config comments.

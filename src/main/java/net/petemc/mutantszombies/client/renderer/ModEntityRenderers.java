@@ -1,26 +1,29 @@
 package net.petemc.mutantszombies.client.renderer;
 
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
-import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.registries.DeferredClientRegister;
 import net.petemc.mutantszombies.MutantsZombies;
-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
 import net.petemc.mutantszombies.entity.ModEntities;
 
-@EventBusSubscriber(modid = MutantsZombies.MOD_ID, value = Dist.CLIENT)
+/** Since Minecraft 26.4 entity renderers live in a client registry, NeoForge fills it through a deferred register. */
 public class ModEntityRenderers {
-    @SubscribeEvent
-    public static void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
-        event.registerEntityRenderer(ModEntities.BLISTER_ZOMBIE.get(), BlisterZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.CRAWLER.get(), CrawlerRenderer::new);
-        event.registerEntityRenderer(ModEntities.ZOMBIE_BRUTE.get(), ZombieBruteRenderer::new);
-        event.registerEntityRenderer(ModEntities.SPITTER.get(), SpitterRenderer::new);
-        event.registerEntityRenderer(ModEntities.SPITTER_PROJECTILE.get(), ThrownItemRenderer::new);
-        event.registerEntityRenderer(ModEntities.SPLIT_HEAD_ZOMBIE.get(), SplitHeadZombieRenderer::new);
-        event.registerEntityRenderer(ModEntities.MUTANT_BRUTE.get(), MutantBruteRenderer::new);
-        event.registerEntityRenderer(ModEntities.ROTTEN_MUTANT.get(), RottenMutantRenderer::new);
-        event.registerEntityRenderer(ModEntities.MUTANT_ZOMBIE.get(), MutantZombieRenderer::new);
+    private static final DeferredClientRegister.EntityRenderers RENDERERS =
+            new DeferredClientRegister.EntityRenderers(MutantsZombies.MOD_ID);
+
+    static {
+        RENDERERS.registerRenderer(ModEntities.BLISTER_ZOMBIE, BlisterZombieRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.CRAWLER, CrawlerRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.ZOMBIE_BRUTE, ZombieBruteRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.SPITTER, SpitterRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.SPITTER_PROJECTILE, ThrownItemRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.SPLIT_HEAD_ZOMBIE, SplitHeadZombieRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.MUTANT_BRUTE, MutantBruteRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.ROTTEN_MUTANT, RottenMutantRenderer::new);
+        RENDERERS.registerRenderer(ModEntities.MUTANT_ZOMBIE, MutantZombieRenderer::new);
+    }
+
+    public static void register(IEventBus modEventBus) {
+        RENDERERS.register(modEventBus);
     }
 }
-
