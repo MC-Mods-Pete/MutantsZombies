@@ -27,7 +27,8 @@ public class ModServerEntityEvents {
                 || pEntity instanceof RottenMutantEntity
                 || pEntity instanceof SpitterEntity
                 || pEntity instanceof SplitHeadZombieEntity
-                || pEntity instanceof ZombieBruteEntity) {
+                || pEntity instanceof ZombieBruteEntity
+                || pEntity instanceof MutantZombieEntity) {
                     pEntity.discard();
             }
         }

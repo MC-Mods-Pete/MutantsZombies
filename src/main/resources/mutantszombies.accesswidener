@@ -1,0 +1,8 @@
+accessWidener v2 official
+# Needed by the Advanced Wall Climber API (awcapi) 1.0.2 for Fabric 26.1: its climber code uses these fields of the
+# Crawler, but the jar does not declare its own access widener, so without these lines the game crashes with an
+# IllegalAccessError as soon as a Crawler ticks. Remove once awcapi declares its access widener.
+accessible field net/minecraft/world/entity/Mob moveControl Lnet/minecraft/world/entity/ai/control/MoveControl;
+accessible field net/minecraft/world/entity/Mob lookControl Lnet/minecraft/world/entity/ai/control/LookControl;
+accessible field net/minecraft/world/entity/Mob jumpControl Lnet/minecraft/world/entity/ai/control/JumpControl;
+accessible field net/minecraft/world/entity/Entity yRot F
