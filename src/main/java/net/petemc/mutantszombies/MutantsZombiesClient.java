@@ -5,25 +5,37 @@ import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.neoforged.neoforge.client.gui.ConfigurationScreen;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.AddPackFindersEvent;
+import net.petemc.mutantszombies.client.BuiltinPacks;
+import net.petemc.mutantszombies.config.ClientConfig;
 
-// This class will not load on dedicated servers. Accessing client side code from here is safe.
+// Client-only entry point, not loaded on dedicated servers.
 @Mod(value = MutantsZombies.MOD_ID, dist = Dist.CLIENT)
-// You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
 @EventBusSubscriber(modid = MutantsZombies.MOD_ID, value = Dist.CLIENT)
 public class MutantsZombiesClient {
 
     public MutantsZombiesClient(ModContainer modContainer) {
-        // Allows NeoForge to create a config screen for this mod's configs.
-        // The config screen is accessed by going to the Mods screen > clicking on your mod > clicking on config.
-        // Do not forget to add translations for your config options to the en_us.json file.
+        // Config button in the mod list (Mods > Mutants and Zombies > Config): NeoForge's generated screen for the
+        // server and client configs. The server config can only be edited in singleplayer. The option names come
+        // from "mutantszombies.configuration.<key>" in the lang files, the tooltips from the config comments.
         modContainer.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+        // client config: remembers that the built-in animation pack was turned on once
+        modContainer.registerConfig(ModConfig.Type.CLIENT, ClientConfig.SPEC);
+        NeoForge.EVENT_BUS.addListener(BuiltinPacks::onClientTick);
     }
 
     @SubscribeEvent
-    static void onClientSetup(FMLClientSetupEvent event) {
-        // Some client setup code
+    static void onAddPackFinders(AddPackFindersEvent event) {
+        BuiltinPacks.register(event);
+    }
+
+    @SubscribeEvent
+    static void onLoadComplete(FMLLoadCompleteEvent event) {
+        BuiltinPacks.onLoadComplete();
     }
 }
