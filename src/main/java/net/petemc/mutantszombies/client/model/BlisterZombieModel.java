@@ -1,6 +1,7 @@
 package net.petemc.mutantszombies.client.model;
 
 import net.minecraft.client.model.EntityModel;
+import net.petemc.mutantszombies.client.state.MonsterRenderState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -12,11 +13,10 @@ import net.minecraft.client.model.geom.builders.PartDefinition;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.petemc.mutantszombies.MutantsZombies;
-import net.petemc.mutantszombies.client.state.BlisterZombieEntityRenderState;
-import org.jetbrains.annotations.NotNull;
+import net.petemc.mutantszombies.entity.BlisterZombieEntity;
 
-public class BlisterZombieModel extends EntityModel<BlisterZombieEntityRenderState> {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(MutantsZombies.MOD_ID, "blister_zombie_layer"), "main");
+public class BlisterZombieModel extends EntityModel<MonsterRenderState> {
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(MutantsZombies.MOD_ID, "blister_zombie"), "main");
     public final ModelPart head;
     public final ModelPart torso;
     public final ModelPart left_arm;
@@ -78,14 +78,62 @@ public class BlisterZombieModel extends EntityModel<BlisterZombieEntityRenderSta
         return LayerDefinition.create(meshdefinition, 128, 128);
     }
 
+
     @Override
-    public void setupAnim(@NotNull BlisterZombieEntityRenderState renderState) {
-        super.setupAnim(renderState);
-        this.head.yRot = renderState.yRot / (180F / (float)Math.PI);
-        this.head.xRot = renderState.xRot / (180F / (float)Math.PI);
-        this.right_arm.xRot = Mth.cos(renderState.walkAnimationPos * 0.6662F + (float)Math.PI) * renderState.walkAnimationSpeed;
-        this.left_leg.xRot = Mth.cos(renderState.walkAnimationPos * 1.0F) * -1.0F * renderState.walkAnimationSpeed;
-        this.left_arm.xRot = Mth.cos(renderState.walkAnimationPos * 0.6662F) * renderState.walkAnimationSpeed;
-        this.right_leg.xRot = Mth.cos(renderState.walkAnimationPos * 1.0F) * 1.0F * renderState.walkAnimationSpeed;
+    public void setupAnim(MonsterRenderState state) {
+        super.setupAnim(state);
+        float limbSwing = state.walkAnimationPos;
+        float limbSwingAmount = state.walkAnimationSpeed;
+        float ageInTicks = state.ageInTicks;
+        float netHeadYaw = state.yRot;
+        float headPitch = state.xRot;
+        this.torso.xRot = 0.0F;
+        this.torso.yRot = 0.0F;
+        this.left_arm.yRot = 0.0F;
+        this.right_arm.yRot = 0.0F;
+        this.left_arm.zRot = 0.0F;
+        this.right_arm.zRot = 0.0F;
+
+        this.head.yRot = netHeadYaw / (180F / (float)Math.PI);
+        this.head.xRot = headPitch / (180F / (float)Math.PI);
+        // head twitch: rolls around its long axis (2.2 px below the pivot), in step with the click sound
+        float twitch = BlisterZombieEntity.twitchRoll(ageInTicks);
+        this.head.zRot = twitch;
+        this.head.x = -2.2F * Mth.sin(twitch);
+        this.head.y = -6.0F - 2.2F * (1.0F - Mth.cos(twitch));
+        float rightArmWalk = Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * limbSwingAmount;
+        float leftArmWalk = Mth.cos(limbSwing * 0.6662F) * limbSwingAmount;
+        this.right_arm.xRot = rightArmWalk;
+        this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
+        this.left_arm.xRot = leftArmWalk;
+        this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+
+        // attack (BlisterZombieEntity.ATTACK_ANIMATION_TICKS, same phases as the EMF animation): both arms swing out
+        // wide (ticks 0-2), then clap together in front (2-3.6, the hands meet at about 3.3, the damage comes at 5),
+        // the body lunges; back from tick 6.6
+        float t = state.attackProgress;
+        if (t >= 0.0F) {
+            float out = smooth(t / 0.17F);
+            float clap = smooth((t - 0.16F) / 0.14F);
+            float w = smooth(t / 0.06F) * (1.0F - smooth((t - 0.55F) / 0.45F));
+            float spread = out * (1.0F - clap) * w;
+            float hit = clap * w;
+            float rightAttack = rightArmWalk * (1.0F - out) - 1.0F * out - 0.3F * clap;
+            float leftAttack = leftArmWalk * (1.0F - out) - 1.0F * out - 0.3F * clap;
+            this.right_arm.xRot = rightArmWalk + (rightAttack - rightArmWalk) * w;
+            this.left_arm.xRot = leftArmWalk + (leftAttack - leftArmWalk) * w;
+            // out: wide to the sides (y outwards), clap: together in front (y inwards)
+            float sideways = (0.75F * out * (1.0F - clap) - 0.4F * clap) * w;
+            this.right_arm.yRot = sideways;
+            this.left_arm.yRot = -sideways;
+            this.right_arm.zRot += 0.35F * spread;
+            this.left_arm.zRot -= 0.35F * spread;
+            this.torso.xRot = -0.1F * spread + 0.15F * hit;
+        }
+    }
+
+    private static float smooth(float f) {
+        f = Mth.clamp(f, 0.0F, 1.0F);
+        return f * f * (3.0F - 2.0F * f);
     }
 }

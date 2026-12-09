@@ -1,6 +1,7 @@
 package net.petemc.mutantszombies.client.model;
 
 import net.minecraft.client.model.EntityModel;
+import net.petemc.mutantszombies.client.state.MonsterRenderState;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -8,12 +9,11 @@ import net.minecraft.client.model.geom.builders.*;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.petemc.mutantszombies.MutantsZombies;
-import net.petemc.mutantszombies.client.state.RottenMutantEntityRenderState;
-import org.jetbrains.annotations.NotNull;
+import net.petemc.mutantszombies.entity.RottenMutantEntity;
 
-public class RottenMutantModel extends EntityModel<RottenMutantEntityRenderState> {
+public class RottenMutantModel extends EntityModel<MonsterRenderState> {
 	// This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(MutantsZombies.MOD_ID, "rotten_mutant_layer"), "main");
+	public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Identifier.fromNamespaceAndPath(MutantsZombies.MOD_ID, "rotten_mutant"), "main");
     private final ModelPart head;
     private final ModelPart torso;
     private final ModelPart metalrods;
@@ -90,14 +90,57 @@ public class RottenMutantModel extends EntityModel<RottenMutantEntityRenderState
         return LayerDefinition.create(meshdefinition, 128, 128);
 	}
 
+
     @Override
-    public void setupAnim(@NotNull RottenMutantEntityRenderState renderState) {
-        super.setupAnim(renderState);
-        this.head.yRot = renderState.yRot / (180F / (float)Math.PI);
-        this.head.xRot = renderState.xRot / (180F / (float)Math.PI);
-        this.right_arm.xRot = Mth.cos(renderState.walkAnimationPos * 0.6662F + (float)Math.PI) * renderState.walkAnimationSpeed;
-        this.left_leg.xRot = Mth.cos(renderState.walkAnimationPos * 1.0F) * -1.0F * renderState.walkAnimationSpeed;
-        this.left_arm.xRot = Mth.cos(renderState.walkAnimationPos * 0.5F) * renderState.walkAnimationSpeed;
-        this.right_leg.xRot = Mth.cos(renderState.walkAnimationPos * 1.0F) * 1.0F * renderState.walkAnimationSpeed;
+    public void setupAnim(MonsterRenderState state) {
+        super.setupAnim(state);
+        float limbSwing = state.walkAnimationPos;
+        float limbSwingAmount = state.walkAnimationSpeed;
+        float ageInTicks = state.ageInTicks;
+        float netHeadYaw = state.yRot;
+        float headPitch = state.xRot;
+        this.torso.xRot = 0.0F;
+        this.torso.yRot = 0.0F;
+        this.right_arm.yRot = 0.0F;
+        this.right_arm.zRot = 0.0F;
+        this.left_arm.yRot = 0.0F;
+        this.left_arm.zRot = 0.0F;
+
+        this.head.yRot = netHeadYaw / (180F / (float)Math.PI);
+        this.head.xRot = headPitch / (180F / (float)Math.PI);
+        float rightArmWalk = Mth.cos(limbSwing * 0.6662F + (float)Math.PI) * limbSwingAmount;
+        float leftArmWalk = Mth.cos(limbSwing * 0.5F + (float)Math.PI) * limbSwingAmount;
+        this.right_arm.xRot = rightArmWalk;
+        this.left_leg.xRot = Mth.cos(limbSwing * 1.0F) * -1.0F * limbSwingAmount;
+        this.left_arm.xRot = leftArmWalk;
+        this.right_leg.xRot = Mth.cos(limbSwing * 1.0F) * 1.0F * limbSwingAmount;
+
+        int ticksLeft = state.attackAnimationTick;
+        if (ticksLeft > 0) {
+            // slow, heavy backhand swipe with the right arm: heaves it high up and back to the right (ticks 0-11),
+            // the swipe starts slowly and accelerates (11.4-18.5, the damage comes at 18), the body throws itself into
+            // it, follow-through far to the left, drops back sluggishly (19-26)
+            float partialTick = state.partialTick;
+            float t = RottenMutantEntity.ATTACK_ANIMATION_TICKS - (ticksLeft - partialTick);
+            float up = smooth(t / 10.9F);
+            float fall = Mth.clamp((t - 11.4F) / 7.0F, 0.0F, 1.0F);
+            float sweep = 0.6F * fall * fall + 0.4F * smooth(fall);
+            float weight = smooth(t / 1.5F) * (1.0F - smooth((t - 19.0F) / 7.0F));
+
+            this.right_arm.xRot = Mth.lerp(weight, rightArmWalk, -2.0F * up + 0.75F * sweep);
+            this.right_arm.yRot = weight * (0.8F * up * (1.0F - sweep) - 1.05F * sweep);
+            this.right_arm.zRot = weight * 0.25F * up * (1.0F - sweep);
+
+            this.left_arm.xRot = Mth.lerp(weight, leftArmWalk, -0.3F * up * (1.0F - sweep) + 0.4F * sweep);
+
+            this.torso.yRot = weight * (0.55F * up * (1.0F - sweep) - 0.6F * sweep);
+            this.torso.xRot = weight * (-0.17F * up * (1.0F - sweep) + 0.24F * sweep);
+        }
+	}
+
+    /** 0 below 0, 1 above 1, smooth in between */
+    private static float smooth(float x) {
+        float c = Mth.clamp(x, 0.0F, 1.0F);
+        return c * c * (3.0F - 2.0F * c);
     }
 }
