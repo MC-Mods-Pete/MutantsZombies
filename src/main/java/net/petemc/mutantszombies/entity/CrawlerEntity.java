@@ -293,7 +293,21 @@ public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
     @Override
     public void aiStep() {
         ClimberHelper.livingTickClimber(this);
+        // awcapi 1.0.2 updates the attachment and orientation only in travel(), which Minecraft 26.x no longer calls on
+        // the client, so climbing Crawlers were drawn upright. Remove once awcapi does this itself (else it runs twice).
+        if (this.level().isClientSide() && !(this.isEffectiveAi() || this.isLocalInstanceAuthoritative())) {
+            getClimberComponent().updateOffsetsAndOrientation();
+        }
         super.aiStep();
+    }
+
+    /**
+     * Minecraft 26.x computes the walk animation on the client from the horizontal movement only, so on walls and
+     * ceilings the legs hardly moved. Count the height there too (client only, the server is unchanged).
+     */
+    @Override
+    public void calculateEntityAnimation(boolean includeHeight) {
+        super.calculateEntityAnimation(includeHeight || this.level().isClientSide());
     }
 
     /**
