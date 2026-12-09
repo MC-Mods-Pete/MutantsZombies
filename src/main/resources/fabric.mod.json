@@ -27,7 +27,6 @@
 			"net.petemc.mutantszombies.util.ModMenuIntegration"
 		]
 	},
-	"accessWidener": "mutantszombies.accesswidener",
 	"mixins": [
 		"mutantszombies.mixins.json",
 		{
@@ -40,8 +39,7 @@
 		"minecraft": "${minecraft_version_range}",
 		"java": "${java_version_range}",
 		"fabric-api": "*",
-		"cloth-config": ">=${cloth_config_version}",
-		"awcapi": "${awcapi_version_range}"
+		"cloth-config": ">=${cloth_config_version}"
 	},
 	"suggests": {
 		"modmenu": ">=${modmenu_version}"

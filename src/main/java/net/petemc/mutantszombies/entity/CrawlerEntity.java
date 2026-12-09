@@ -1,17 +1,11 @@
 package net.petemc.mutantszombies.entity;
 
 import net.minecraft.world.entity.SpawnPlacements;
-import com.nyfaria.awcapi.ClimberHelper;
-import com.nyfaria.awcapi.entity.ClimberComponent;
-import com.nyfaria.awcapi.entity.IAdvancedClimber;
-import com.nyfaria.awcapi.entity.movement.ClimberPathNavigator;
-import net.minecraft.commands.arguments.EntityAnchorArgument;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.core.Vec3i;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -21,12 +15,8 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.Pose;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.PathType;
-import net.minecraft.world.level.pathfinder.Node;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,6 +24,7 @@ import net.minecraft.world.entity.ai.goal.*;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.ai.navigation.WallClimberNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.AbstractVillager;
 import net.minecraft.world.entity.player.Player;
@@ -47,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.EnumSet;
 
-public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
+public class CrawlerEntity extends SlammingMonster {
     /**
      * Ticks from the start of the attack until the damage: the claw strikes and the jaws snap shut about 2.9 ticks
      * after the start of the animation. The EMF animation on the client starts about 1.5 ticks after the server
@@ -57,8 +48,8 @@ public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
     /** Length of the attack animation (0.6 s, as in CrawlerModel and the EMF animation). */
     public static final int ATTACK_ANIMATION_TICKS = 12;
 
-    private final ClimberComponent climberComponent = new ClimberComponent(this);
-    private int stuckInWallTicks = 0;
+    /** Bit 1: climbing (like the vanilla spider), set on the server from horizontalCollision. */
+    private static final EntityDataAccessor<Byte> DATA_FLAGS_ID = SynchedEntityData.defineId(CrawlerEntity.class, EntityDataSerializers.BYTE);
 
     /** Ticks the Crawler crouches before it leaps (PounceGoal). */
     public static final int POUNCE_WINDUP_TICKS = 6;
@@ -76,135 +67,40 @@ public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
     public CrawlerEntity(EntityType<CrawlerEntity> type, Level world) {
         super(type, world, SLAM_DELAY, ATTACK_ANIMATION_TICKS);
         this.xpReward = 5;
-        // initClimber sets moveControl/lookControl/jumpControl and the step height to 0.1
-        ClimberHelper.initClimber(this);
-        // 0.6F = standard mob step height: high enough for edge traversal while climbing,
-        // but low enough to avoid being pushed into the opposite wall in a 2x2 shaft (0.9 blocks of clearance)
-        // (1.0F was too large → entity got stuck in wall)
-        this.getAttribute(Attributes.STEP_HEIGHT).setBaseValue(0.6);
     }
 
-    // =========================================================================
-    // IAdvancedClimber – exakt wie SpiderMixin
-    // =========================================================================
-
-    @Override
-    public ClimberComponent getClimberComponent() { return climberComponent; }
-
-    @Override
-    public Mob asMob() { return this; }
-
-    @Override
-    public float getMovementSpeed() {
-        return (float) this.getAttributeValue(Attributes.MOVEMENT_SPEED);
-    }
-
-    @Override
-    public float getBlockSlipperiness(BlockPos pos) {
-        BlockState state = this.level().getBlockState(pos);
-        return state.getBlock().getFriction() * 0.91f;
-    }
-
-    // The lerp setters are part of IAdvancedClimber, but awcapi for 26.1 does not call them (since 1.21.5 the
-    // interpolation of the position and rotation lives in LivingEntity's InterpolationHandler).
-    @Override
-    public void setLerpYRot(Float yRot) { }
-
-    @Override
-    public void setLerpXRot(Float xRot) { }
-
-    @Override
-    public void setLerpYHeadRot(Float yHeadRot) { }
-
-    @Override
-    public void setLerpHeadSteps(int steps) { }
-
-    // =========================================================================
-    // Navigation – ClimberPathNavigator (useVanillaBehaviour=true)
-    // Internally: AdvancedClimberPathNavigator(entity, level, false, true, true)
-    // =========================================================================
+    // Climbing like the vanilla spider: up walls only, no ceilings, the body stays upright.
 
     @Override
     protected @NotNull PathNavigation createNavigation(@NotNull Level level) {
-        // useVanillaBehaviour=FALSE → awcapi uses 3D pathfinding for walls/ceilings!
-        // useVanillaBehaviour=true would fall back to 2D vanilla navigation → getting stuck on corners
-        ClimberPathNavigator<CrawlerEntity> nav = new ClimberPathNavigator<>(this, level, false);
-        nav.setCanFloat(true);  // true = can float/swim (SpiderMixin value)
-        return nav;
+        return new WallClimberNavigation(this, level);
     }
 
-    // =========================================================================
-     // IAdvancedPathFindingEntity – exactly like SpiderMixin
-    // =========================================================================
-
-    /** Max ticks before stuck check kicks in (SpiderMixin: bipush 40) */
     @Override
-    public int getMaxStuckCheckTicks() { return 40; }
-
-    /** Disable bridge pathing (SpiderMixin: ldc -1.0F; freturn) */
-    @Override
-    public float getBridgePathingMalus(@NotNull Mob mob, @NotNull BlockPos pos, @NotNull Node node) { return -1.0F; }
-
-    /** Allow climbing on ALL blocks (SpiderMixin: !blockState.is(NON_CLIMBABLE)). Since we have no NON_CLIMBABLE tag, just return true. */
-    @Override
-    public boolean canClimbOnBlock(@NotNull BlockState state, @NotNull BlockPos pos) { return true; }
-
-    /** Disable debug pathing preview */
-    @Override
-    public boolean shouldTrackPathingTargets() { return false; }
-
-    /**
-     * Pathfinding cost calculation – exactly like SpiderMixin:
-     * - If offset.getY() == 0 (horizontal movement): return standard malus
-     * - If Y != 0 (vertical movement = climbing): check if any allowed direction
-     *   has a climbable block; if not → -1.0F (impassable)
-     */
-    @Override
-    public float getPathingMalus(@NotNull BlockGetter level, @NotNull Mob mob,
-                                  @NotNull PathType pathType, @NotNull BlockPos pos,
-                                  @NotNull Vec3i offset,
-                                  @NotNull java.util.function.Predicate<Direction> allowedDirections) {
-        if (offset.getY() != 0) {
-            BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
-            for (Direction dir : Direction.values()) {
-                if (!allowedDirections.test(dir)) continue;
-                mutable.set(pos.getX() + dir.getStepX(),
-                            pos.getY() + dir.getStepY(),
-                            pos.getZ() + dir.getStepZ());
-                BlockState state = level.getBlockState(mutable);
-                if (this.canClimbOnBlock(state, mutable)) {
-                    return mob.getPathfindingMalus(pathType);
-                }
-            }
-            return -1.0F;
-        }
-        return mob.getPathfindingMalus(pathType);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_FLAGS_ID, (byte) 0);
     }
 
-    // =========================================================================
-     // Physics methods – 1:1 ported from SpiderMixin bytecode
-    // =========================================================================
-
-    /**
-     * onClimbable() → always false.
-     * awcapi fully handles gravity and surface adhesion.
-     * (SpiderMixin: iconst_0; ireturn)
-     */
     @Override
-    public boolean onClimbable() { return false; }
+    public boolean onClimbable() {
+        return this.isClimbing();
+    }
 
-    /**
-     * tickClimber MUST be called in tick() (corresponds to @Inject HEAD in SpiderMixin$onTick).
-     * It updates prevAttachmentNormal, prevAttachmentOffset etc. for frame interpolation.
-     * Without this call, preRenderClimber cannot compute correct orientation rotation
-     * → entity doesn't rotate on walls/ceiling.
-     */
+    public boolean isClimbing() {
+        return (this.entityData.get(DATA_FLAGS_ID) & 1) != 0;
+    }
+
+    public void setClimbing(boolean climbing) {
+        byte flags = this.entityData.get(DATA_FLAGS_ID);
+        this.entityData.set(DATA_FLAGS_ID, climbing ? (byte) (flags | 1) : (byte) (flags & ~1));
+    }
+
     @Override
     public void tick() {
-        ClimberHelper.tickClimber(this);
         super.tick();
         if (!this.level().isClientSide()) {
-            tryRescueFromWall();
+            this.setClimbing(this.horizontalCollision);
         } else {
             tickAnimationPhases();
         }
@@ -250,127 +146,6 @@ public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
     /** 1 or -1: the arm that claws flips with every attack. */
     public int getClawSide() { return (this.attackCount & 1) == 1 ? 1 : -1; }
 
-    /**
-     * Detects if the crawler is stuck inside a solid block and ejects it.
-     * This handles edge cases during wall/ceiling transitions where the hitbox
-     * briefly overlaps with block geometry and the entity gets trapped.
-     */
-    private void tryRescueFromWall() {
-        BlockPos center = this.blockPosition();
-        BlockState centerState = this.level().getBlockState(center);
-
-        if (centerState.isSuffocating(this.level(), center)) {
-            stuckInWallTicks++;
-            if (stuckInWallTicks >= 3) {
-                stuckInWallTicks = 0;
-                // Prefer ejecting away from the climbing surface, then try all directions
-                Direction groundSide = getClimberComponent().getGroundSide();
-                Direction[] preferred = new Direction[Direction.values().length];
-                int i = 0;
-                if (groundSide != null) preferred[i++] = groundSide.getOpposite();
-                for (Direction d : Direction.values()) {
-                    if (d != groundSide) preferred[i++] = d;
-                }
-                for (Direction dir : preferred) {
-                    if (dir == null) continue;
-                    BlockPos candidate = center.relative(dir);
-                    if (!this.level().getBlockState(candidate).isSuffocating(this.level(), candidate)) {
-                        this.setPos(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5);
-                        this.setDeltaMovement(Vec3.ZERO);
-                        break;
-                    }
-                }
-            }
-        } else {
-            stuckInWallTicks = 0;
-        }
-    }
-
-    /**
-     * aiStep: call livingTickClimber BEFORE super.aiStep().
-     * (SpiderMixin: invokestatic livingTickClimber → invokespecial Monster.aiStep)
-     */
-    @Override
-    public void aiStep() {
-        ClimberHelper.livingTickClimber(this);
-        super.aiStep();
-    }
-
-    /**
-     * lookAt: transform lookup direction into the local coordinate system of the current surface.
-     * (SpiderMixin m_7618_: diff = vec - eyePos → orientation.getLocal(diff) → super.lookAt(eyePos + diff))
-     * Without this override, the entity looks in wrong directions while climbing.
-     */
-    @Override
-    public void lookAt(@NotNull EntityAnchorArgument.Anchor anchor, @NotNull Vec3 vec) {
-        Vec3 diff = vec.subtract(this.getEyePosition());
-        diff = this.getOrientation().getLocal(diff);
-        super.lookAt(anchor, this.getEyePosition().add(diff));
-    }
-
-    /**
-      * move: handleMove(true)=PRE → super.move() → handleMove(false)=POST
-      * NOTE: true=pre, false=post (SpiderMixin bytecode: iconst_1 before super, iconst_0 after super)
-     */
-    @Override
-    public void move(@NotNull MoverType type, @NotNull Vec3 delta) {
-        ClimberHelper.handleMove(this, type, delta, true);   // PRE
-        super.move(type, delta);
-        ClimberHelper.handleMove(this, type, delta, false);  // POST
-    }
-
-    /**
-     * getOnPos: corrected block position for surface detection.
-     * (SpiderMixin: super.getOnPos() → ClimberHelper.getAdjustedOnPosition)
-     */
-    @Override
-    public @NotNull BlockPos getOnPos() {
-        return ClimberHelper.getAdjustedOnPosition(this, super.getOnPos());
-    }
-
-    /**
-     * travel: handleTravel → if false, super.travel(); ALWAYS postTravel.
-     * (SpiderMixin: handleTravel → ifne skip_super → postTravel)
-     */
-    @Override
-    public void travel(@NotNull Vec3 travelVector) {
-        if (!ClimberHelper.handleTravel(this, travelVector)) {
-            super.travel(travelVector);
-        }
-        ClimberHelper.postTravel(this, travelVector);
-    }
-
-    /**
-     * jumpFromGround: handleJump → if false, super.jumpFromGround().
-     * (SpiderMixin m_6135_: handleJump → ifne skip_super)
-     */
-    @Override
-    public void jumpFromGround() {
-        if (!ClimberHelper.handleJump(this)) {
-            super.jumpFromGround();
-        }
-    }
-
-    // =========================================================================
-    // NBT – ClimberComponent speichern/laden (SpiderMixin: addAdditional/readAdditional)
-    // =========================================================================
-
-    @Override
-    public void addAdditionalSaveData(@NotNull ValueOutput output) {
-        super.addAdditionalSaveData(output);
-        if (climberComponent != null) climberComponent.writeToNbt(output);
-    }
-
-    @Override
-    public void readAdditionalSaveData(@NotNull ValueInput input) {
-        super.readAdditionalSaveData(input);
-        if (climberComponent != null) climberComponent.readFromNbt(input);
-    }
-
-    // =========================================================================
-     // Goals / Attributes / Sounds – unchanged
-    // =========================================================================
-
     @Override
     protected void registerGoals() {
         super.registerGoals();
@@ -413,30 +188,7 @@ public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
     @Override
     public boolean hurtServer(@NotNull ServerLevel level, @NotNull DamageSource damageSource, float amount) {
         if (damageSource.is(DamageTypes.FALL)) return false;
-        // Prevent suffocation: crawler crawls on walls and contacts blocks –
-        // this is intentional and should not cause damage.
-        if (damageSource.is(DamageTypes.IN_WALL)) return false;
         return super.hurtServer(level, damageSource, amount);
-    }
-
-    /**
-     * Minecraft checks every tick whether the eye position is inside a solid block.
-     * While wall climbing this is unavoidable (transition floor→wall→ceiling in tight shafts).
-     * isInWall() = false prevents the check from dealing any damage.
-     */
-    @Override
-    public boolean isInWall() {
-        // While wall crawling, the crawler is intentionally
-        // close to/in block geometry – disable suffocation check here.
-        ClimberComponent cc = getClimberComponent();
-        if (cc != null) {
-            // If not on ground (DOWN), we're climbing – ignore suffocation
-            Direction side = cc.getGroundSide();
-            if (side != Direction.DOWN) {
-                return false;
-            }
-        }
-        return super.isInWall();
     }
 
     /**

@@ -22,7 +22,7 @@ public class ModEntities {
             EntityType.Builder.of(CrawlerEntity::new, MobCategory.MONSTER)
                     .clientTrackingRange(8)
                     .updateInterval(3)
-                    .sized(0.95F, 0.75F)
+                    .sized(1.1F, 0.9F)
                     .build(key("crawler")));
     public static final EntityType<SpitterEntity> SPITTER = register("spitter",
             EntityType.Builder.of(SpitterEntity::new, MobCategory.MONSTER)
