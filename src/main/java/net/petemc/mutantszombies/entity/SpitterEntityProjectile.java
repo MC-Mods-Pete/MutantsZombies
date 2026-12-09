@@ -31,7 +31,7 @@ public class SpitterEntityProjectile extends AbstractArrow implements ItemSuppli
     }
 
     protected @NotNull SoundEvent getDefaultHitGroundSoundEvent() {
-        return SoundEvents.SLIME_BLOCK_PLACE;
+        return SoundEvents.SLIME_BLOCK.placeSound().orElseThrow().value();
     }
 
     /** Only called after the hit actually dealt damage (not when blocked by a shield or the target is invulnerable). */
@@ -45,7 +45,7 @@ public class SpitterEntityProjectile extends AbstractArrow implements ItemSuppli
 
     protected void onHitBlock(@NotNull BlockHitResult pResult) {
         super.onHitBlock(pResult);
-        this.setSoundEvent(SoundEvents.SLIME_BLOCK_PLACE);
+        this.setSoundEvent(SoundEvents.SLIME_BLOCK.placeSound().orElseThrow().value());
     }
 
     @Override

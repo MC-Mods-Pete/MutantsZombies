@@ -66,7 +66,7 @@ public class MutantZombieEntity extends SlammingMonster {
     }
 
     public void playStepSound(@NotNull BlockPos pos, @NotNull BlockState blockIn) {
-        this.playSound(SoundEvents.GRAVEL_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.GRAVEL.stepSound().orElseThrow().value(), 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {

@@ -127,7 +127,7 @@ public class SpitterModel extends EntityModel<SpitterRenderState> {
     }
 
     private static float smooth(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
+        float c = Math.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
     }
 
@@ -187,7 +187,7 @@ public class SpitterModel extends EntityModel<SpitterRenderState> {
         }
         float hurt = state.hurtTime > 0 ? Mth.sin((float)Math.PI * (1.0F - state.hurtTime / 10.0F)) : 0.0F;
         float agg = state.aggressive ? 1.0F : 0.0F;
-        float busy = Mth.clamp(wind + puke + attack, 0.0F, 1.0F);
+        float busy = Math.clamp(wind + puke + attack, 0.0F, 1.0F);
         float breath = Mth.sin(ageInTicks * 0.08F);
         float swell = 1.0F + 0.025F * breath + 0.12F * wind - 0.05F * puke;
         float swellY = 1.0F + 0.015F * breath + 0.06F * wind - 0.08F * puke;

@@ -77,7 +77,7 @@ public class BlisterZombieEntity extends SlammingMonster {
         if (u < 0.0F || u >= length) {
             return 0.0F;
         }
-        float envelope = Mth.clamp(u * 3.0F, 0.0F, 1.0F) * Mth.clamp((length - u) / 2.0F, 0.0F, 1.0F);
+        float envelope = Math.clamp(u * 3.0F, 0.0F, 1.0F) * Math.clamp((length - u) / 2.0F, 0.0F, 1.0F);
         return envelope * (0.2F * Mth.sin(u * 2.3F) + 0.12F * Mth.sin(u * 3.9F + 1.0F));
     }
 
@@ -118,7 +118,7 @@ public class BlisterZombieEntity extends SlammingMonster {
     }
 
     public void playStepSound(@NotNull BlockPos pos, @NotNull BlockState blockIn) {
-        this.playSound(SoundEvents.GRAVEL_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.GRAVEL.stepSound().orElseThrow().value(), 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource damageSource) {

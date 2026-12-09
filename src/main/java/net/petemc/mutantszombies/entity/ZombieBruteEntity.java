@@ -81,7 +81,7 @@ public class ZombieBruteEntity extends SlammingMonster {
     }
 
     public void playStepSound(@NotNull BlockPos pos, @NotNull BlockState blockIn) {
-        this.playSound(SoundEvents.ROOTED_DIRT_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.ROOTED_DIRT.stepSound().orElseThrow().value(), 0.15F, 1.0F);
     }
 
     public @NotNull SoundEvent getHurtSound(@NotNull DamageSource ds) {
@@ -235,7 +235,7 @@ public class ZombieBruteEntity extends SlammingMonster {
             this.stand();
             // scrapes the ground with the foot
             if (this.ticks % 5 == 0) {
-                this.brute.playSound(SoundEvents.ROOTED_DIRT_BREAK, 1.0F, 0.6F);
+                this.brute.playSound(SoundEvents.ROOTED_DIRT.breakSound().orElseThrow().value(), 1.0F, 0.6F);
                 this.groundDust(6, 0.3);
             }
             if (this.ticks >= WINDUP_TICKS) {

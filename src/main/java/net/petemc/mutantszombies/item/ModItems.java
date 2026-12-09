@@ -27,7 +27,7 @@ public class ModItems {
 
     private static Item registerSpawnEgg(String name, EntityType<? extends Mob> type) {
         ResourceKey<Item> key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath(MutantsZombies.MOD_ID, name));
-        return Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().spawnEgg(type).setId(key)));
+        return Registry.register(BuiltInRegistries.ITEM, key, new SpawnEggItem(new Item.Properties().spawns(type).setId(key)));
     }
 
     /** Registers the items (class loading) and puts the spawn eggs into the Spawn Eggs creative tab. */

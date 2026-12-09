@@ -261,7 +261,7 @@ public class MutantBruteModel extends EntityModel<MonsterRenderState> {
             // heavy smash with the big left arm: drags back (ticks 0-2), labours up (1-8), down in front with gravity
             // (10-13, the damage comes at 13), stays down, back slowly (20-30); the right arm only lifts a little
             float t = MutantBruteEntity.ATTACK_ANIMATION_TICKS - ((float)i - pPartialTick);
-            float fall = Mth.clamp((t - 10.0F) / 3.0F, 0.0F, 1.0F);
+            float fall = Math.clamp((t - 10.0F) / 3.0F, 0.0F, 1.0F);
             float down = 0.5F * fall * fall + 0.5F * smooth(fall);
             float smash = 0.3F * smooth(t / 2.0F) * (1.0F - smooth((t - 1.5F) / 3.0F))
                     - 3.0F * smooth((t - 1.0F) / 7.0F) * (1.0F - down) - 0.6F * down;
@@ -276,7 +276,7 @@ public class MutantBruteModel extends EntityModel<MonsterRenderState> {
 
     /** 0 below 0, 1 above 1, smooth in between */
     private static float smooth(float x) {
-        float c = Mth.clamp(x, 0.0F, 1.0F);
+        float c = Math.clamp(x, 0.0F, 1.0F);
         return c * c * (3.0F - 2.0F * c);
     }
 }

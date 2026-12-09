@@ -172,7 +172,7 @@ public class CrawlerEntity extends SlammingMonster {
 
     @Override
     public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
-        this.playSound(SoundEvents.CAVE_VINES_STEP, 0.15F, 1.0F);
+        this.playSound(SoundEvents.CAVE_VINES.stepSound().orElseThrow().value(), 0.15F, 1.0F);
     }
 
     @Override
@@ -266,7 +266,7 @@ public class CrawlerEntity extends SlammingMonster {
             Vec3 jump = new Vec3(this.target.getX() - this.mob.getX(), 0.0, this.target.getZ() - this.mob.getZ());
             double distance = jump.length();
             if (distance > 1.0E-4) {
-                double speed = Mth.clamp(0.2 * distance + 0.15, 0.55, 1.15);
+                double speed = Math.clamp(0.2 * distance + 0.15, 0.55, 1.15);
                 jump = jump.scale(speed / distance).add(motion.scale(0.2));
             }
             this.mob.setDeltaMovement(jump.x, 0.35F, jump.z);
