@@ -30,6 +30,6 @@ public class EmissiveLayer<S extends LivingEntityRenderState, M extends EntityMo
             return;
         }
         submitNodeCollector.order(1).submitModel(this.getParentModel(), state, poseStack, this.renderType,
-                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor, null);
+                LightCoordsUtil.FULL_BRIGHT, OverlayTexture.NO_OVERLAY, state.outlineColor);
     }
 }

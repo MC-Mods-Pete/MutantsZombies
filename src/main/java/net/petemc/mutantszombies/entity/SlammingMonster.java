@@ -68,7 +68,7 @@ public abstract class SlammingMonster extends Monster {
         victim.setDeltaMovement(motion.x / 2.0 - push.x,
                 victim.onGround() ? Math.min(0.4, motion.y / 2.0 + power) : motion.y, motion.z / 2.0 - push.z);
         victim.needsSync = true;
-        victim.hurtMarked = true;
+        victim.syncVelocity = true;
     }
 
     /**
@@ -106,7 +106,7 @@ public abstract class SlammingMonster extends Monster {
         this.slamTarget = target;
         this.slamTicksLeft = this.slamDelay;
         this.attackTicksLeft = this.attackAnimationTicks;
-        this.swing(InteractionHand.MAIN_HAND);
+        this.swing(InteractionHand.MAIN_HAND, net.minecraft.world.item.component.SwingAnimation.DEFAULT, false);
         this.level().broadcastEntityEvent(this, (byte)4);
         this.onSlamStart();
     }

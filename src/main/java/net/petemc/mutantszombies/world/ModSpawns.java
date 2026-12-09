@@ -39,7 +39,7 @@ public final class ModSpawns {
                     int weight = MainConfig.getSpawnWeight(type);
                     if (weight > 0) {
                         context.getMobSpawnSettings().addSpawn(type.getCategory(),
-                                new MobSpawnSettings.SpawnerData(type, minCount, maxCount), weight);
+                                new MobSpawnSettings.SpawnerData(type, net.minecraft.util.valueproviders.UniformInt.of(minCount, maxCount)), weight);
                     }
                 });
     }

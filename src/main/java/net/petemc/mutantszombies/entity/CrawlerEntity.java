@@ -230,11 +230,11 @@ public class CrawlerEntity extends SlammingMonster implements IAdvancedClimber {
             }
             this.wasLeaping = leaping;
         }
-        if (this.swinging && !this.wasSwinging) {
+        if (this.isSwinging() && !this.wasSwinging) {
             this.attackStartTick = this.tickCount;
             this.attackCount++;
         }
-        this.wasSwinging = this.swinging;
+        this.wasSwinging = this.isSwinging();
     }
 
     public float getCrouchAge(float ageInTicks) { return ageInTicks - this.crouchStartTick; }

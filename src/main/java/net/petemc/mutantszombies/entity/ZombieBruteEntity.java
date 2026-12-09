@@ -336,7 +336,7 @@ public class ZombieBruteEntity extends SlammingMonster {
             SlammingMonster.pushBack(victim, EXTRA_KNOCKBACK, -this.direction.x, -this.direction.z);
             victim.setDeltaMovement(victim.getDeltaMovement().add(0.0, 0.35 * (1.0 - victim.getAttributeValue(
                     Attributes.KNOCKBACK_RESISTANCE)), 0.0));
-            victim.hurtMarked = true;
+            victim.syncVelocity = true;
             this.brute.playSound(SoundEvents.ZOMBIE_ATTACK_IRON_DOOR, 1.2F, 0.6F);
             this.brute.playSound(SoundEvents.PLAYER_ATTACK_KNOCKBACK, 1.0F, 0.7F);
             Vec3 motion = this.brute.getDeltaMovement();
