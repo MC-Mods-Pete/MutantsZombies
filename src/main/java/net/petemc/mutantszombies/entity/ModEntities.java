@@ -12,6 +12,8 @@ import net.minecraft.world.entity.MobCategory;
 public class ModEntities {
     public static final EntityType<BlisterZombieEntity> BLISTER_ZOMBIE = register("blister_zombie",
             EntityType.Builder.of(BlisterZombieEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(8)
                     .updateInterval(3)
                     .sized(0.9F, 2.4F)
@@ -20,12 +22,16 @@ public class ModEntities {
                     .build(key("blister_zombie")));
     public static final EntityType<CrawlerEntity> CRAWLER = register("crawler",
             EntityType.Builder.of(CrawlerEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(8)
                     .updateInterval(3)
                     .sized(1.1F, 0.9F)
                     .build(key("crawler")));
     public static final EntityType<SpitterEntity> SPITTER = register("spitter",
             EntityType.Builder.of(SpitterEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(10)
                     .updateInterval(3)
                     .sized(1.8F, 2.5F)
@@ -41,12 +47,16 @@ public class ModEntities {
                     .build(key("spitter_projectile")));
     public static final EntityType<ZombieBruteEntity> ZOMBIE_BRUTE = register("zombie_brute",
             EntityType.Builder.of(ZombieBruteEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(10)
                     .updateInterval(3)
                     .sized(2.0F, 2.7F)
                     .build(key("zombie_brute")));
     public static final EntityType<SplitHeadZombieEntity> SPLIT_HEAD_ZOMBIE = register("split_head_zombie",
             EntityType.Builder.of(SplitHeadZombieEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(8)
                     .updateInterval(3)
                     .sized(0.9F, 2.35F)
@@ -55,6 +65,8 @@ public class ModEntities {
                     .build(key("split_head_zombie")));
     public static final EntityType<MutantBruteEntity> MUTANT_BRUTE = register("mutant_brute",
             EntityType.Builder.of(MutantBruteEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(10)
                     .updateInterval(3)
                     .sized(3.4F, 3.85F)
@@ -63,12 +75,16 @@ public class ModEntities {
                     .build(key("mutant_brute")));
     public static final EntityType<RottenMutantEntity> ROTTEN_MUTANT = register("rotten_mutant",
             EntityType.Builder.of(RottenMutantEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(8)
                     .updateInterval(3)
                     .sized(0.9F, 2.7F)
                     .build(key("rotten_mutant")));
     public static final EntityType<MutantZombieEntity> MUTANT_ZOMBIE = register("mutant_zombie",
             EntityType.Builder.of(MutantZombieEntity::new, MobCategory.MONSTER)
+                    // like vanilla monsters since 1.21.5: despawn in Peaceful, spawn eggs do not work there
+                    .notInPeaceful()
                     .clientTrackingRange(8)
                     .updateInterval(3)
                     .sized(0.6F, 1.95F)

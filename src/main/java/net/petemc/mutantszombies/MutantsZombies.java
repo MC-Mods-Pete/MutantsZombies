@@ -4,7 +4,6 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
 import net.petemc.mutantszombies.config.MainConfig;
 import net.petemc.mutantszombies.entity.*;
-import net.petemc.mutantszombies.event.ModServerEntityEvents;
 import net.petemc.mutantszombies.item.ModItems;
 import net.petemc.mutantszombies.sound.ModSounds;
 import net.petemc.mutantszombies.world.ModSpawns;
@@ -20,7 +19,6 @@ public class MutantsZombies implements ModInitializer {
         MainConfig.init();
         ModSounds.registerSounds();
         ModEntities.initModEntities();
-        ModServerEntityEvents.registerEvents();
         ModItems.registerItems();
         FabricDefaultAttributeRegistry.register(ModEntities.BLISTER_ZOMBIE, BlisterZombieEntity.createAttributes());
         FabricDefaultAttributeRegistry.register(ModEntities.CRAWLER, CrawlerEntity.createAttributes());
