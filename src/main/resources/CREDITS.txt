@@ -7,3 +7,12 @@ Sounds
    "clicks.aif" by nosegrind, https://freesound.org/s/382112/
    License: Creative Commons Attribution 3.0 (https://creativecommons.org/licenses/by/3.0/)
    Changes: three short parts cut out, converted to mono, low rumble filtered, short fades, normalized.
+ - Split Head Zombie gurgles (assets/mutantszombies/sounds/split_head_gurgle1-7.ogg):
+   "Velociraptor_Gurgles.aif" by crcavol, https://freesound.org/s/154638/
+   License: Creative Commons 0 (public domain)
+   Changes: seven parts cut out, converted to mono, short fades, loudness matched.
+ - Spitter burps (assets/mutantszombies/sounds/spitter_burp1-4.ogg):
+   "burp2.wav", "burp4.wav", "burp23.wav" by Reitanna, https://freesound.org/s/215357/, /215326/, /215323/
+   "Burp 3" by tehteho, https://freesound.org/s/399769/
+   License: Creative Commons 0 (public domain)
+   Changes: converted to mono, loudness matched.
