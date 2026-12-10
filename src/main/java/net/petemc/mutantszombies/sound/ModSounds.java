@@ -15,10 +15,14 @@ public class ModSounds {
 
     public static final Supplier<SoundEvent> FLESH_SOUND = registerSoundEvent("mob.split_head_zombie.flesh");
 
+    /** Split Head Zombie ambient sound, seven gurgle variants. */
     public static final Supplier<SoundEvent> GURGLE_SOUND = registerSoundEvent("mob.split_head_zombie.gurgle");
 
-    /** Spitter wind-up before a spit; same sound file as the Split Head Zombie gurgle, own event for its own subtitle. */
+    /** Spitter wind-up before a spit. */
     public static final Supplier<SoundEvent> SPITTER_GURGLE_SOUND = registerSoundEvent("mob.spitter.gurgle");
+
+    /** Spitter ambient sound, four burp variants. */
+    public static final Supplier<SoundEvent> SPITTER_BURP_SOUND = registerSoundEvent("mob.spitter.burp");
 
     public static final Supplier<SoundEvent> ROAR_SOUND = registerSoundEvent("mob.mutants.roar");
 
