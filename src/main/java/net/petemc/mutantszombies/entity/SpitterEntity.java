@@ -53,9 +53,10 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
 
     /**
      * Ticks before the spit at which the spit sound starts: the loud part of the sound (the actual spitting out) comes
-     * 0.32 seconds (about 6 ticks) after its start, so it is heard when the projectile leaves the mouth.
+     * 0.32 seconds (about 6 ticks) after its start, so it is heard when the projectile leaves the mouth; one tick more
+     * so it is not late in game.
      */
-    private static final int SPIT_SOUND_LEAD_TICKS = 6;
+    private static final int SPIT_SOUND_LEAD_TICKS = 7;
 
     /**
      * Ticks from the start of the melee attack until the damage: both arms go up over the heads (ticks 0-7), then
