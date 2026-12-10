@@ -18,8 +18,8 @@ public class ModSounds {
     /** Split Head Zombie ambient sound, seven gurgle variants. */
     public static final Supplier<SoundEvent> GURGLE_SOUND = registerSoundEvent("mob.split_head_zombie.gurgle");
 
-    /** Spitter wind-up before a spit. */
-    public static final Supplier<SoundEvent> SPITTER_GURGLE_SOUND = registerSoundEvent("mob.spitter.gurgle");
+    /** Spitter spit, when the projectile leaves its mouth (the wind-up before is silent). */
+    public static final Supplier<SoundEvent> SPITTER_SPIT_SOUND = registerSoundEvent("mob.spitter.spit");
 
     /** Spitter ambient sound, four burp variants. */
     public static final Supplier<SoundEvent> SPITTER_BURP_SOUND = registerSoundEvent("mob.spitter.burp");
