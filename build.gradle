@@ -7,12 +7,15 @@ version = project.mod_version
 group = project.maven_group
 mod_name = project.mod_name
 mod_id = project.mod_id
-fabric_version_range = project.fabric_version_range
-mc_version_range = project.mc_version_range
+loader_version = project.loader_version
+fabric_version = project.fabric_version
+minecraft_version = project.minecraft_version
+minecraft_version_range = project.minecraft_version_range
 java_version_range = project.java_version_range
 cloth_config_version = project.cloth_config_version
 modmenu_version = project.modmenu_version
 jade_version = project.jade_version
+awcapi_version_range = project.awcapi_version_range
 
 base {
 	archivesName = project.archives_base_name
@@ -27,11 +30,29 @@ repositories {
 	maven { url "https://maven.shedaniel.me/"}
 	maven { url "https://maven.terraformersmc.com/releases/"}
 
+	maven {
+		name = "ParchmentMC"
+		url = "https://maven.parchmentmc.org"
+	}
+
 	// curse maven
 	maven {
 		url "https://cursemaven.com"
 		content {
 			includeGroup "curse.maven"
+		}
+	}
+
+	// Modrinth Maven, only for awcapi (Advanced Wall Climber API), so a fresh checkout builds without local jars
+	exclusiveContent {
+		forRepository {
+			maven {
+				name = "Modrinth"
+				url = "https://api.modrinth.com/maven"
+			}
+		}
+		filter {
+			includeGroup "maven.modrinth"
 		}
 	}
 }
@@ -40,10 +61,26 @@ fabricApi {
 	configureDataGeneration()
 }
 
+loom {
+	runs {
+		// Headless GameTest server (Fabric API gametest module), runs all registered tests and exits
+		gametest {
+			inherit server
+			name "Game Test"
+			vmArg "-Dfabric-api.gametest"
+			vmArg "-Dfabric-api.gametest.report-file=${project.layout.buildDirectory.get()}/junit.xml"
+			runDir "build/gametest"
+		}
+	}
+}
+
 dependencies {
 	// To change the versions see the gradle.properties file
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
-	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+	mappings loom.layered() {
+		officialMojangMappings()
+		parchment("org.parchmentmc.data:parchment-${project.parchment_minecraft_version}:${project.parchment_mappings_version}@zip")
+	}
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
 	// Fabric API. This is technically optional, but you probably want it anyway.
@@ -54,24 +91,29 @@ dependencies {
 	}
 	include "me.shedaniel.cloth:cloth-config-fabric:${project.cloth_config_version}"
 
-	modImplementation "curse.maven:jade-324717:${project.jade_version}"
+	// Advanced Wall Climber API (awcapi) - for Crawler climbing behavior (walls and ceilings)
+	// Modrinth project slug advanced-wall-climber-api, version id in gradle.properties
+	modImplementation "maven.modrinth:advanced-wall-climber-api:${project.awcapi_version}"
 }
 
 processResources {
 	inputs.property "version", version
 	inputs.property "mod_id", mod_id
 	inputs.property "mod_name", mod_name
-	inputs.property "fabric_version_range", fabric_version_range
-	inputs.property "mc_version_range", mc_version_range
+	inputs.property "loader_version", loader_version
+	inputs.property "minecraft_version", minecraft_version
+	inputs.property "minecraft_version_range", minecraft_version_range
 	inputs.property "java_version_range", java_version_range
 	inputs.property "cloth_config_version", cloth_config_version
 	inputs.property "modmenu_version", modmenu_version
 	inputs.property "jade_version", jade_version
+	inputs.property "awcapi_version_range", awcapi_version_range
 
 			filesMatching("fabric.mod.json") {
-		expand "version": version, "mod_id": mod_id, "mod_name": mod_name, "fabric_version_range": fabric_version_range,
-				"mc_version_range": mc_version_range, "java_version_range": java_version_range,
-				"cloth_config_version" : cloth_config_version, "modmenu_version": modmenu_version, "jade_version": jade_version
+		expand "version": version, "mod_id": mod_id, "mod_name": mod_name, "loader_version": loader_version,
+				"minecraft_version": minecraft_version, "minecraft_version_range": minecraft_version_range, "java_version_range": java_version_range,
+				"cloth_config_version" : cloth_config_version, "modmenu_version": modmenu_version, "jade_version": jade_version,
+				"awcapi_version_range": awcapi_version_range
 	}
 }
 
@@ -110,5 +152,12 @@ publishing {
 		// Notice: This block does NOT have the same function as the block in the top level.
 		// The repositories here will be used for publishing your artifact, not for
 		// retrieving dependencies.
+		maven {
+			url = project.findProperty("maven.url") ?: System.getenv("MAVEN_URL")
+			credentials {
+				username=project.findProperty("maven.user") ?: System.getenv("MAVEN_USER")
+				password=project.findProperty("maven.password") ?: System.getenv("MAVEN_PASSWORD")
+			}
+		}
 	}
 }

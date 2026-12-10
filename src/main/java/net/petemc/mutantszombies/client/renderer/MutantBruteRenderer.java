@@ -1,19 +1,21 @@
 package net.petemc.mutantszombies.client.renderer;
 
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.petemc.mutantszombies.MutantsZombies;
 import net.petemc.mutantszombies.client.model.MutantBruteModel;
 import net.petemc.mutantszombies.entity.MutantBruteEntity;
+import org.jetbrains.annotations.NotNull;
 
-public class MutantBruteRenderer extends MobEntityRenderer<MutantBruteEntity, MutantBruteModel<MutantBruteEntity>> {
-    public MutantBruteRenderer(EntityRendererFactory.Context context) {
-        super(context, new MutantBruteModel<>(context.getPart(MutantBruteModel.LAYER_LOCATION)), 1.3F);
+public class MutantBruteRenderer extends MobRenderer<MutantBruteEntity, MutantBruteModel<MutantBruteEntity>> {
+    public MutantBruteRenderer(EntityRendererProvider.Context context) {
+        super(context, new MutantBruteModel<>(context.bakeLayer(MutantBruteModel.LAYER_LOCATION)), 1.3F);
+        this.addLayer(new EmissiveLayer<>(this, new ResourceLocation(MutantsZombies.MOD_ID, "textures/entities/mutantbrute_eyes.png")));
     }
 
     @Override
-    public Identifier getTexture(MutantBruteEntity entity) {
-        return Identifier.of(MutantsZombies.MOD_ID, "textures/entities/mutantbrute.png");
+    public @NotNull ResourceLocation getTextureLocation(@NotNull MutantBruteEntity pEntity) {
+        return new ResourceLocation(MutantsZombies.MOD_ID, "textures/entities/mutantbrute.png");
     }
 }

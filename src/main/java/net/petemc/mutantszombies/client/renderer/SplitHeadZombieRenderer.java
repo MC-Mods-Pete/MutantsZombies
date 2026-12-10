@@ -1,19 +1,21 @@
 package net.petemc.mutantszombies.client.renderer;
 
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.render.entity.MobEntityRenderer;
-import net.minecraft.util.Identifier;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.MobRenderer;
+import net.minecraft.resources.ResourceLocation;
 import net.petemc.mutantszombies.MutantsZombies;
 import net.petemc.mutantszombies.client.model.SplitHeadZombieModel;
 import net.petemc.mutantszombies.entity.SplitHeadZombieEntity;
+import org.jetbrains.annotations.NotNull;
 
-public class SplitHeadZombieRenderer extends MobEntityRenderer<SplitHeadZombieEntity, SplitHeadZombieModel<SplitHeadZombieEntity>> {
-    public SplitHeadZombieRenderer(EntityRendererFactory.Context context) {
-        super(context, new SplitHeadZombieModel<>(context.getPart(SplitHeadZombieModel.LAYER_LOCATION)), 1.3F);
+public class SplitHeadZombieRenderer extends MobRenderer<SplitHeadZombieEntity, SplitHeadZombieModel<SplitHeadZombieEntity>> {
+    public SplitHeadZombieRenderer(EntityRendererProvider.Context context) {
+        super(context, new SplitHeadZombieModel<>(context.bakeLayer(SplitHeadZombieModel.LAYER_LOCATION)), 1.3F);
+        this.addLayer(new EmissiveLayer<>(this, new ResourceLocation(MutantsZombies.MOD_ID, "textures/entities/splitheadzombie_eyes.png")));
     }
 
     @Override
-    public Identifier getTexture(SplitHeadZombieEntity entity) {
-        return Identifier.of(MutantsZombies.MOD_ID, "textures/entities/splitheadzombie.png");
+    public @NotNull ResourceLocation getTextureLocation(@NotNull SplitHeadZombieEntity pEntity) {
+        return new ResourceLocation(MutantsZombies.MOD_ID, "textures/entities/splitheadzombie.png");
     }
 }

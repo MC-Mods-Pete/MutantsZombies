@@ -1,80 +1,74 @@
 package net.petemc.mutantszombies.entity;
 
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.util.Identifier;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.petemc.mutantszombies.MutantsZombies;
-
-import java.util.Objects;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
 
 public class ModEntities {
-    public static final EntityType<BlisterZombieEntity> BLISTER_ZOMBIE = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "blister_zombie"),
-            EntityType.Builder.create(BlisterZombieEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(50)
-                    .trackingTickInterval(3)
-                    .setDimensions(0.9f, 2.3f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "blister_zombie")).toString()));
+    public static final EntityType<BlisterZombieEntity> BLISTER_ZOMBIE = register("blister_zombie",
+            EntityType.Builder.of(BlisterZombieEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(8)
+                    .updateInterval(3)
+                    .sized(0.9F, 2.4F)
+                    .build("blister_zombie"));
+    public static final EntityType<CrawlerEntity> CRAWLER = register("crawler",
+            EntityType.Builder.of(CrawlerEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(8)
+                    .updateInterval(3)
+                    .sized(0.95F, 0.75F)
+                    .build("crawler"));
+    public static final EntityType<SpitterEntity> SPITTER = register("spitter",
+            EntityType.Builder.of(SpitterEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(10)
+                    .updateInterval(3)
+                    .sized(1.8F, 2.5F)
+                    .build("spitter"));
+    public static final EntityType<SpitterEntityProjectile> SPITTER_PROJECTILE = register("spitter_projectile",
+            EntityType.Builder.<SpitterEntityProjectile>of(SpitterEntityProjectile::new, MobCategory.MISC)
+                    .clientTrackingRange(4)
+                    .updateInterval(20)
+                    .sized(0.5F, 0.5F)
+                    .noSummon()
+                    .build("spitter_projectile"));
+    public static final EntityType<ZombieBruteEntity> ZOMBIE_BRUTE = register("zombie_brute",
+            EntityType.Builder.of(ZombieBruteEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(10)
+                    .updateInterval(3)
+                    .sized(2.0F, 2.7F)
+                    .build("zombie_brute"));
+    public static final EntityType<SplitHeadZombieEntity> SPLIT_HEAD_ZOMBIE = register("split_head_zombie",
+            EntityType.Builder.of(SplitHeadZombieEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(8)
+                    .updateInterval(3)
+                    .sized(0.9F, 2.35F)
+                    .build("split_head_zombie"));
+    public static final EntityType<MutantBruteEntity> MUTANT_BRUTE = register("mutant_brute",
+            EntityType.Builder.of(MutantBruteEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(10)
+                    .updateInterval(3)
+                    .sized(3.4F, 3.85F)
+                    .build("mutant_brute"));
+    public static final EntityType<RottenMutantEntity> ROTTEN_MUTANT = register("rotten_mutant",
+            EntityType.Builder.of(RottenMutantEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(8)
+                    .updateInterval(3)
+                    .sized(0.9F, 2.7F)
+                    .build("rotten_mutant"));
+    public static final EntityType<MutantZombieEntity> MUTANT_ZOMBIE = register("mutant_zombie",
+            EntityType.Builder.of(MutantZombieEntity::new, MobCategory.MONSTER)
+                    .clientTrackingRange(8)
+                    .updateInterval(3)
+                    .sized(0.6F, 1.95F)
+                    .build("mutant_zombie"));
 
-    public static final EntityType<CrawlerEntity> CRAWLER = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "crawler"),
-            EntityType.Builder.create(CrawlerEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(15)
-                    .trackingTickInterval(3)
-                    .setDimensions(1.1f, 0.9f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "crawler")).toString()));
+    private static <T extends net.minecraft.world.entity.Entity> EntityType<T> register(String name, EntityType<T> type) {
+        return Registry.register(BuiltInRegistries.ENTITY_TYPE, new ResourceLocation(MutantsZombies.MOD_ID, name), type);
+    }
 
-    public static final EntityType<SpitterEntity> SPITTER = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "spitter"),
-            EntityType.Builder.create(SpitterEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(55)
-                    .trackingTickInterval(3)
-                    .setDimensions(1.8f, 2.7f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "spitter")).toString()));
-
-    public static final EntityType<SpitterEntityProjectile> SPITTER_PROJECTILE = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "spitter_projectile"),
-            EntityType.Builder.<SpitterEntityProjectile>create(SpitterEntityProjectile::new, SpawnGroup.MISC)
-                    .maxTrackingRange(64)
-                    .trackingTickInterval(1)
-                    .setDimensions(0.5f, 0.5f)
-                    .disableSummon()
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "spitter_projectile")).toString()));
-
-    public static final EntityType<ZombieBruteEntity> ZOMBIE_BRUTE = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "zombie_brute"),
-            EntityType.Builder.create(ZombieBruteEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(35)
-                    .trackingTickInterval(3)
-                    .setDimensions(2.0f, 2.7f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "zombie_brute")).toString()));
-
-    public static final EntityType<SplitHeadZombieEntity> SPLIT_HEAD_ZOMBIE = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "split_head_zombie"),
-            EntityType.Builder.create(SplitHeadZombieEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(50)
-                    .trackingTickInterval(3)
-                    .setDimensions(0.9f, 2.5f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "split_head_zombie")).toString()));
-
-    public static final EntityType<MutantBruteEntity> MUTANT_BRUTE = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID, "mutant_brute"),
-            EntityType.Builder.create(MutantBruteEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(35)
-                    .trackingTickInterval(3)
-                    .setDimensions(3.4f, 3.5f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "mutant_brute")).toString()));
-
-    public static final EntityType<RottenMutantEntity> ROTTEN_MUTANT = Registry.register(Registries.ENTITY_TYPE,
-            Identifier.of(MutantsZombies.MOD_ID,"rotten_mutant"),
-            EntityType.Builder.create(RottenMutantEntity::new, SpawnGroup.MONSTER)
-                    .maxTrackingRange(50)
-                    .trackingTickInterval(3)
-                    .setDimensions(0.9F, 2.7f)
-                    .build(Objects.requireNonNull(Identifier.of(MutantsZombies.MOD_ID, "rotten_mutant")).toString()));
-
+    /** Spawn placements (where and when the mobs may spawn naturally), called from onInitialize. */
     public static void initModEntities() {
         BlisterZombieEntity.init();
         CrawlerEntity.init();
@@ -83,6 +77,6 @@ public class ModEntities {
         SplitHeadZombieEntity.init();
         MutantBruteEntity.init();
         RottenMutantEntity.init();
+        MutantZombieEntity.init();
     }
 }
-
