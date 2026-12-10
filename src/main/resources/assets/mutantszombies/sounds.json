@@ -8,13 +8,28 @@
   "mob.split_head_zombie.gurgle": {
     "subtitle": "sounds.mutantszombies.gurgle",
     "sounds": [
-      "mutantszombies:gurgle"
+      "mutantszombies:split_head_gurgle1",
+      "mutantszombies:split_head_gurgle2",
+      "mutantszombies:split_head_gurgle3",
+      "mutantszombies:split_head_gurgle4",
+      "mutantszombies:split_head_gurgle5",
+      "mutantszombies:split_head_gurgle6",
+      "mutantszombies:split_head_gurgle7"
     ]
   },
   "mob.spitter.gurgle": {
     "subtitle": "sounds.mutantszombies.spitter_gurgle",
     "sounds": [
       "mutantszombies:gurgle"
+    ]
+  },
+  "mob.spitter.burp": {
+    "subtitle": "sounds.mutantszombies.spitter_burp",
+    "sounds": [
+      "mutantszombies:spitter_burp1",
+      "mutantszombies:spitter_burp2",
+      "mutantszombies:spitter_burp3",
+      "mutantszombies:spitter_burp4"
     ]
   },
   "mob.mutants.roar": {

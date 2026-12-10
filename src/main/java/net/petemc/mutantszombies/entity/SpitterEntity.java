@@ -86,7 +86,7 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
     }
 
     public SoundEvent getAmbientSound() {
-        return SoundEvents.PLAYER_BURP;
+        return ModSounds.SPITTER_BURP_SOUND.get();
     }
 
     public void playStepSound(@NotNull BlockPos blockPos, @NotNull BlockState blockState) {
