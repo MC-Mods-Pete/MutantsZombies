@@ -125,8 +125,6 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
         this.spitTarget = target;
         this.spitWindup = SPIT_WINDUP_TICKS;
         this.setPose(Pose.CROUCHING);
-        // higher pitch makes the gurgle shorter, so it runs out around the spit
-        this.playSound(ModSounds.SPITTER_GURGLE_SOUND.get(), 1.0F, 1.35F + this.random.nextFloat() * 0.1F);
     }
 
     private void tickSpit() {
@@ -161,6 +159,7 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
         double d3 = target.getZ() - this.getZ();
         projectile.shoot(d1, d0 - projectile.getY() + Math.sqrt(d1 * d1 + d3 * d3) * (double)0.2F, d3, 1.6F, 12.0F);
         this.level().addFreshEntity(projectile);
+        this.playSound(ModSounds.SPITTER_SPIT_SOUND.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
     }
 
     @Override

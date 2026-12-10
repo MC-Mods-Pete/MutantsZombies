@@ -16,3 +16,7 @@ Sounds
    "Burp 3" by tehteho, https://freesound.org/s/399769/
    License: Creative Commons 0 (public domain)
    Changes: converted to mono, loudness matched.
+ - Spitter spit (assets/mutantszombies/sounds/spitter_spit.ogg):
+   "Spit.wav" by tiptoe84, https://freesound.org/s/155901/
+   License: Creative Commons 0 (public domain)
+   Changes: the spit cut out, converted to mono, short fades, louder.
