@@ -17,10 +17,10 @@
       "mutantszombies:split_head_gurgle7"
     ]
   },
-  "mob.spitter.gurgle": {
-    "subtitle": "sounds.mutantszombies.spitter_gurgle",
+  "mob.spitter.spit": {
+    "subtitle": "sounds.mutantszombies.spitter_spit",
     "sounds": [
-      "mutantszombies:gurgle"
+      "mutantszombies:spitter_spit"
     ]
   },
   "mob.spitter.burp": {
