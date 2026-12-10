@@ -52,6 +52,12 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
     public static final int SPIT_WINDUP_TICKS = 10;
 
     /**
+     * Ticks before the spit at which the spit sound starts: the loud part of the sound (the actual spitting out) comes
+     * 0.32 seconds (about 6 ticks) after its start, so it is heard when the projectile leaves the mouth.
+     */
+    private static final int SPIT_SOUND_LEAD_TICKS = 6;
+
+    /**
      * Ticks from the start of the melee attack until the damage: both arms go up over the heads (ticks 0-7), then
      * come down in front in one stroke (7-11) and pass the front at about tick 9.2; the animation on the client
      * starts up to a tick after the server.
@@ -137,7 +143,9 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
             return;
         }
         this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-        if (--this.spitWindup == 0) {
+        if (--this.spitWindup == SPIT_SOUND_LEAD_TICKS) {
+            this.playSound(ModSounds.SPITTER_SPIT_SOUND.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
+        } else if (this.spitWindup == 0) {
             this.spitAt(target);
             this.stopSpit();
         }
@@ -159,7 +167,6 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
         double d3 = target.getZ() - this.getZ();
         projectile.shoot(d1, d0 - projectile.getY() + Math.sqrt(d1 * d1 + d3 * d3) * (double)0.2F, d3, 1.6F, 12.0F);
         this.level().addFreshEntity(projectile);
-        this.playSound(ModSounds.SPITTER_SPIT_SOUND.get(), 1.0F, 0.9F + this.random.nextFloat() * 0.2F);
     }
 
     @Override
