@@ -4,6 +4,7 @@ import net.minecraft.world.entity.SpawnPlacements;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
@@ -25,11 +26,14 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap.Types;
+import net.minecraft.world.phys.Vec3;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.sound.ModSounds;
 import net.petemc.mutantszombies.util.TreeBreaker;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+
+import java.util.EnumSet;
 
 public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
     /** Target closer than this (blocks): switch from spitting to melee. */
@@ -209,23 +213,106 @@ public class SpitterEntity extends SlammingMonster implements RangedAttackMob {
     /**
      * Spits while the target is far away. Starts beyond {@link #RANGED_START_DISTANCE},
      * keeps going until the target comes closer than {@link #MELEE_START_DISTANCE}.
+     * <p>
+     * Works like the vanilla RangedAttackGoal, but looks for a new path to the target only every few ticks, like
+     * MeleeAttackGoal does. RangedAttackGoal searches a new path in every tick while the target is out of range or
+     * not in sight, which costs a lot of server time when the target keeps moving or cannot be reached (for example
+     * a player on a moving ship).
      */
-    private static class SpitAtDistanceGoal extends RangedAttackGoal {
+    private static class SpitAtDistanceGoal extends Goal {
+        private static final double SPEED = 1.25;
+        /** Ticks between two spits. */
+        private static final int SPIT_INTERVAL = 50;
         private final SpitterEntity spitter;
+        @Nullable
+        private LivingEntity target;
+        private int attackTime = -1;
+        private int seeTime;
+        private int ticksUntilNextPathRecalculation;
+        /** Where the target was at the last path search, null: search at once. */
+        @Nullable
+        private Vec3 pathedTarget;
 
         SpitAtDistanceGoal(SpitterEntity spitter) {
-            super(spitter, 1.25, 50, SPIT_RANGE);
             this.spitter = spitter;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override
         public boolean canUse() {
-            return super.canUse() && spitter.distanceToTargetSqr() > RANGED_START_DISTANCE * RANGED_START_DISTANCE;
+            LivingEntity target = spitter.getTarget();
+            if (target == null || !target.isAlive()) {
+                return false;
+            }
+            this.target = target;
+            return spitter.distanceToTargetSqr() > RANGED_START_DISTANCE * RANGED_START_DISTANCE;
         }
 
         @Override
         public boolean canContinueToUse() {
-            return super.canContinueToUse() && spitter.distanceToTargetSqr() > MELEE_START_DISTANCE * MELEE_START_DISTANCE;
+            return (this.canUse() || this.target != null && this.target.isAlive() && !spitter.getNavigation().isDone())
+                    && spitter.distanceToTargetSqr() > MELEE_START_DISTANCE * MELEE_START_DISTANCE;
+        }
+
+        @Override
+        public void start() {
+            this.ticksUntilNextPathRecalculation = 0;
+            this.pathedTarget = null;
+        }
+
+        @Override
+        public void stop() {
+            this.target = null;
+            this.seeTime = 0;
+            this.attackTime = -1;
+        }
+
+        @Override
+        public boolean requiresUpdateEveryTick() {
+            return true;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.target;
+            if (target == null) {
+                return;
+            }
+            double distanceSqr = spitter.distanceToSqr(target.getX(), target.getY(), target.getZ());
+            boolean canSee = spitter.getSensing().hasLineOfSight(target);
+            this.seeTime = canSee ? this.seeTime + 1 : 0;
+            this.ticksUntilNextPathRecalculation = Math.max(this.ticksUntilNextPathRecalculation - 1, 0);
+            if (distanceSqr <= SPIT_RANGE * SPIT_RANGE && this.seeTime >= 5) {
+                spitter.getNavigation().stop();
+                // walk again at once when the target leaves the range
+                this.pathedTarget = null;
+                this.ticksUntilNextPathRecalculation = 0;
+            } else if (this.ticksUntilNextPathRecalculation <= 0
+                    && (this.pathedTarget == null || target.distanceToSqr(this.pathedTarget) >= 1.0
+                        || spitter.getRandom().nextFloat() < 0.05F)) {
+                this.pathedTarget = target.position();
+                int delay = 4 + spitter.getRandom().nextInt(7);
+                if (distanceSqr > 1024.0) {
+                    delay += 10;
+                } else if (distanceSqr > 256.0) {
+                    delay += 5;
+                }
+                if (!spitter.getNavigation().moveTo(target, SPEED)) {
+                    delay += 15;
+                }
+                this.ticksUntilNextPathRecalculation = delay;
+            }
+            spitter.getLookControl().setLookAt(target, 30.0F, 30.0F);
+            if (--this.attackTime == 0) {
+                if (!canSee) {
+                    return;
+                }
+                float distanceFactor = (float)Math.sqrt(distanceSqr) / SPIT_RANGE;
+                spitter.performRangedAttack(target, Mth.clamp(distanceFactor, 0.1F, 1.0F));
+                this.attackTime = SPIT_INTERVAL;
+            } else if (this.attackTime < 0) {
+                this.attackTime = SPIT_INTERVAL;
+            }
         }
     }
 
