@@ -4,6 +4,9 @@
 	"package": "net.petemc.mutantszombies.mixin",
 	"compatibilityLevel": "JAVA_17",
 	"refmap": "mutantszombies.refmap.json",
+	"mixins": [
+		"VillagerHostilesSensorMixin"
+	],
 	"client": [
 		"client.OptionsMixin"
 	],
