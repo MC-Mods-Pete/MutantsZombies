@@ -17,6 +17,8 @@ import net.petemc.mutantszombies.MutantsZombies;
 @me.shedaniel.autoconfig.annotation.Config(name = MutantsZombies.MOD_ID)
 public class Config implements ConfigData
 {
+    // a constant, not an option: Cloth Config lists every field of this class in the config screen
+    @ConfigEntry.Gui.Excluded
     private static final int MAX_SPAWN_WEIGHT = 1000;
 
     @ConfigEntry.Gui.Excluded
