@@ -42,8 +42,8 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		this.right_leg = root.getChild("rightleg");
 		this.left_thigh = this.left_leg.getChild("cube_r14");
 		this.right_thigh = this.right_leg.getChild("cube_r17");
-		this.skull1 = this.head1.getChild("cube_r1");
-		this.skull2 = this.head2.getChild("cube_r5");
+		this.skull1 = this.head1.getChild("cube_r01");
+		this.skull2 = this.head2.getChild("cube_r05");
 	}
 
 	public static LayerDefinition createBodyLayer() {
@@ -52,7 +52,7 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 
 		PartDefinition head1 = partdefinition.addOrReplaceChild("head1", CubeListBuilder.create(), PartPose.offsetAndRotation(0.75F, 2.5F, 2.0F, 0.0F, 0.0F, -0.2182F));
 
-		PartDefinition cube_r1 = head1.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(38, 18).addBox(4.1724F, -2.9897F, -4.7701F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r01 = head1.addOrReplaceChild("cube_r01", CubeListBuilder.create().texOffs(38, 18).addBox(4.1724F, -2.9897F, -4.7701F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(50, 29).addBox(4.1724F, -6.9897F, -0.7701F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(32, 5).addBox(4.1724F, -3.9897F, -0.7701F, 3.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(55, 18).addBox(4.1724F, -3.9897F, -2.7701F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -67,7 +67,7 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		.texOffs(23, 56).addBox(-0.5776F, -2.4897F, -3.2701F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(0, 26).addBox(-1.8276F, -6.9897F, -4.7701F, 6.0F, 5.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-6.3855F, -8.7303F, -4.5F, -0.1433F, 0.0571F, -0.3029F));
 
-		PartDefinition cube_r2 = head1.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(12, 39).addBox(3.4964F, -0.009F, -2.3775F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r02 = head1.addOrReplaceChild("cube_r02", CubeListBuilder.create().texOffs(12, 39).addBox(3.4964F, -0.009F, -2.3775F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(0, 53).addBox(3.4964F, 2.991F, 1.6225F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(4, 53).addBox(3.4964F, 1.991F, -1.3775F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(50, 25).addBox(3.4964F, 0.991F, 1.6225F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -84,7 +84,7 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 
 		PartDefinition bone3 = head1.addOrReplaceChild("bone3", CubeListBuilder.create(), PartPose.offsetAndRotation(-1.6355F, 5.5197F, -0.25F, 0.0F, 0.0F, -0.2182F));
 
-		PartDefinition cube_r3 = bone3.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(53, 28).addBox(1.0519F, -2.1027F, 3.7548F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r03 = bone3.addOrReplaceChild("cube_r03", CubeListBuilder.create().texOffs(53, 28).addBox(1.0519F, -2.1027F, 3.7548F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(43, 1).addBox(1.8013F, -4.1012F, 6.4378F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(16, 44).addBox(1.8013F, -2.6012F, 6.4378F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(16, 46).addBox(1.8013F, -1.1012F, 6.4378F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -101,9 +101,9 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 
 		PartDefinition head2 = partdefinition.addOrReplaceChild("head2", CubeListBuilder.create(), PartPose.offset(0.5F, 2.25F, 2.0F));
 
-		PartDefinition cube_r4 = head2.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(28, 47).addBox(0.9811F, 4.0112F, -4.0F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.15F, -10.1F, -4.0F, 0.9002F, 0.0829F, -0.3843F));
+		PartDefinition cube_r04 = head2.addOrReplaceChild("cube_r04", CubeListBuilder.create().texOffs(28, 47).addBox(0.9811F, 4.0112F, -4.0F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.15F, -10.1F, -4.0F, 0.9002F, 0.0829F, -0.3843F));
 
-		PartDefinition cube_r5 = head2.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(48, 23).addBox(-3.5637F, -0.5999F, -0.919F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r05 = head2.addOrReplaceChild("cube_r05", CubeListBuilder.create().texOffs(48, 23).addBox(-3.5637F, -0.5999F, -0.919F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(54, 32).addBox(-2.5637F, -3.5999F, -3.919F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(12, 55).addBox(-2.5637F, -2.5999F, -4.919F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(28, 45).addBox(-3.5637F, -1.5999F, -4.919F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -121,7 +121,7 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		.texOffs(19, 56).addBox(-1.0637F, -0.0999F, -3.419F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(26, 7).addBox(-1.5637F, -4.5999F, -4.919F, 6.0F, 5.0F, 6.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(5.75F, -10.0F, -4.0F, 0.0275F, -0.0829F, 0.3843F));
 
-		PartDefinition cube_r6 = head2.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(54, 47).addBox(-2.0003F, 1.9651F, 0.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r06 = head2.addOrReplaceChild("cube_r06", CubeListBuilder.create().texOffs(54, 47).addBox(-2.0003F, 1.9651F, 0.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(54, 53).addBox(-2.0003F, 0.9651F, -1.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(54, 34).addBox(-2.0003F, 4.9651F, -2.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(0, 55).addBox(-2.0003F, 1.9651F, -2.0F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -136,7 +136,7 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 
 		PartDefinition bone4 = head2.addOrReplaceChild("bone4", CubeListBuilder.create(), PartPose.offsetAndRotation(-0.5F, 6.75F, -1.0F, 0.0F, 0.0F, 0.3054F));
 
-		PartDefinition cube_r7 = bone4.addOrReplaceChild("cube_r7", CubeListBuilder.create().texOffs(38, 20).addBox(-1.7326F, -1.5998F, 6.3278F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r07 = bone4.addOrReplaceChild("cube_r07", CubeListBuilder.create().texOffs(38, 20).addBox(-1.7326F, -1.5998F, 6.3278F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(0, 39).addBox(-1.7326F, -3.0998F, 6.3278F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(40, 5).addBox(-1.7326F, -4.5998F, 6.3278F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(53, 22).addBox(-0.9229F, -2.5677F, 3.707F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
@@ -148,13 +148,13 @@ public class SplitHeadZombieModel<T extends SplitHeadZombieEntity> extends Entit
 		.texOffs(51, 48).addBox(-2.6467F, -4.6971F, -0.1399F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(0, 13).addBox(-1.6467F, -6.6971F, -0.1399F, 6.0F, 6.0F, 7.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(0.0F, -6.0F, -2.0F, 0.1747F, 0.043F, 0.0948F));
 
-		PartDefinition cube_r8 = bone4.addOrReplaceChild("cube_r8", CubeListBuilder.create().texOffs(53, 24).addBox(1.0771F, -3.8177F, 0.207F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+		PartDefinition cube_r08 = bone4.addOrReplaceChild("cube_r08", CubeListBuilder.create().texOffs(53, 24).addBox(1.0771F, -3.8177F, 0.207F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(54, 55).addBox(1.3533F, -3.6971F, 2.8601F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(56, 0).addBox(1.3533F, -5.6971F, 2.8601F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(45, 26).addBox(1.3533F, -5.6971F, 0.8601F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
 		.texOffs(56, 2).addBox(1.3533F, -6.6971F, 1.8601F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(3.0F, -6.0F, -1.0F, 0.1747F, 0.043F, 0.0948F));
 
-		PartDefinition cube_r9 = bone4.addOrReplaceChild("cube_r9", CubeListBuilder.create().texOffs(0, 0).addBox(-0.8559F, -2.235F, -3.2203F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -5.1974F, 0.206F, -1.0076F, 0.0749F, -0.0202F));
+		PartDefinition cube_r09 = bone4.addOrReplaceChild("cube_r09", CubeListBuilder.create().texOffs(0, 0).addBox(-0.8559F, -2.235F, -3.2203F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -5.1974F, 0.206F, -1.0076F, 0.0749F, -0.0202F));
 		PartDefinition cube_r10 = bone4.addOrReplaceChild("cube_r10", CubeListBuilder.create().texOffs(0, 3).addBox(-0.8559F, 2.0142F, -4.3678F, 1.0F, 1.0F, 2.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -5.1974F, 0.206F, -2.1857F, 0.0749F, -0.0202F));
 		PartDefinition cube_r11 = bone4.addOrReplaceChild("cube_r11", CubeListBuilder.create().texOffs(19, 15).addBox(-0.8559F, -1.1463F, -7.0477F, 1.0F, 1.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(6.0F, -5.1974F, 0.206F, -1.4876F, 0.0749F, -0.0202F));
 		PartDefinition torso = partdefinition.addOrReplaceChild("torso", CubeListBuilder.create(), PartPose.offset(0.0F, 3.0F, 3.0F));

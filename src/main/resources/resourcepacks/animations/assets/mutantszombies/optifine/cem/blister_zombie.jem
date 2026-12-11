@@ -90,7 +90,7 @@
           "head.ry": "torad(clamp(head_yaw, -60, 60)) - 0.5 * var.twist",
           "head.rz": "0.5 * var.roll + 0.05 * sin(age * 0.05) * (1 - var.spd) + var.twroll",
           "var.jaw": "clamp(0.12 + 0.06 * var.breath + 0.3 * var.agg * abs(sin(age * 0.8)) + var.spread + 0.7 * var.hurt + 0.2 * var.twitch, 0, 1) * (1 - 0.8 * var.hit)",
-          "cube_r1.rx": "0.5 * var.jaw",
+          "cube_r01.rx": "0.5 * var.jaw",
           "right_arm.tx": "0 + (-6.0 * cos(var.twist) + (-16.0 * sin(var.lean) + -6.0 * cos(var.lean)) * sin(var.twist)) * cos(var.roll) - (-16.0 * cos(var.lean) - -6.0 * sin(var.lean)) * sin(var.roll)",
           "right_arm.ty": "12 + (-6.0 * cos(var.twist) + (-16.0 * sin(var.lean) + -6.0 * cos(var.lean)) * sin(var.twist)) * sin(var.roll) + (-16.0 * cos(var.lean) - -6.0 * sin(var.lean)) * cos(var.roll) + var.bob - 0.3 * var.breath",
           "right_arm.tz": "1 + (--6.0 * sin(var.twist) + (-16.0 * sin(var.lean) + -6.0 * cos(var.lean)) * cos(var.twist))",
@@ -117,8 +117,8 @@
       ]
     },
     {
-      "part": "cube_r4",
-      "id": "01_cube_r4",
+      "part": "cube_r04",
+      "id": "01_cube_r04",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -171,8 +171,8 @@
       ]
     },
     {
-      "part": "cube_r5",
-      "id": "03_cube_r5",
+      "part": "cube_r05",
+      "id": "03_cube_r05",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -220,8 +220,8 @@
       ]
     },
     {
-      "part": "cube_r6",
-      "id": "05_cube_r6",
+      "part": "cube_r06",
+      "id": "05_cube_r06",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -274,8 +274,8 @@
       ]
     },
     {
-      "part": "cube_r7",
-      "id": "07_cube_r7",
+      "part": "cube_r07",
+      "id": "07_cube_r07",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -382,8 +382,8 @@
       ]
     },
     {
-      "part": "cube_r1",
-      "id": "11_cube_r1",
+      "part": "cube_r01",
+      "id": "11_cube_r01",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -431,8 +431,8 @@
       ]
     },
     {
-      "part": "cube_r2",
-      "id": "13_cube_r2",
+      "part": "cube_r02",
+      "id": "13_cube_r02",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -453,8 +453,8 @@
       ]
     },
     {
-      "part": "cube_r3",
-      "id": "14_cube_r3",
+      "part": "cube_r03",
+      "id": "14_cube_r03",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -507,8 +507,8 @@
       ]
     },
     {
-      "part": "cube_r8",
-      "id": "16_cube_r8",
+      "part": "cube_r08",
+      "id": "16_cube_r08",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -556,8 +556,8 @@
       ]
     },
     {
-      "part": "cube_r9",
-      "id": "18_cube_r9",
+      "part": "cube_r09",
+      "id": "18_cube_r09",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [

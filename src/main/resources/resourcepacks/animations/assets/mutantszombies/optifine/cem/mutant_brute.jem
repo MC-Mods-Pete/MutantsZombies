@@ -106,14 +106,14 @@
           "var.jaw": "clamp(0.2 + 0.18 * sin(age * 0.05) * (1 - var.spd) + 0.5 * abs(cos(var.ls)) * var.spd + 0.85 * var.btop * var.wb + 0.35 * var.wob + 0.6 * var.hurt, 0, 1)",
           "var.jaw_rx": "0.55 * var.jaw",
           "var.jaw_rz": "0.12 * var.jaw",
-          "cube_r1.rx": "0.2558 + var.jaw_rx",
-          "cube_r1.rz": "0.303 + var.jaw_rz",
-          "cube_r2.ty": "10 + (5 * var.jaw_rx + 13 * var.jaw_rz)",
-          "cube_r2.sy": "1 + (5 * var.jaw_rx + 13 * var.jaw_rz) / 9.0",
-          "cube_r3.ty": "10 + (1 * var.jaw_rx + 12 * var.jaw_rz)",
-          "cube_r3.sy": "1 + (1 * var.jaw_rx + 12 * var.jaw_rz) / 9.3",
-          "cube_r4.ty": "11 + (7 * var.jaw_rx + 12 * var.jaw_rz)",
-          "cube_r4.sy": "1 + (7 * var.jaw_rx + 12 * var.jaw_rz) / 9.75",
+          "cube_r01.rx": "0.2558 + var.jaw_rx",
+          "cube_r01.rz": "0.303 + var.jaw_rz",
+          "cube_r02.ty": "10 + (5 * var.jaw_rx + 13 * var.jaw_rz)",
+          "cube_r02.sy": "1 + (5 * var.jaw_rx + 13 * var.jaw_rz) / 9.0",
+          "cube_r03.ty": "10 + (1 * var.jaw_rx + 12 * var.jaw_rz)",
+          "cube_r03.sy": "1 + (1 * var.jaw_rx + 12 * var.jaw_rz) / 9.3",
+          "cube_r04.ty": "11 + (7 * var.jaw_rx + 12 * var.jaw_rz)",
+          "cube_r04.sy": "1 + (7 * var.jaw_rx + 12 * var.jaw_rz) / 9.75",
           "lfarmblister.sx": "1 + 0.035 * sin(age * 0.12 + 0.0) + 0.07 * var.wob",
           "lfarmblister.sy": "1 + 0.035 * sin(age * 0.12 + 0.0) + 0.07 * var.wob",
           "lfarmblister.sz": "1 + 0.035 * sin(age * 0.12 + 0.0) + 0.07 * var.wob",
@@ -155,8 +155,8 @@
       ]
     },
     {
-      "part": "cube_r4",
-      "id": "02_cube_r4",
+      "part": "cube_r04",
+      "id": "02_cube_r04",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -209,8 +209,8 @@
       ]
     },
     {
-      "part": "cube_r5",
-      "id": "04_cube_r5",
+      "part": "cube_r05",
+      "id": "04_cube_r05",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -361,8 +361,8 @@
       ]
     },
     {
-      "part": "cube_r6",
-      "id": "06_cube_r6",
+      "part": "cube_r06",
+      "id": "06_cube_r06",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -527,8 +527,8 @@
       ]
     },
     {
-      "part": "cube_r7",
-      "id": "08_cube_r7",
+      "part": "cube_r07",
+      "id": "08_cube_r07",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -701,8 +701,8 @@
       ]
     },
     {
-      "part": "cube_r1",
-      "id": "11_cube_r1",
+      "part": "cube_r01",
+      "id": "11_cube_r01",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -792,8 +792,8 @@
       ]
     },
     {
-      "part": "cube_r2",
-      "id": "13_cube_r2",
+      "part": "cube_r02",
+      "id": "13_cube_r02",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -846,8 +846,8 @@
       ]
     },
     {
-      "part": "cube_r3",
-      "id": "15_cube_r3",
+      "part": "cube_r03",
+      "id": "15_cube_r03",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1084,8 +1084,8 @@
       ]
     },
     {
-      "part": "cube_r8",
-      "id": "19_cube_r8",
+      "part": "cube_r08",
+      "id": "19_cube_r08",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1250,8 +1250,8 @@
       ]
     },
     {
-      "part": "cube_r9",
-      "id": "21_cube_r9",
+      "part": "cube_r09",
+      "id": "21_cube_r09",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [

@@ -68,18 +68,18 @@ public class MutantBruteModel<T extends MutantBruteEntity> extends EntityModel<T
 
         PartDefinition head = partdefinition.addOrReplaceChild("head", CubeListBuilder.create(), PartPose.offset(1.0F, -23.0F, -26.0F));
 
-        PartDefinition cube_r1 = head.addOrReplaceChild("cube_r1", CubeListBuilder.create().texOffs(0, 34).addBox(9.0F, -4.4971F, -8.5555F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r01 = head.addOrReplaceChild("cube_r01", CubeListBuilder.create().texOffs(0, 34).addBox(9.0F, -4.4971F, -8.5555F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(37, 8).addBox(8.0F, -2.4971F, -8.5555F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(38, 39).addBox(1.0F, -3.4971F, -8.5555F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(142, 107).addBox(-1.0F, -1.4971F, -9.5555F, 13.0F, 2.0F, 11.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(-4.0F, 6.0F, -3.0F, 0.2558F, -0.0393F, 0.303F));
 
-        PartDefinition cube_r2 = head.addOrReplaceChild("cube_r2", CubeListBuilder.create().texOffs(0, 0).addBox(-1.3946F, -9.0389F, -0.2208F, 1.0F, 10.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(9.0F, 10.0F, -8.0F, -0.006F, -0.0393F, 0.303F));
+        PartDefinition cube_r02 = head.addOrReplaceChild("cube_r02", CubeListBuilder.create().texOffs(0, 0).addBox(-1.3946F, -9.0389F, -0.2208F, 1.0F, 10.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(9.0F, 10.0F, -8.0F, -0.006F, -0.0393F, 0.303F));
 
-        PartDefinition cube_r3 = head.addOrReplaceChild("cube_r3", CubeListBuilder.create().texOffs(33, 0).addBox(-0.5979F, -9.3484F, -1.0484F, 1.0F, 9.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, 10.0F, -4.0F, 0.2516F, -0.0612F, 0.3876F));
+        PartDefinition cube_r03 = head.addOrReplaceChild("cube_r03", CubeListBuilder.create().texOffs(33, 0).addBox(-0.5979F, -9.3484F, -1.0484F, 1.0F, 9.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, 10.0F, -4.0F, 0.2516F, -0.0612F, 0.3876F));
 
-        PartDefinition cube_r4 = head.addOrReplaceChild("cube_r4", CubeListBuilder.create().texOffs(4, 0).addBox(-0.6605F, -9.7518F, 0.0047F, 1.0F, 10.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, 11.0F, -10.0F, 0.2455F, -0.0827F, 0.4724F));
+        PartDefinition cube_r04 = head.addOrReplaceChild("cube_r04", CubeListBuilder.create().texOffs(4, 0).addBox(-0.6605F, -9.7518F, 0.0047F, 1.0F, 10.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offsetAndRotation(8.0F, 11.0F, -10.0F, 0.2455F, -0.0827F, 0.4724F));
 
-        PartDefinition cube_r5 = head.addOrReplaceChild("cube_r5", CubeListBuilder.create().texOffs(27, 36).addBox(1.0F, -32.0F, -46.0F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r05 = head.addOrReplaceChild("cube_r05", CubeListBuilder.create().texOffs(27, 36).addBox(1.0F, -32.0F, -46.0F, 2.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(31, 36).addBox(-3.0F, -32.0F, -46.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(37, 0).addBox(5.0F, -32.0F, -46.0F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(37, 4).addBox(6.0F, -33.0F, -46.0F, 2.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
@@ -87,7 +87,7 @@ public class MutantBruteModel<T extends MutantBruteEntity> extends EntityModel<T
 
         PartDefinition blisterhead = head.addOrReplaceChild("blisterhead", CubeListBuilder.create(), PartPose.offset(-1.0F, 39.0F, 26.0F));
 
-        PartDefinition cube_r6 = blisterhead.addOrReplaceChild("cube_r6", CubeListBuilder.create().texOffs(189, 189).addBox(10.0F, -35.0F, -46.0F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r06 = blisterhead.addOrReplaceChild("cube_r06", CubeListBuilder.create().texOffs(189, 189).addBox(10.0F, -35.0F, -46.0F, 5.0F, 5.0F, 5.0F, new CubeDeformation(0.0F))
                 .texOffs(134, 41).addBox(13.0F, -36.0F, -44.0F, 3.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(149, 0).addBox(11.0F, -45.0F, -42.0F, 6.0F, 4.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(70, 185).addBox(3.0F, -47.0F, -49.0F, 6.0F, 5.0F, 5.0F, new CubeDeformation(0.0F))
@@ -96,7 +96,7 @@ public class MutantBruteModel<T extends MutantBruteEntity> extends EntityModel<T
         PartDefinition Minihead = head.addOrReplaceChild("Minihead", CubeListBuilder.create().texOffs(150, 25).addBox(-5.0F, -8.0F, -15.0F, 8.0F, 9.0F, 16.0F, new CubeDeformation(0.0F))
                 .texOffs(40, 7).addBox(-4.0F, 1.0F, -14.0F, 2.0F, 1.0F, 1.0F, new CubeDeformation(0.0F)), PartPose.offset(-10.0F, 4.0F, 2.0F));
 
-        PartDefinition cube_r7 = Minihead.addOrReplaceChild("cube_r7", CubeListBuilder.create().texOffs(0, 41).addBox(3.0F, -0.6019F, -9.0736F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r07 = Minihead.addOrReplaceChild("cube_r07", CubeListBuilder.create().texOffs(0, 41).addBox(3.0F, -0.6019F, -9.0736F, 1.0F, 1.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 41).addBox(4.0F, -1.6019F, -9.0736F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(7, 37).addBox(-4.0F, -0.6019F, -3.0736F, 1.0F, 2.0F, 1.0F, new CubeDeformation(0.0F))
                 .texOffs(27, 29).addBox(-4.0F, -1.6019F, -6.0736F, 1.0F, 3.0F, 1.0F, new CubeDeformation(0.0F))
@@ -117,7 +117,7 @@ public class MutantBruteModel<T extends MutantBruteEntity> extends EntityModel<T
                 .texOffs(27, 29).addBox(18.0F, -31.0F, 26.0F, 5.0F, 3.0F, 4.0F, new CubeDeformation(0.0F))
                 .texOffs(90, 0).addBox(20.0F, -32.0F, 19.0F, 3.0F, 4.0F, 4.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, -8.0F, 0.0F));
 
-        PartDefinition cube_r8 = blistertorso.addOrReplaceChild("cube_r8", CubeListBuilder.create().texOffs(179, 107).addBox(32.0F, -7.0F, -4.0F, 5.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r08 = blistertorso.addOrReplaceChild("cube_r08", CubeListBuilder.create().texOffs(179, 107).addBox(32.0F, -7.0F, -4.0F, 5.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 129).addBox(24.0F, 1.0F, -12.0F, 5.0F, 5.0F, 2.0F, new CubeDeformation(0.0F))
                 .texOffs(128, 180).addBox(28.0F, 0.0F, -15.0F, 4.0F, 4.0F, 7.0F, new CubeDeformation(0.0F))
                 .texOffs(150, 180).addBox(30.0F, -4.0F, -14.0F, 5.0F, 5.0F, 6.0F, new CubeDeformation(0.0F))
@@ -127,7 +127,7 @@ public class MutantBruteModel<T extends MutantBruteEntity> extends EntityModel<T
 
         PartDefinition bone = blistertorso.addOrReplaceChild("bone", CubeListBuilder.create(), PartPose.offset(0.0F, 0.0F, 0.0F));
 
-        PartDefinition cube_r9 = bone.addOrReplaceChild("cube_r9", CubeListBuilder.create().texOffs(83, 93).addBox(8.0F, -34.0F, 25.0F, 8.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
+        PartDefinition cube_r09 = bone.addOrReplaceChild("cube_r09", CubeListBuilder.create().texOffs(83, 93).addBox(8.0F, -34.0F, 25.0F, 8.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))
                 .texOffs(0, 94).addBox(9.0F, -37.0F, 25.0F, 8.0F, 5.0F, 5.0F, new CubeDeformation(0.0F))
                 .texOffs(142, 84).addBox(9.0F, -40.0F, 19.0F, 3.0F, 3.0F, 3.0F, new CubeDeformation(0.0F))
                 .texOffs(122, 191).addBox(13.0F, -41.0F, 19.0F, 3.0F, 4.0F, 6.0F, new CubeDeformation(0.0F))

@@ -117,9 +117,9 @@
           "var.dt": "0.48 * min(var.jaw, 0) + 0.3 * max(var.jaw, 0)",
           "var.db": "0.48 * min(var.jaw, 0) + 0.45 * max(var.jaw, 0)",
           "topjaw_r1.rx": "-0.48 - var.dt",
-          "cube_r2.rx": "-0.48 - var.dt",
+          "cube_r02.rx": "-0.48 - var.dt",
           "bottomjaw_r1.rx": "0.48 + var.db",
-          "cube_r1.rx": "0.48 + var.db",
+          "cube_r01.rx": "0.48 + var.db",
           "rightcheek.rx": "var.db - 0.5 * (var.dt + var.db)",
           "rightcheek.ty": "1 + 2 * cos(var.db) - -3 * sin(var.db)",
           "rightcheek.tz": "-1 + 2 * sin(var.db) + -3 * cos(var.db)",
@@ -142,32 +142,32 @@
           "tounge.tz": "-1 + 1 * sin(var.db) + -7 * cos(var.db) - var.tslide",
           "var.ta0": "var.tamp * sin(var.tph - 0) + 0.05 * var.gait * sin(var.p * 2 - 1.2 - 0.0) - 0.15 * var.flick - 0.12 * var.lash - 0.1 * var.air + 0.2 * var.dead - 0.5 * max(var.db, 0) - 0.15 * var.agg + 0.1 * var.spasm",
           "var.tb0": "1.2 * var.tamp * sin(var.tph * 0.8 + 1.3 - 0.0) - 0.12 * var.gait * sin(var.p - 1 - 0.0) - 0.5 * var.twist",
-          "cube_r9.tx": "0",
-          "cube_r9.ty": "-1",
-          "cube_r9.tz": "7",
-          "cube_r9.rx": "0.1772 + var.ta0",
-          "cube_r9.ry": "0.1719 + var.tb0",
-          "cube_r9.sz": "(1 + 0.5 * (var.tk - 1))",
+          "cube_r09.tx": "0",
+          "cube_r09.ty": "-1",
+          "cube_r09.tz": "7",
+          "cube_r09.rx": "0.1772 + var.ta0",
+          "cube_r09.ry": "0.1719 + var.tb0",
+          "cube_r09.sz": "(1 + 0.5 * (var.tk - 1))",
           "var.ta1": "var.ta0 + var.tamp * sin(var.tph - 1) + 0.05 * var.gait * sin(var.p * 2 - 1.2 - 0.6) - 0.25 * var.flick - 0.12 * var.lash - 0.1 * var.air + 0.2 * var.dead + 0.1 * var.spasm",
           "var.tb1": "var.tb0 + 1.2 * var.tamp * sin(var.tph * 0.8 + 1.3 - 1.1) - 0.12 * var.gait * sin(var.p - 1 - 0.8) - 0.5 * var.twist",
           "var.y1": "(1 + 0.5 * (var.tk - 1)) * (1 * cos(var.ta0) - -5 * sin(var.ta0))",
           "var.z1": "(1 + 0.5 * (var.tk - 1)) * (1 * sin(var.ta0) + -5 * cos(var.ta0))",
-          "cube_r8.tx": "cube_r9.tx + (1 + 0.5 * (var.tk - 1)) * -1 * cos(var.tb0) + var.z1 * sin(var.tb0)",
-          "cube_r8.ty": "cube_r9.ty + var.y1",
-          "cube_r8.tz": "cube_r9.tz - (1 + 0.5 * (var.tk - 1)) * -1 * sin(var.tb0) + var.z1 * cos(var.tb0)",
-          "cube_r8.rx": "0.3917 + var.ta1",
-          "cube_r8.ry": "-0.3564 + var.tb1",
-          "cube_r8.sz": "var.tk",
+          "cube_r08.tx": "cube_r09.tx + (1 + 0.5 * (var.tk - 1)) * -1 * cos(var.tb0) + var.z1 * sin(var.tb0)",
+          "cube_r08.ty": "cube_r09.ty + var.y1",
+          "cube_r08.tz": "cube_r09.tz - (1 + 0.5 * (var.tk - 1)) * -1 * sin(var.tb0) + var.z1 * cos(var.tb0)",
+          "cube_r08.rx": "0.3917 + var.ta1",
+          "cube_r08.ry": "-0.3564 + var.tb1",
+          "cube_r08.sz": "var.tk",
           "var.ta2": "var.ta1 + var.tamp * sin(var.tph - 2) + 0.05 * var.gait * sin(var.p * 2 - 1.2 - 1.2) - 0.35 * var.flick - 0.12 * var.lash - 0.1 * var.air + 0.2 * var.dead + 0.1 * var.spasm",
           "var.tb2": "var.tb1 + 1.2 * var.tamp * sin(var.tph * 0.8 + 1.3 - 2.2) - 0.12 * var.gait * sin(var.p - 1 - 1.6) - 0.5 * var.twist",
           "var.y2": "var.tk * (0 * cos(var.ta1) - -2 * sin(var.ta1))",
           "var.z2": "var.tk * (0 * sin(var.ta1) + -2 * cos(var.ta1))",
-          "cube_r7.tx": "cube_r8.tx + var.tk * 1 * cos(var.tb1) + var.z2 * sin(var.tb1)",
-          "cube_r7.ty": "cube_r8.ty + var.y2",
-          "cube_r7.tz": "cube_r8.tz - var.tk * 1 * sin(var.tb1) + var.z2 * cos(var.tb1)",
-          "cube_r7.rx": "0.6988 + var.ta2",
-          "cube_r7.ry": "0.0859 + var.tb2",
-          "cube_r7.sz": "var.tk",
+          "cube_r07.tx": "cube_r08.tx + var.tk * 1 * cos(var.tb1) + var.z2 * sin(var.tb1)",
+          "cube_r07.ty": "cube_r08.ty + var.y2",
+          "cube_r07.tz": "cube_r08.tz - var.tk * 1 * sin(var.tb1) + var.z2 * cos(var.tb1)",
+          "cube_r07.rx": "0.6988 + var.ta2",
+          "cube_r07.ry": "0.0859 + var.tb2",
+          "cube_r07.sz": "var.tk",
           "var.aq_right_arm": "var.p + 0",
           "var.lift_right_arm": "max(-sin(var.aq_right_arm), 0) * max(-sin(var.aq_right_arm), 0) * var.gait",
           "var.cw_right_arm": "clamp(var.side * -1, 0, 1)",
@@ -246,8 +246,8 @@
       ]
     },
     {
-      "part": "cube_r4",
-      "id": "01_cube_r4",
+      "part": "cube_r04",
+      "id": "01_cube_r04",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -300,8 +300,8 @@
       ]
     },
     {
-      "part": "cube_r5",
-      "id": "03_cube_r5",
+      "part": "cube_r05",
+      "id": "03_cube_r05",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -349,8 +349,8 @@
       ]
     },
     {
-      "part": "cube_r6",
-      "id": "05_cube_r6",
+      "part": "cube_r06",
+      "id": "05_cube_r06",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -403,8 +403,8 @@
       ]
     },
     {
-      "part": "cube_r7",
-      "id": "07_cube_r7",
+      "part": "cube_r07",
+      "id": "07_cube_r07",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -479,8 +479,8 @@
       ]
     },
     {
-      "part": "cube_r1",
-      "id": "10_cube_r1",
+      "part": "cube_r01",
+      "id": "10_cube_r01",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -556,8 +556,8 @@
       ]
     },
     {
-      "part": "cube_r2",
-      "id": "12_cube_r2",
+      "part": "cube_r02",
+      "id": "12_cube_r02",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -624,8 +624,8 @@
       ]
     },
     {
-      "part": "cube_r3",
-      "id": "14_cube_r3",
+      "part": "cube_r03",
+      "id": "14_cube_r03",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -673,8 +673,8 @@
       ]
     },
     {
-      "part": "cube_r8",
-      "id": "16_cube_r8",
+      "part": "cube_r08",
+      "id": "16_cube_r08",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -700,8 +700,8 @@
       ]
     },
     {
-      "part": "cube_r9",
-      "id": "17_cube_r9",
+      "part": "cube_r09",
+      "id": "17_cube_r09",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
