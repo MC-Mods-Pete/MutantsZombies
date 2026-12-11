@@ -9,7 +9,9 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.petemc.mutantszombies.MutantsZombies;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @EventBusSubscriber(modid = MutantsZombies.MOD_ID, bus = EventBusSubscriber.Bus.MOD)
 public class Config
@@ -144,6 +146,19 @@ public class Config
             .comment("If true, Zombie Brutes will charge at their target from a distance | default: true")
             .define("zombieBrutesCharge", true);
 
+    /** Our mobs by their id without "mutantszombies:", for the list options. */
+    public static final List<String> MOB_IDS = List.of("blister_zombie", "crawler", "mutant_brute", "mutant_zombie",
+            "rotten_mutant", "spitter", "split_head_zombie", "zombie_brute");
+
+    private static final ModConfigSpec.ConfigValue<List<? extends String>> NO_RAGDOLL_MOBS = BUILDER_SERVER
+            .comment("Only with the mod Sable: Ragdolls: these mobs die normally instead of falling as a ragdoll.",
+                    "Mob names: " + String.join(", ", MOB_IDS) + ".",
+                    "The Mutant Brute is made of many parts and rolls around a lot as a ragdoll. Without Entity Model Features",
+                    "(or with the built-in animation pack turned off) the other big mobs do too, add them here if that bothers you.",
+                    "| default: [\"mutant_brute\"]")
+            .defineListAllowEmpty("noRagdollMobs", List.of("mutant_brute"), () -> "mutant_brute",
+                    o -> o instanceof String name && MOB_IDS.contains(name));
+
     public static final ModConfigSpec SPEC_SERVER = BUILDER_SERVER.build();
 
     private static boolean blisterZombiesSpawnNaturally = true;
@@ -158,6 +173,12 @@ public class Config
     private static boolean zombieBrutesBreakLogsAndLeavesAroundThem = false;
     private static boolean mutantBrutesBreakLogsAndLeavesAroundThem = false;
     private static boolean zombieBrutesCharge = true;
+    private static Set<String> noRagdollMobs = Set.of("mutant_brute");
+
+    /** Mobs (ids without namespace) that do not become Sable: Ragdolls ragdolls. */
+    public static Set<String> getNoRagdollMobs() {
+        return noRagdollMobs;
+    }
 
     @SubscribeEvent
     static void onLoad(final ModConfigEvent event)
@@ -176,6 +197,7 @@ public class Config
             zombieBrutesBreakLogsAndLeavesAroundThem = ZOMBIE_BRUTES_BREAK_LOGS_AND_LEAVES.get();
             mutantBrutesBreakLogsAndLeavesAroundThem = MUTANT_BRUTES_BREAK_LOGS_AND_LEAVES.get();
             zombieBrutesCharge = ZOMBIE_BRUTES_CHARGE.get();
+            noRagdollMobs = Set.copyOf(NO_RAGDOLL_MOBS.get());
         }
     }
 }

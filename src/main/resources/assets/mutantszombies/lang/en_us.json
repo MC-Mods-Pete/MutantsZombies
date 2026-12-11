@@ -36,6 +36,7 @@
   "mutantszombies.configuration.zombieBrutesBreakLogsAndLeavesAroundThem": "Zombie Brutes break leaves and logs",
   "mutantszombies.configuration.mutantBrutesBreakLogsAndLeavesAroundThem": "Mutant Brutes break leaves and logs",
   "mutantszombies.configuration.zombieBrutesCharge": "Zombie Brutes charge",
+  "mutantszombies.configuration.noRagdollMobs": "No ragdolls (Sable: Ragdolls)",
   "mutantszombies.configuration.blisterZombiesSpawnWeight": "Blister Zombie spawn weight",
   "mutantszombies.configuration.crawlersSpawnWeight": "Crawler spawn weight",
   "mutantszombies.configuration.spittersSpawnWeight": "Spitter spawn weight",

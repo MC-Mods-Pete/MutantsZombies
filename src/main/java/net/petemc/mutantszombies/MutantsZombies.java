@@ -15,6 +15,7 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.ModContainer;
 import net.petemc.mutantszombies.client.BuiltinPacks;
+import net.petemc.mutantszombies.compat.SableRagdolls;
 import net.petemc.mutantszombies.config.ClientConfig;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.entity.*;
@@ -43,6 +44,7 @@ public class MutantsZombies
         ModSounds.register(modEventBus);
         ModBiomeModifiers.register(modEventBus);
         NeoForge.EVENT_BUS.addListener(VillagerFear::onEntityJoinLevel);
+        SableRagdolls.register();
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
