@@ -3,6 +3,10 @@
 	"minVersion": "0.8",
 	"package": "net.petemc.mutantszombies.mixin",
 	"compatibilityLevel": "JAVA_17",
+	"mixins": [
+		"VillagerHostilesSensorMixin",
+		"WanderingTraderMixin"
+	],
 	"client": [
 		"client.OptionsMixin"
 	],
