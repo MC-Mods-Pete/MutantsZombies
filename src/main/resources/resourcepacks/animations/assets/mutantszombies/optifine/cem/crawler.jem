@@ -241,12 +241,6 @@
       ]
     },
     {
-      "part": "right_arm",
-      "id": "right_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r4",
       "id": "cube_r4",
       "attach": false,
@@ -619,12 +613,6 @@
       ]
     },
     {
-      "part": "head",
-      "id": "head",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r8",
       "id": "cube_r8",
       "attach": false,
@@ -669,42 +657,6 @@
       ]
     },
     {
-      "part": "left_arm",
-      "id": "left_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "right_leg",
-      "id": "right_leg",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "rightcheek",
-      "id": "rightcheek",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "root",
-      "id": "root",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "leftcheek",
-      "id": "leftcheek",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "teeth",
-      "id": "teeth",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "topjaw_r1",
       "id": "topjaw_r1",
       "attach": false,
@@ -727,24 +679,6 @@
       ]
     },
     {
-      "part": "topteeth",
-      "id": "topteeth",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "left_leg",
-      "id": "left_leg",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "torso",
-      "id": "torso",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "bottomjaw_r1",
       "id": "bottomjaw_r1",
       "attach": false,
@@ -765,18 +699,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "bottomteeth",
-      "id": "bottomteeth",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "tounge",
-      "id": "tounge",
-      "attach": false,
-      "invertAxis": "xy"
     }
   ],
   "textureSize": [

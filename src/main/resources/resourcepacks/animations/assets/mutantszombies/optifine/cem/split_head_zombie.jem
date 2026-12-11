@@ -1627,48 +1627,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "root",
-      "id": "root",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "torso",
-      "id": "torso",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "leftleg",
-      "id": "leftleg",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "bone4",
-      "id": "bone4",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "bone3",
-      "id": "bone3",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "head1",
-      "id": "head1",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "head2",
-      "id": "head2",
-      "attach": false,
-      "invertAxis": "xy"
     }
   ],
   "textureSize": [

@@ -1,13 +1,25 @@
 {
   "models": [
     {
-      "part": "right_arm",
-      "id": "right_arm",
+      "part": "left_leg",
+      "id": "left_leg",
       "attach": false,
       "invertAxis": "xy",
-      "textureSize": [
-        128,
-        128
+      "boxes": [
+        {
+          "textureOffset": [
+            98,
+            99
+          ],
+          "coordinates": [
+            -3.0,
+            -13.0,
+            -3.0,
+            5.0,
+            2.0,
+            6.0
+          ]
+        }
       ],
       "animations": [
         {
@@ -70,28 +82,6 @@
           "left_arm.rz": "-1 * ((0.04 + 0.02 * var.breath + 0.08 * abs(sin(var.ls)) * var.spd) * (1 - var.w) + var.atk_rz * var.w + 0.25 * var.wu + 0.15 * var.ru) + var.roll",
           "right_leg.rx": "cos(var.ls) * 0.7 * var.spd - 0.15 * var.slam + (0.2 + 0.3 * sin(age * 0.55)) * var.wu + 0.15 * var.sway",
           "left_leg.rx": "-cos(var.ls) * 0.7 * var.spd - 0.15 * var.slam - 0.15 * var.wu - 0.15 * var.sway"
-        }
-      ]
-    },
-    {
-      "part": "left_leg",
-      "id": "left_leg",
-      "attach": false,
-      "invertAxis": "xy",
-      "boxes": [
-        {
-          "textureOffset": [
-            98,
-            99
-          ],
-          "coordinates": [
-            -3.0,
-            -13.0,
-            -3.0,
-            5.0,
-            2.0,
-            6.0
-          ]
         }
       ]
     },
@@ -344,12 +334,6 @@
       ]
     },
     {
-      "part": "left_arm",
-      "id": "left_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "right_leg",
       "id": "right_leg",
       "attach": false,
@@ -370,12 +354,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "root",
-      "id": "root",
-      "attach": false,
-      "invertAxis": "xy"
     }
   ],
   "textureSize": [

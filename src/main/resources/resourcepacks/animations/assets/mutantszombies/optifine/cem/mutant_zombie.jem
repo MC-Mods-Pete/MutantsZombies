@@ -214,12 +214,6 @@
       ]
     },
     {
-      "part": "root",
-      "id": "root",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "teeth",
       "id": "teeth",
       "attach": false,

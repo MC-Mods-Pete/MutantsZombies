@@ -155,18 +155,6 @@
       ]
     },
     {
-      "part": "right_arm",
-      "id": "right_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "left_arm2",
-      "id": "left_arm2",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r4",
       "id": "cube_r4",
       "attach": false,
@@ -847,12 +835,6 @@
       ]
     },
     {
-      "part": "head",
-      "id": "head",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "lfarmblister4",
       "id": "lfarmblister4",
       "attach": false,
@@ -1271,12 +1253,6 @@
       ]
     },
     {
-      "part": "left_arm",
-      "id": "left_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "right_leg",
       "id": "right_leg",
       "attach": false,
@@ -1297,12 +1273,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "root",
-      "id": "root",
-      "attach": false,
-      "invertAxis": "xy"
     },
     {
       "part": "lfarmblister2",
@@ -1627,18 +1597,6 @@
       ]
     },
     {
-      "part": "blisterhead",
-      "id": "blisterhead",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "bone",
-      "id": "bone",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r22",
       "id": "cube_r22",
       "attach": false,
@@ -1889,12 +1847,6 @@
       ]
     },
     {
-      "part": "blisterarm",
-      "id": "blisterarm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "bone3",
       "id": "bone3",
       "attach": false,
@@ -1929,12 +1881,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "bone2",
-      "id": "bone2",
-      "attach": false,
-      "invertAxis": "xy"
     },
     {
       "part": "blisterleg",

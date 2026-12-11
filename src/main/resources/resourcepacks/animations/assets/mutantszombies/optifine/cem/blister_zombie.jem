@@ -112,12 +112,6 @@
       ]
     },
     {
-      "part": "right_arm",
-      "id": "right_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r4",
       "id": "cube_r4",
       "attach": false,
@@ -448,12 +442,6 @@
       ]
     },
     {
-      "part": "head",
-      "id": "head",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r8",
       "id": "cube_r8",
       "attach": false,
@@ -520,30 +508,6 @@
       ]
     },
     {
-      "part": "left_arm",
-      "id": "left_arm",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "right_leg",
-      "id": "right_leg",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "root",
-      "id": "root",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
-      "part": "backplates",
-      "id": "backplates",
-      "attach": false,
-      "invertAxis": "xy"
-    },
-    {
       "part": "cube_r20",
       "id": "cube_r20",
       "attach": false,
@@ -564,12 +528,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "faceplates",
-      "id": "faceplates",
-      "attach": false,
-      "invertAxis": "xy"
     },
     {
       "part": "cube_r21",
@@ -614,12 +572,6 @@
           ]
         }
       ]
-    },
-    {
-      "part": "torso",
-      "id": "torso",
-      "attach": false,
-      "invertAxis": "xy"
     },
     {
       "part": "sidegrips",
