@@ -151,7 +151,7 @@ public class Config
             "rotten_mutant", "spitter", "split_head_zombie", "zombie_brute");
 
     private static final ModConfigSpec.ConfigValue<List<? extends String>> NO_RAGDOLL_MOBS = BUILDER_SERVER
-            .comment("Only with the mod Sable: Ragdolls: these mobs die normally instead of falling as a ragdoll.",
+            .comment("Only when using the mod Sable: Ragdolls: these mobs die normally instead of falling as a ragdoll.",
                     "Mob names: " + String.join(", ", MOB_IDS) + ".",
                     "The Mutant Brute is made of many parts and rolls around a lot as a ragdoll. Without Entity Model Features",
                     "(or with the built-in animation pack turned off) the other big mobs do too, add them here if that bothers you.",
