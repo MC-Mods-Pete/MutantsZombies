@@ -5,11 +5,6 @@
       "id": "right_arm",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        -20.0,
-        -35.0,
-        7.0
-      ],
       "textureSize": [
         128,
         128
@@ -83,11 +78,6 @@
       "id": "left_leg",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        5.0,
-        -13.0,
-        1.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -95,9 +85,9 @@
             99
           ],
           "coordinates": [
-            -8.0,
-            0.0,
-            -4.0,
+            -3.0,
+            -13.0,
+            -3.0,
             5.0,
             2.0,
             6.0
@@ -146,11 +136,6 @@
       "id": "cube_r4",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -35.0,
-        7.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -159,8 +144,8 @@
           ],
           "coordinates": [
             -23.0,
-            17.0,
-            -10.0,
+            -18.0,
+            -3.0,
             10.0,
             18.0,
             10.0
@@ -173,11 +158,6 @@
       "id": "cube_r5",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        0.0,
-        4.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -187,7 +167,7 @@
           "coordinates": [
             -8.0,
             0.0,
-            -3.0,
+            1.0,
             5.0,
             7.0,
             5.0
@@ -200,11 +180,6 @@
       "id": "cube_r6",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        6.0,
-        -12.0,
-        1.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -212,9 +187,9 @@
             0
           ],
           "coordinates": [
-            -9.0,
-            5.6533,
-            -4.2527,
+            -3.0,
+            -6.3467,
+            -3.2527,
             7.0,
             12.0,
             7.0
@@ -227,11 +202,6 @@
       "id": "cube_r7",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        0.0,
-        5.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -241,7 +211,7 @@
           "coordinates": [
             2.0,
             6.0,
-            -9.0,
+            -4.0,
             7.0,
             12.0,
             7.0
@@ -254,11 +224,6 @@
       "id": "cube_r1",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -35.0,
-        7.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -267,8 +232,8 @@
           ],
           "coordinates": [
             15.0,
-            7.0,
-            -2.0,
+            -28.0,
+            5.0,
             8.0,
             14.0,
             8.0
@@ -281,11 +246,6 @@
       "id": "cube_r2",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        -20.0,
-        -35.0,
-        7.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -293,9 +253,9 @@
             77
           ],
           "coordinates": [
-            14.0,
-            17.0,
-            -10.0,
+            -6.0,
+            -18.0,
+            -3.0,
             10.0,
             18.0,
             10.0
@@ -308,11 +268,6 @@
       "id": "cube_r3",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -35.0,
-        7.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -321,8 +276,8 @@
           ],
           "coordinates": [
             -22.0,
-            7.0,
-            -2.0,
+            -28.0,
+            5.0,
             8.0,
             14.0,
             8.0
@@ -335,11 +290,6 @@
       "id": "head",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -39.0,
-        17.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -348,8 +298,8 @@
           ],
           "coordinates": [
             -5.0,
-            34.0,
-            -24.0,
+            -5.0,
+            -7.0,
             11.0,
             9.0,
             12.0
@@ -362,8 +312,8 @@
           ],
           "coordinates": [
             -4.0,
-            32.0,
-            -23.0,
+            -7.0,
+            -6.0,
             9.0,
             3.0,
             11.0
@@ -376,11 +326,6 @@
       "id": "cube_r8",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        0.0,
-        5.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -390,7 +335,7 @@
           "coordinates": [
             3.0,
             0.0,
-            -4.0,
+            1.0,
             5.0,
             7.0,
             5.0
@@ -402,23 +347,13 @@
       "part": "left_arm",
       "id": "left_arm",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        19.0,
-        -35.0,
-        7.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "right_leg",
       "id": "right_leg",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        -6.0,
-        -13.0,
-        2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -426,9 +361,9 @@
             19
           ],
           "coordinates": [
-            3.0,
-            0.0,
-            -5.0,
+            -3.0,
+            -13.0,
+            -3.0,
             5.0,
             2.0,
             6.0
@@ -440,12 +375,7 @@
       "part": "root",
       "id": "root",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -24.0,
-        0.0
-      ]
+      "invertAxis": "xy"
     }
   ],
   "textureSize": [

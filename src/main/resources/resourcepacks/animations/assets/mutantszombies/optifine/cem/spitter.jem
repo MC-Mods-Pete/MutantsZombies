@@ -5,11 +5,6 @@
       "id": "cube_r10",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.8288002,
-        1.9819002
-      ],
       "textureSize": [
         256,
         256
@@ -21,9 +16,9 @@
             23
           ],
           "coordinates": [
-            15.585899,
-            14.0772,
-            -8.1603,
+            15.5859,
+            15.906,
+            -6.1784,
             8.0,
             2.0,
             8.0
@@ -227,23 +222,13 @@
       "part": "right_arm",
       "id": "right_arm",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        -13.0,
-        -29.0,
-        -5.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "cube_r15",
       "id": "cube_r15",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -252,8 +237,8 @@
           ],
           "coordinates": [
             -13.0,
-            7.0636997,
-            -8.3502,
+            8.0637,
+            -10.3502,
             26.0,
             5.0,
             23.0
@@ -266,11 +251,6 @@
       "id": "cube_r4",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -279,8 +259,8 @@
           ],
           "coordinates": [
             -7.057,
-            13.262899,
-            19.5242,
+            14.2629,
+            17.5242,
             8.0,
             6.0,
             8.0
@@ -293,11 +273,6 @@
       "id": "cube_r16",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -306,8 +281,8 @@
           ],
           "coordinates": [
             -14.0,
-            8.9429,
-            -6.6927004,
+            9.9429,
+            -8.6927,
             28.0,
             16.0,
             24.0
@@ -320,11 +295,6 @@
       "id": "cube_r5",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -333,8 +303,8 @@
           ],
           "coordinates": [
             -4.0,
-            29.000599,
-            13.6916,
+            30.0006,
+            11.6916,
             8.0,
             6.0,
             8.000001
@@ -347,11 +317,6 @@
       "id": "cube_r17",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -360,8 +325,8 @@
           ],
           "coordinates": [
             -12.0,
-            22.9982,
-            -1.8529,
+            23.9982,
+            -3.8529,
             23.0,
             8.0,
             19.0
@@ -374,11 +339,6 @@
       "id": "cube_r6",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -387,8 +347,8 @@
           ],
           "coordinates": [
             -4.0,
-            28.2629,
-            9.759,
+            29.2629,
+            7.759,
             8.0,
             2.0,
             8.0
@@ -401,11 +361,6 @@
       "id": "cube_r18",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        -2.0839996,
-        -0.5701008,
-        6.9257
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -413,9 +368,9 @@
             40
           ],
           "coordinates": [
-            -6.34,
-            28.362299,
-            -14.861601,
+            -8.424,
+            27.7922,
+            -7.9359,
             15.799999,
             6.0,
             7.0
@@ -428,11 +383,6 @@
       "id": "cube_r7",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -440,9 +390,9 @@
             64
           ],
           "coordinates": [
-            -3.5763001,
-            14.0446,
-            11.0093,
+            -3.5763,
+            15.0446,
+            9.0093,
             8.0,
             2.0,
             8.0
@@ -455,11 +405,6 @@
       "id": "cube_r11",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -468,8 +413,8 @@
           ],
           "coordinates": [
             6.6813,
-            13.8139,
-            21.5135,
+            14.8139,
+            19.5135,
             8.0,
             7.0,
             2.0
@@ -482,11 +427,6 @@
       "id": "cube_r1",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -495,8 +435,8 @@
           ],
           "coordinates": [
             -3.6489,
-            19.6056,
-            9.8459,
+            20.6056,
+            7.8459,
             8.0,
             2.0,
             7.9999995
@@ -509,11 +449,6 @@
       "id": "cube_r12",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -522,8 +457,8 @@
           ],
           "coordinates": [
             6.6813,
-            19.7175,
-            16.6915,
+            20.7175,
+            14.6915,
             8.0,
             8.0,
             6.0
@@ -536,11 +471,6 @@
       "id": "cube_r13",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -548,9 +478,9 @@
             54
           ],
           "coordinates": [
-            0.9695997,
-            14.4786,
-            -4.9687,
+            0.9696,
+            15.4786,
+            -6.9687,
             8.0,
             2.0,
             8.0
@@ -563,11 +493,6 @@
       "id": "cube_r2",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -576,8 +501,8 @@
           ],
           "coordinates": [
             -6.1205,
-            9.262899,
-            21.5477,
+            10.2629,
+            19.5477,
             8.0,
             6.0,
             8.0
@@ -590,11 +515,6 @@
       "id": "cube_r14",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -603,8 +523,8 @@
           ],
           "coordinates": [
             8.9424,
-            12.5751,
-            -4.9687,
+            13.5751,
+            -6.9687,
             8.0,
             6.0,
             8.0
@@ -617,11 +537,6 @@
       "id": "cube_r3",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -630,8 +545,8 @@
           ],
           "coordinates": [
             -6.0444,
-            21.2196,
-            7.3173,
+            22.2196,
+            5.3173,
             8.0,
             2.0,
             8.0
@@ -644,11 +559,6 @@
       "id": "cube_r19",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        -2.0839996,
-        -0.5701008,
-        6.9257
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -656,9 +566,9 @@
             53
           ],
           "coordinates": [
-            0.8133993,
-            29.365,
-            -12.2521,
+            -1.2706,
+            28.7949,
+            -5.3264,
             11.8,
             4.0,
             4.9
@@ -671,11 +581,6 @@
       "id": "cube_r8",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -683,9 +588,9 @@
             95
           ],
           "coordinates": [
-            -3.5763001,
-            15.198799,
-            13.24,
+            -3.5763,
+            16.1988,
+            11.24,
             8.0,
             6.0,
             8.0
@@ -697,34 +602,19 @@
       "part": "left_arm",
       "id": "left_arm",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        11.0,
-        -28.4,
-        -7.6
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "right_leg",
       "id": "right_leg",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        -10.0,
-        -8.0,
-        0.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "cube_r9",
       "id": "cube_r9",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.8288002,
-        1.9819002
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -733,8 +623,8 @@
           ],
           "coordinates": [
             16.9861,
-            15.9237,
-            -8.1603,
+            17.7525,
+            -6.1784,
             8.0,
             6.0,
             8.0
@@ -746,23 +636,13 @@
       "part": "root",
       "id": "root",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -24.0,
-        0.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "cube_r20",
       "id": "cube_r20",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        5.7723,
-        1.1506996,
-        3.1158004
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -770,9 +650,9 @@
             68
           ],
           "coordinates": [
-            -13.9051,
-            25.787601,
-            -10.9862,
+            -8.1328,
+            26.9383,
+            -7.8704,
             15.8,
             6.0,
             7.0
@@ -785,11 +665,6 @@
       "id": "cube_r21",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        5.7723,
-        1.1506996,
-        3.1158004
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -797,9 +672,9 @@
             14
           ],
           "coordinates": [
-            -16.5579,
-            26.537401,
-            -8.3183,
+            -10.7856,
+            27.6881,
+            -5.2025,
             11.800001,
             4.0,
             4.9
@@ -811,34 +686,19 @@
       "part": "left_leg",
       "id": "left_leg",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        10.0,
-        -8.0,
-        0.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "torso",
       "id": "torso",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -19.0,
-        0.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "cube_r22",
       "id": "cube_r22",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -847,8 +707,8 @@
           ],
           "coordinates": [
             7.0,
-            0.0,
             1.0,
+            -1.0,
             5.0,
             9.0,
             6.0
@@ -861,11 +721,6 @@
       "id": "cube_r23",
       "attach": false,
       "invertAxis": "xy",
-      "translate": [
-        0.0,
-        1.0,
-        -2.0
-      ],
       "boxes": [
         {
           "textureOffset": [
@@ -874,8 +729,8 @@
           ],
           "coordinates": [
             -12.0,
-            0.0,
             1.0,
+            -1.0,
             5.0,
             9.0,
             6.0
@@ -887,78 +742,43 @@
       "part": "head8",
       "id": "head8",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        -8.0,
-        -13.0,
-        -8.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "head2",
       "id": "head2",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        -13.0,
-        -17.0,
-        8.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "head3",
       "id": "head3",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        -1.0,
-        -21.0,
-        10.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "head4",
       "id": "head4",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        0.0,
-        -30.0,
-        -4.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "head5",
       "id": "head5",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        12.0,
-        -14.0,
-        6.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "head6",
       "id": "head6",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        12.0,
-        -19.0,
-        -10.0
-      ]
+      "invertAxis": "xy"
     },
     {
       "part": "head7",
       "id": "head7",
       "attach": false,
-      "invertAxis": "xy",
-      "translate": [
-        -10.0,
-        -28.0,
-        -11.0
-      ]
+      "invertAxis": "xy"
     }
   ],
   "textureSize": [
