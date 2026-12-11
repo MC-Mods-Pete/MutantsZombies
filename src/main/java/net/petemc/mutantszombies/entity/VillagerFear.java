@@ -14,7 +14,7 @@ import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 public final class VillagerFear {
     /** like a zombie */
     public static final float NEAR = 8.0F;
-    /** the big ones, like a ravager or an evoker */
+    /** the big ones and the Spitter (spits from up to 10 blocks), like a ravager or an evoker */
     public static final float FAR = 12.0F;
 
     private VillagerFear() {
@@ -24,12 +24,11 @@ public final class VillagerFear {
     public static float fleeDistance(Entity entity) {
         EntityType<?> type = entity.getType();
         if (type == ModEntities.ZOMBIE_BRUTE.get() || type == ModEntities.MUTANT_BRUTE.get()
-                || type == ModEntities.ROTTEN_MUTANT.get()) {
+                || type == ModEntities.ROTTEN_MUTANT.get() || type == ModEntities.SPITTER.get()) {
             return FAR;
         }
         if (type == ModEntities.BLISTER_ZOMBIE.get() || type == ModEntities.CRAWLER.get()
-                || type == ModEntities.SPITTER.get() || type == ModEntities.SPLIT_HEAD_ZOMBIE.get()
-                || type == ModEntities.MUTANT_ZOMBIE.get()) {
+                || type == ModEntities.SPLIT_HEAD_ZOMBIE.get() || type == ModEntities.MUTANT_ZOMBIE.get()) {
             return NEAR;
         }
         return 0.0F;
