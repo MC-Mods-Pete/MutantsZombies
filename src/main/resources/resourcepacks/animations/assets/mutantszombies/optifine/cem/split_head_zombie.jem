@@ -2,7 +2,7 @@
   "models": [
     {
       "part": "cube_r10",
-      "id": "cube_r10",
+      "id": "00_cube_r10",
       "attach": false,
       "invertAxis": "xy",
       "textureSize": [
@@ -122,7 +122,7 @@
     },
     {
       "part": "cube_r15",
-      "id": "cube_r15",
+      "id": "01_cube_r15",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -144,7 +144,7 @@
     },
     {
       "part": "cube_r4",
-      "id": "cube_r4",
+      "id": "02_cube_r4",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -166,7 +166,7 @@
     },
     {
       "part": "cube_r16",
-      "id": "cube_r16",
+      "id": "03_cube_r16",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -188,7 +188,7 @@
     },
     {
       "part": "cube_r5",
-      "id": "cube_r5",
+      "id": "04_cube_r5",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -434,7 +434,7 @@
     },
     {
       "part": "cube_r17",
-      "id": "cube_r17",
+      "id": "05_cube_r17",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -456,7 +456,7 @@
     },
     {
       "part": "cube_r6",
-      "id": "cube_r6",
+      "id": "06_cube_r6",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -632,7 +632,7 @@
     },
     {
       "part": "cube_r7",
-      "id": "cube_r7",
+      "id": "07_cube_r7",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -794,7 +794,7 @@
     },
     {
       "part": "cube_r11",
-      "id": "cube_r11",
+      "id": "08_cube_r11",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -816,7 +816,7 @@
     },
     {
       "part": "cube_r12",
-      "id": "cube_r12",
+      "id": "09_cube_r12",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -852,7 +852,7 @@
     },
     {
       "part": "cube_r1",
-      "id": "cube_r1",
+      "id": "10_cube_r1",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1056,7 +1056,7 @@
     },
     {
       "part": "cube_r2",
-      "id": "cube_r2",
+      "id": "11_cube_r2",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1260,7 +1260,7 @@
     },
     {
       "part": "cube_r13",
-      "id": "cube_r13",
+      "id": "12_cube_r13",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1282,7 +1282,7 @@
     },
     {
       "part": "cube_r3",
-      "id": "cube_r3",
+      "id": "13_cube_r3",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1486,7 +1486,7 @@
     },
     {
       "part": "cube_r14",
-      "id": "cube_r14",
+      "id": "14_cube_r14",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1508,7 +1508,7 @@
     },
     {
       "part": "cube_r8",
-      "id": "cube_r8",
+      "id": "15_cube_r8",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1586,7 +1586,7 @@
     },
     {
       "part": "rightleg",
-      "id": "rightleg",
+      "id": "16_rightleg",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -1608,7 +1608,7 @@
     },
     {
       "part": "cube_r9",
-      "id": "cube_r9",
+      "id": "17_cube_r9",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [

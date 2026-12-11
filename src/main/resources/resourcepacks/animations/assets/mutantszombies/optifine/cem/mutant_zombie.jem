@@ -2,7 +2,7 @@
   "models": [
     {
       "part": "head",
-      "id": "head",
+      "id": "00_head",
       "attach": false,
       "invertAxis": "xy",
       "textureSize": [
@@ -89,7 +89,7 @@
     },
     {
       "part": "right_arm",
-      "id": "right_arm",
+      "id": "01_right_arm",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -111,7 +111,7 @@
     },
     {
       "part": "left_leg",
-      "id": "left_leg",
+      "id": "02_left_leg",
       "attach": false,
       "invertAxis": "xy",
       "mirrorTexture": "u",
@@ -134,7 +134,7 @@
     },
     {
       "part": "torso",
-      "id": "torso",
+      "id": "03_torso",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -170,7 +170,7 @@
     },
     {
       "part": "left_arm",
-      "id": "left_arm",
+      "id": "04_left_arm",
       "attach": false,
       "invertAxis": "xy",
       "mirrorTexture": "u",
@@ -193,7 +193,7 @@
     },
     {
       "part": "right_leg",
-      "id": "right_leg",
+      "id": "05_right_leg",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -215,7 +215,7 @@
     },
     {
       "part": "teeth",
-      "id": "teeth",
+      "id": "06_teeth",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
@@ -279,7 +279,7 @@
     },
     {
       "part": "cube_r1",
-      "id": "cube_r1",
+      "id": "07_cube_r1",
       "attach": false,
       "invertAxis": "xy",
       "boxes": [
