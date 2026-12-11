@@ -42,6 +42,7 @@ public class MutantsZombies
         ModEntities.register(modEventBus);
         ModSounds.register(modEventBus);
         ModBiomeModifiers.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(VillagerFear::onEntityJoinLevel);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
