@@ -1,6 +1,20 @@
 Mutants and Zombies Changelog
 =============================
 
+2.1.0-NeoForge-mc1.21.1
+-----------------------
+New
+ - Server config option noRagdollMobs: the listed mobs die normally instead of becoming ragdolls with the mod Sable: Ragdolls (default: Mutant Brute)
+Fixes
+ - Spitters no longer search a new path in every tick, which slowed down servers with many Spitters
+ - The Spitter plays its spit sound when it spits instead of gurgling before it
+ - Villagers and wandering traders now flee from all mobs of this mod: 12 blocks from Zombie Brutes, Mutant Brutes, Rotten Mutants and Spitters, 8 blocks from the others
+ - Dead mobs and mobs with NoAI no longer break trees (for example together with ragdoll mods)
+ - Sable: Ragdolls: ragdolls of these mobs no longer fly apart and no longer show light blue blocks, extra limbs or doubled parts
+Changes
+ - Split Head Zombie: more varied gurgle sounds. Spitter: burps now and then, new spit sound
+ - Some model parts were renamed (cube_r1 to cube_r9 are now cube_r01 to cube_r09). EMF/ETF resource packs that change these parts need an update
+
 2.0.0-NeoForge-mc1.21.1
 -----------------------
 New
