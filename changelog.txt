@@ -1,0 +1,35 @@
+Mutants and Zombies Changelog
+=============================
+
+2.1.0-Fabric-mc1.21.1
+---------------------
+New
+ - New mob: Mutant Zombie
+ - Crawlers climb walls and ceilings (requires the Advanced Wall Climber API 1.0.3 or newer)
+ - Built-in animation pack for Entity Model Features (EMF): new walk, attack and idle animations for all mobs. It is turned on at the first start and can be turned off in the resource pack screen. Without EMF the mobs keep their normal animations
+ - Zombie Brute: charge attack that knocks you back and disables a raised shield. If it runs into a wall, it is stunned for a few seconds. Can be turned off in the config (zombieBrutesCharge)
+ - Mutant Brute: heavy smash that also hits up to 3 other mobs or players near the impact
+ - Spitter: spits from a distance and fights in melee when you get close
+ - Blister Zombie: irregular head twitch with clicking sounds
+ - All mobs now drop items (vanilla items only, rare drops when killed by a player)
+ - Spawn weight for every mob in the config
+ - Glowing eyes without OptiFine or ETF
+Fixes
+ - Mobs deal their melee damage when the attack animation hits, not when the swing starts
+ - Melee reach matches the size of the models
+ - Hitbox heights of the Mutant Brute, Spitter, Split Head Zombie and Blister Zombie match their models
+ - Spitter poison is only applied on real hits, not when the attack is blocked
+ - Mobs alert others of their kind when attacked, the Split Head Zombie targets players first
+ - Tree breaking respects the mobGriefing gamerule and no longer breaks blocks below the mob
+ - Mobs are no longer immune to the wither effect
+ - Missing sound subtitles
+ - Changes in the config screen apply without a restart (spawn settings still need a world restart)
+ - Villagers and wandering traders now flee from all mobs of this mod: 12 blocks from Zombie Brutes, Mutant Brutes, Rotten Mutants and Spitters, 8 blocks from the others
+ - Dead mobs and mobs with NoAI no longer break trees (for example together with ragdoll mods)
+Changes
+ - Now for Minecraft 1.21.1 only
+ - Requires Fabric Loader 0.16.14 or newer and the Advanced Wall Climber API 1.0.3 or newer
+ - Spawns rebalanced: more Crawlers in bigger groups, Spitters and Zombie Brutes alone, smaller Rotten Mutant groups
+ - Rotten Mutant: slower, heavier swipe that deals more damage
+ - Split Head Zombie: more varied gurgle sounds. Spitter: burps now and then
+ - Model layers are now named mutantszombies:<mob>#main. EMF/ETF resource packs made for older versions of this mod no longer apply
