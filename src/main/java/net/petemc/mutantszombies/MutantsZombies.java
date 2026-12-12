@@ -8,6 +8,7 @@ import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.ModContainer;
+import net.neoforged.neoforge.common.NeoForge;
 import net.petemc.mutantszombies.config.Config;
 import net.petemc.mutantszombies.entity.*;
 import net.petemc.mutantszombies.item.ModItems;
@@ -34,6 +35,7 @@ public class MutantsZombies
         ModEntities.register(modEventBus);
         ModSounds.register(modEventBus);
         ModBiomeModifiers.register(modEventBus);
+        NeoForge.EVENT_BUS.addListener(VillagerFear::onEntityJoinLevel);
 
         // Register the item to a creative tab
         modEventBus.addListener(this::addCreative);
