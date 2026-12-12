@@ -22,10 +22,10 @@ public final class TreeBreaker {
 
     /**
      * Breaks all logs and leaves in a box around the mob, from its feet up to {@code height} blocks above.
-     * Does nothing on the client or if mob griefing is disabled (gamerule / Forge event).
+     * Does nothing on the client, if mob griefing is disabled (gamerule / Forge event) or if the mob may not act (see {@link #canBreak}).
      */
     public static void breakLogsAndLeavesAround(Mob mob, int horizontalRadius, int height) {
-        if (!(mob.level() instanceof ServerLevel level) || !EventHooks.canEntityGrief(level, mob)) {
+        if (!(mob.level() instanceof ServerLevel level) || !canBreak(mob) || !EventHooks.canEntityGrief(level, mob)) {
             return;
         }
         BlockPos feet = mob.blockPosition();
@@ -42,7 +42,7 @@ public final class TreeBreaker {
      * the way (or griefing is off), nothing is broken then.
      */
     public static boolean breakThrough(Mob mob, AABB box) {
-        if (!(mob.level() instanceof ServerLevel level) || !EventHooks.canEntityGrief(level, mob)) {
+        if (!(mob.level() instanceof ServerLevel level) || !canBreak(mob) || !EventHooks.canEntityGrief(level, mob)) {
             return false;
         }
         List<BlockPos> blocking = new ArrayList<>();
@@ -61,6 +61,15 @@ public final class TreeBreaker {
             breakIfLogOrLeaves(level, pos, mob);
         }
         return !blocking.isEmpty();
+    }
+
+    /**
+     * Dead mobs and mobs without AI break nothing. tick() keeps running in both cases: a dying mob for its death
+     * animation, and ragdoll mods (Sable: Ragdolls) keep the dead or knocked out mob invisible at the position of the
+     * rolling ragdoll and set NoAI on it, so it would break trees all along the ragdoll's path.
+     */
+    private static boolean canBreak(Mob mob) {
+        return mob.isAlive() && !mob.isNoAi();
     }
 
     private static boolean isLogOrLeaves(BlockState state) {
