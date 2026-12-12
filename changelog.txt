@@ -29,7 +29,7 @@ Fixes
  - Missing sound subtitles
  - Changes in the config screen apply without a restart (spawn settings still need a world restart)
 Changes
- - Now for Minecraft 26.1 to 26.2
+ - Now for Minecraft 26.1 to 26.1.2 only (the Advanced Wall Climber API 1.0.2 crashes the game on 26.2)
  - Requires the Advanced Wall Climber API 1.0.2 or newer
  - Spawns rebalanced: more Crawlers in bigger groups, Spitters and Zombie Brutes alone, smaller Rotten Mutant groups
  - Rotten Mutant: slower, heavier swipe that deals more damage
