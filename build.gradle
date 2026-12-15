@@ -19,6 +19,18 @@ group = mod_group_id
 
 repositories {
     mavenLocal()
+    // Modrinth Maven, only for awcapi (Advanced Wall Climber API), so a fresh checkout builds without local jars
+    exclusiveContent {
+        forRepository {
+            maven {
+                name = "Modrinth"
+                url = "https://api.modrinth.com/maven"
+            }
+        }
+        filter {
+            includeGroup "maven.modrinth"
+        }
+    }
 }
 
 base {
@@ -129,6 +141,10 @@ dependencies {
     // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
     // http://www.gradle.org/docs/current/userguide/dependency_management.html
     //api "me.shedaniel.cloth:cloth-config-neoforge:16.0.141"
+
+    // Advanced Wall Climber API (awcapi) - for Crawler climbing behavior
+    // Modrinth project slug advanced-wall-climber-api, version id 2X6EQ8Kw = awcapi 1.0.2 for NeoForge 26.3 (awcapi-neoforge-26.3-1.0.2.jar)
+    implementation "maven.modrinth:advanced-wall-climber-api:2X6EQ8Kw"
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
