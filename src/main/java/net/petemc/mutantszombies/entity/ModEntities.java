@@ -34,7 +34,7 @@ public class ModEntities {
                     .setShouldReceiveVelocityUpdates(true)
                     .setTrackingRange(8)
                     .setUpdateInterval(3)
-                    .sized(1.1F, 0.9F)
+                    .sized(0.95F, 0.75F)
                     .build(key("crawler")));
     public static final DeferredHolder<EntityType<?>, EntityType<SpitterEntity>> SPITTER =
             ENTITY_TYPES.register("spitter", () -> EntityType.Builder.of(SpitterEntity::new, MobCategory.MONSTER)
