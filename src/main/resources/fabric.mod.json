@@ -39,7 +39,8 @@
 		"minecraft": "${minecraft_version_range}",
 		"java": "${java_version_range}",
 		"fabric-api": "*",
-		"cloth-config": ">=${cloth_config_version}"
+		"cloth-config": ">=${cloth_config_version}",
+		"awcapi": "${awcapi_version_range}"
 	},
 	"suggests": {
 		"modmenu": ">=${modmenu_version}"
