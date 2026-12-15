@@ -26,7 +26,7 @@ public class ModEntities {
                     .notInPeaceful()
                     .clientTrackingRange(8)
                     .updateInterval(3)
-                    .sized(1.1F, 0.9F)
+                    .sized(0.95F, 0.75F)
                     .build(key("crawler")));
     public static final EntityType<SpitterEntity> SPITTER = register("spitter",
             EntityType.Builder.of(SpitterEntity::new, MobCategory.MONSTER)
