@@ -1,25 +1,40 @@
 package net.petemc.mutantszombies.sound;
-
-import net.minecraft.registry.Registries;
-import net.minecraft.registry.Registry;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.util.Identifier;
+import net.minecraft.resources.Identifier;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.petemc.mutantszombies.MutantsZombies;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 public class ModSounds {
+    public static final Supplier<SoundEvent> FLESH_SOUND = registerSoundEvent("mob.split_head_zombie.flesh");
 
-    public static final SoundEvent FLESH_SOUND = registerSoundEvent("mob.split_head_zombie.flesh");
+    /** Split Head Zombie ambient sound, seven gurgle variants. */
+    public static final Supplier<SoundEvent> GURGLE_SOUND = registerSoundEvent("mob.split_head_zombie.gurgle");
 
-    public static final SoundEvent GURGLE_SOUND = registerSoundEvent("mob.split_head_zombie.gurgle");
+    /** Spitter spit, when the projectile leaves its mouth (the wind-up before is silent). */
+    public static final Supplier<SoundEvent> SPITTER_SPIT_SOUND = registerSoundEvent("mob.spitter.spit");
 
-    public static final SoundEvent ROAR_SOUND = registerSoundEvent("mob.mutants.roar");
+    /** Spitter ambient sound, four burp variants. */
+    public static final Supplier<SoundEvent> SPITTER_BURP_SOUND = registerSoundEvent("mob.spitter.burp");
 
-    private static SoundEvent registerSoundEvent(String name) {
-        Identifier id = Identifier.of(MutantsZombies.MOD_ID, name);
-        return Registry.register(Registries.SOUND_EVENT, id, SoundEvent.of(id));
+    public static final Supplier<SoundEvent> ROAR_SOUND = registerSoundEvent("mob.mutants.roar");
+
+    /** Throat clicks of the Blister Zombie head twitch, one event per variant (the twitch length depends on it). */
+    public static final List<Supplier<SoundEvent>> BLISTER_TWITCH_SOUNDS = List.of(
+            registerSoundEvent("mob.blister_zombie.twitch1"),
+            registerSoundEvent("mob.blister_zombie.twitch2"),
+            registerSoundEvent("mob.blister_zombie.twitch3"));
+
+    private static Supplier<SoundEvent> registerSoundEvent(String name) {
+        Identifier id = Identifier.fromNamespaceAndPath(MutantsZombies.MOD_ID, name);
+        SoundEvent event = Registry.register(BuiltInRegistries.SOUND_EVENT, id, SoundEvent.createVariableRangeEvent(id));
+        return () -> event;
     }
 
+    /** Registers the sounds (class loading), called from onInitialize. */
     public static void registerSounds() {
-        MutantsZombies.LOGGER.info("Registering Sounds for " + MutantsZombies.MOD_ID);
     }
 }

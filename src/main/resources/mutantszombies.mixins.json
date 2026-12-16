@@ -3,7 +3,8 @@
 	"package": "net.petemc.mutantszombies.mixin",
 	"compatibilityLevel": "JAVA_17",
 	"mixins": [
-
+		"VillagerHostilesSensorMixin",
+		"WanderingTraderMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1
