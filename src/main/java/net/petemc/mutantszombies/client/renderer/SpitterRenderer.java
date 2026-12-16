@@ -1,24 +1,24 @@
 package net.petemc.mutantszombies.client.renderer;
 
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.resources.Identifier;
 import net.petemc.mutantszombies.client.model.SpitterModel;
-import net.petemc.mutantszombies.client.state.SpitterEntityRenderState;
+import net.petemc.mutantszombies.client.state.SpitterRenderState;
 import net.petemc.mutantszombies.entity.SpitterEntity;
-import org.jetbrains.annotations.NotNull;
 
-public class SpitterRenderer extends MobRenderer<SpitterEntity, SpitterEntityRenderState, SpitterModel> {
+public class SpitterRenderer extends MonsterRenderer<SpitterEntity, SpitterRenderState, SpitterModel> {
     public SpitterRenderer(EntityRendererProvider.Context context) {
-        super(context, new SpitterModel(context.bakeLayer(SpitterModel.LAYER_LOCATION)), 0.5F);
+        super(context, new SpitterModel(context.bakeLayer(SpitterModel.LAYER_LOCATION)), 1.3F, "spitter", "spitter_eyes");
     }
 
     @Override
-    public @NotNull SpitterEntityRenderState createRenderState() {
-        return new SpitterEntityRenderState();
+    public SpitterRenderState createRenderState() {
+        return new SpitterRenderState();
     }
 
-    public @NotNull Identifier getTextureLocation(@NotNull SpitterEntityRenderState mutantBruteEntityRenderState) {
-        return mutantBruteEntityRenderState.skinTexture;
+    @Override
+    public void extractRenderState(SpitterEntity entity, SpitterRenderState state, float partialTick) {
+        super.extractRenderState(entity, state, partialTick);
+        state.spitAge = entity.getSpitAge(state.ageInTicks);
+        state.windupAge = entity.getWindupAge(state.ageInTicks);
     }
 }

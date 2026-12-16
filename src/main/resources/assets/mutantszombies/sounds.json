@@ -8,7 +8,28 @@
   "mob.split_head_zombie.gurgle": {
     "subtitle": "sounds.mutantszombies.gurgle",
     "sounds": [
-      "mutantszombies:gurgle"
+      "mutantszombies:split_head_gurgle1",
+      "mutantszombies:split_head_gurgle2",
+      "mutantszombies:split_head_gurgle3",
+      "mutantszombies:split_head_gurgle4",
+      "mutantszombies:split_head_gurgle5",
+      "mutantszombies:split_head_gurgle6",
+      "mutantszombies:split_head_gurgle7"
+    ]
+  },
+  "mob.spitter.spit": {
+    "subtitle": "sounds.mutantszombies.spitter_spit",
+    "sounds": [
+      "mutantszombies:spitter_spit"
+    ]
+  },
+  "mob.spitter.burp": {
+    "subtitle": "sounds.mutantszombies.spitter_burp",
+    "sounds": [
+      "mutantszombies:spitter_burp1",
+      "mutantszombies:spitter_burp2",
+      "mutantszombies:spitter_burp3",
+      "mutantszombies:spitter_burp4"
     ]
   },
   "mob.mutants.roar": {
@@ -16,6 +37,24 @@
     "sounds": [
       "mutantszombies:roar01",
       "mutantszombies:roar02"
+    ]
+  },
+  "mob.blister_zombie.twitch1": {
+    "subtitle": "sounds.mutantszombies.blister_click",
+    "sounds": [
+      "mutantszombies:blister_click1"
+    ]
+  },
+  "mob.blister_zombie.twitch2": {
+    "subtitle": "sounds.mutantszombies.blister_click",
+    "sounds": [
+      "mutantszombies:blister_click2"
+    ]
+  },
+  "mob.blister_zombie.twitch3": {
+    "subtitle": "sounds.mutantszombies.blister_click",
+    "sounds": [
+      "mutantszombies:blister_click3"
     ]
   }
 }
